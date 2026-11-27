@@ -194,16 +194,17 @@ and AlertDialog titles already have it), `text-body` for running text and
 writing, where `Heading`'s `h2` uses it. Docs, help pages and articles set their
 reading text in `text-prose`, 16 on 24; product screens keep `text-body`. A
 style is named for its role: `-1` and `-2` only where a role has two sizes, and
-`1` is the larger; never a size suffix such as `-lg`, and never a numbered body. Put a title style on an `h1`–`h6`, such
-as `<h1 className="text-title-1">`, so the title stays a heading. Each line
-follows its size: caption 12 on 16, body 14 on 20, section 16 on 24, title-2 20
-on 28, title-1 28 on 36. Docs and marketing pages, never app screens, add
-`text-display-2` 36 on 44 for a docs page's or marketing section's title and `text-display-1` 48 on 52 for a
-landing page's hero. To line a title up with controls, put it in a row with them
-and centre it: a section title in a 28 row with small buttons, a page title in a
-36 row with default ones. Put a heading's description close under it: none under
-a section title and 8 under title-1; a dialog or sheet spaces its own. Never pair
-a size with a hand-written line height, such as
+`1` is the larger; never a size suffix such as `-lg`, and never a numbered body.
+Put a title style on an `h1`–`h6`, such as `<h1 className="text-title-1">`, so
+the title stays a heading. Each line follows its size: caption 12 on 16, body 14
+on 20, section 16 on 24, title-2 20 on 28, title-1 28 on 36. Docs and marketing
+pages, never app screens, add `text-display-2` 36 on 44 for a docs page's or
+marketing section's title and `text-display-1` 48 on 52 for a landing page's
+hero. To line a title up with controls, put it in a row with them and centre it:
+a section title in a 28 row with small buttons, a page title in a 36 row with
+default ones. Put a heading's description close under it: none under a section
+title and 8 under title-1; a dialog or sheet spaces its own. Never pair a size
+with a hand-written line height, such as
 `text-2xl leading-(--eq-control-md-height)`.
 
 Merge classes with Equality's `cn` (`import { cn } from '@eqtylab/equality/cn'`).
