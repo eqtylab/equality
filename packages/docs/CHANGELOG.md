@@ -2,6 +2,25 @@
 
 Notable changes to Equality's Docsite Generator are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.21.0 - 2026-11-27
+
+Needs `@eqtylab/equality` 7.2.0 or later.
+
+### Changed
+
+- A page's title is 36 regular on a 44 line, set slightly tighter, from 36 bold on 40.
+- In the page header, the breadcrumb sits 12 above the title (from 24), the description 16 below
+  it (from 12), and the Markdown actions 24 below the description (from 16). The first action lines
+  up with the title's left edge.
+- Reading text, paragraphs and lists, is 16 on a 24 line, from 16 on 28.
+- Headings sit 12 above their content (an `h2` was 16), and a group label sits 12 above its first
+  `h3` (was 24).
+- Every demo has 16 below it.
+- `h4` to `h6` are small uppercase labels, like the breadcrumb above the title, from 14 semibold or
+  medium.
+- Code blocks set their code 12 on a 20 line.
+- Inline code chips have no padding above or below, so they no longer push lines apart.
+
 ## 0.20.0 - 2026-11-25
 
 Works with `@eqtylab/equality` 7.
