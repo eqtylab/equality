@@ -25,6 +25,7 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 - `DialogTitle`, `SheetTitle` and `AlertDialogTitle` are 16 semibold on a 24 line, down from 20 on 28
   in 7.1.0, the size dense product apps title their dialogs at. The close button still centres on
   the title's line, and the description still sits 4 under the title.
+- `CodeBlock` sets its code 12 on a 20 line, the body line, from 18.
 
 ## 7.1.0 - 2026-11-26
 
