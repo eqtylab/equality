@@ -6,9 +6,9 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 
 ### Added
 
-- `text-display-2`, 36 semibold on a 44 line, for a docs home or marketing section title,
-  and `text-display-1`, 48 semibold on a 52 line, for a landing page's hero. They're for a docs
-  home and marketing pages only, never app screens. Equality's `cn` keeps them beside a text colour; if you
+- `text-display-2`, 36 semibold on a 44 line, for a docs page's title or a marketing section title,
+  and `text-display-1`, 48 semibold on a 52 line, for a landing page's hero. They're for docs and
+  marketing pages only, never app screens. Equality's `cn` keeps them beside a text colour; if you
   keep your own, add `display-1` and `display-2` to tailwind-merge's `font-size` group.
 - `text-prose`, 16 on a 24 line in the weight of the text around it, for reading text in docs, help
   pages and articles. Product screens keep `text-body`. Equality's `cn` keeps it beside a text
@@ -18,8 +18,8 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 
 ### Changed
 
-- `Heading` uses the text styles, all semibold, so a long-form page matches the product and the docs
-  site: `h1` is `text-title-1` (28 on 36, from 36 bold on 40 in 7.1.0), `h2` is `text-title-2` (20
+- `Heading` uses the text styles, all semibold, so long-form content inside a page matches the
+  product: `h1` is `text-title-1` (28 on 36, from 36 bold on 40 in 7.1.0), `h2` is `text-title-2` (20
   on 28, from 24 on 32), and `h3` to `h6` are `text-section` (16 on 24, from 20, 18, 16 and 14
   medium). No level uses the display styles; a page chooses those on purpose.
 - `DialogTitle`, `SheetTitle` and `AlertDialogTitle` are 16 semibold on a 24 line, down from 20 on 28

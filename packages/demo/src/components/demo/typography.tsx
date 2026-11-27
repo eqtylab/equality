@@ -119,7 +119,7 @@ function Example({ example }: { example: TypographyExample }) {
           <p className="text-display-1">Build with Equality</p>
         </div>
         <div className="flex flex-col gap-2">
-          <Tag>text-display-2 · a docs home title</Tag>
+          <Tag>text-display-2 · a docs page title</Tag>
           <p className="text-display-2">Components</p>
         </div>
       </div>
