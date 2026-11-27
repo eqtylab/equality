@@ -26,8 +26,10 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
   in 7.1.0, the size dense product apps title their dialogs at. The close button still centres on
   the title's line, and the description still sits 4 under the title.
 - `CodeBlock` sets its code 12 on a 20 line, the body line, from 18.
-- `NavListItem` sets its label 14 on a 20 line, like body text. It took its line height from the
-  page around it, so a docs page's reading text could make it taller.
+- `NavListItem` sets its label 14 on a 20 line, like body text, and a `NavListGroup` label 12 on a 16
+  line, like a caption. Both took their line height from the page around them. An item's row
+  height was already fixed, so only its label's line changes; a group label's row now stays the same
+  height on any page.
 
 ## 7.1.0 - 2026-11-26
 

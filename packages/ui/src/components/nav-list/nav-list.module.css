@@ -13,7 +13,7 @@
 .nav-list-group-label {
   @apply px-(--eq-control-padding-x-condensed) flex items-center gap-2;
   padding-top: calc(var(--eq-list-group-gap) - var(--eq-list-gap));
-  @apply text-(length:--eq-list-label-font-size) text-text-primary font-medium;
+  @apply text-(length:--eq-list-label-font-size) leading-(--eq-type-caption-line-height) text-text-primary font-medium;
 }
 
 .nav-list-group-label::after {
