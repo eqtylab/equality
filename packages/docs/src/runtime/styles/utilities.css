@@ -23,7 +23,7 @@
  * two unvariated utilities of one kind resolve by Tailwind's order, not the order written.
  */
 @utility eq-docs-label {
-  @apply text-text-secondary font-mono text-xs font-medium uppercase tracking-widest;
+  @apply text-text-secondary text-caption font-mono font-medium uppercase tracking-widest;
 }
 
 /**

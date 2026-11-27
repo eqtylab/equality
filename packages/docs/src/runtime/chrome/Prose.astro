@@ -63,7 +63,7 @@ const action =
        on the page. */
     trail && trail.length > 0 && (
       <nav
-        class="eq-docs-label mb-6 flex items-center"
+        class="eq-docs-label mb-3 flex items-center"
         data-eq-crumbs
         data-eq-chrome
         data-pagefind-ignore
@@ -103,13 +103,13 @@ const action =
          title sits entirely in the gradient's flat start. */
     }
     <h1
-      class="w-fit text-4xl font-bold text-text-primary"
+      class="w-fit text-display-2 text-text-primary"
       data-pagefind-meta="title"
     >
       {title}
     </h1>
     {description && (
-      <p class="text-text-secondary mt-3 text-lg/7" data-pagefind-meta="description">
+      <p class="text-text-secondary mt-4 text-lg/7" data-pagefind-meta="description">
         {description}
       </p>
     )}
@@ -122,7 +122,7 @@ const action =
        */
       (source || markdownHref) && (
         <div
-          class="border-border mt-4 flex items-center border-b pb-2"
+          class="border-border mt-6 flex items-center border-b pb-2 [&>:first-child]:-ml-2.5"
           data-eq-actions
           data-eq-chrome
           data-pagefind-ignore
