@@ -33,6 +33,8 @@
   --text-section--font-weight: var(--eq-type-section-font-weight);
   --text-body: var(--eq-type-body-font-size);
   --text-body--line-height: var(--eq-type-body-line-height);
+  --text-prose: var(--eq-type-prose-font-size);
+  --text-prose--line-height: var(--eq-type-prose-line-height);
   --text-caption: var(--eq-type-caption-font-size);
   --text-caption--line-height: var(--eq-type-caption-line-height);
 

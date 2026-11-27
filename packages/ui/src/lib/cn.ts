@@ -15,6 +15,7 @@ const twMerge = extendTailwindMerge({
             'title-2',
             'section',
             'body',
+            'prose',
             'caption',
           ],
         },

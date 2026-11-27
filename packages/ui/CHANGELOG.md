@@ -10,6 +10,9 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
   and `text-display-1`, 48 semibold on a 52 line, for a landing page's hero. They're for a docs
   home and marketing pages only, never app screens. Equality's `cn` keeps them beside a text colour; if you
   keep your own, add `display-1` and `display-2` to tailwind-merge's `font-size` group.
+- `text-prose`, 16 on a 24 line in the weight of the text around it, for reading text in docs, help
+  pages and articles. Product screens keep `text-body`. Equality's `cn` keeps it beside a text
+  colour; if you keep your own, add `prose` to tailwind-merge's `font-size` group.
 - `@eqtylab/equality/cn`, the same `cn` with no CSS behind it, so it loads in tests, scripts and
   Playwright specs that can't import CSS. The main entry still exports `cn`.
 

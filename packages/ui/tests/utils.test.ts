@@ -11,6 +11,7 @@ describe('cn', () => {
     expect(cn('text-text-primary text-title-2')).toBe('text-text-primary text-title-2');
     expect(cn('text-text-primary text-display-2')).toBe('text-text-primary text-display-2');
     expect(cn('text-text-primary text-display-1')).toBe('text-text-primary text-display-1');
+    expect(cn('text-text-primary text-prose')).toBe('text-text-primary text-prose');
   });
 
   it('still lets one text style replace another', () => {
