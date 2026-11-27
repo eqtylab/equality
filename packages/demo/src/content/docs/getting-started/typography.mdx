@@ -7,7 +7,7 @@ import { TypographyDemo } from "@demo/components/demo/typography";
 
 ## Overview
 
-Product UI uses four text styles: title-1 for a page's title, section for a dialog's, sheet's or card's title, then body and caption. Pick a style by what the text heads; text inside a card is body or caption. Title-2 heads a section of long-form writing. Docs and marketing pages add two [display styles](#display-styles) above them. Long-form writing, such as an article or a help page, uses [Heading](/components/heading).
+Product UI uses four text styles: title-1 for a page's title, section for a dialog's, sheet's or card's title, then body and caption. Pick a style by what the text heads; text inside a card is body or caption. Title-2 heads a section of long-form writing. Docs, help pages and articles set their reading text in prose; product screens keep body. Docs and marketing pages add two [display styles](#display-styles) above them. Long-form writing, such as an article or a help page, uses [Heading](/components/heading).
 
 <div className="my-4">
   <TypographyDemo example="composite" />
@@ -21,9 +21,14 @@ Product UI uses four text styles: title-1 for a page's title, section for a dial
 | `text-title-2` | 20 / 28            | Semibold  | An `h2` in long-form writing                   | [Heading](/components/heading) `h2`                                                                                                                                                                                                                    |
 | `text-section` | 16 / 24            | Semibold  | A dialog, sheet, card or section title         | The title in a Dialog, Sheet or Alert Dialog, [Card Content Header](/components/card-content-header), [Section Heading](/components/section-heading), [Title Block](/components/title-block) at size `sm`, [Heading](/components/heading) `h3` to `h6` |
 | `text-body`    | 14 / 20            | Inherited | Text inside a card: rows, fields, descriptions | None                                                                                                                                                                                                                                                   |
+| `text-prose`   | 16 / 24            | Inherited | Reading text in docs, help pages and articles  | None                                                                                                                                                                                                                                                   |
 | `text-caption` | 12 / 16            | Inherited | Timestamps, counts and hints                   | None                                                                                                                                                                                                                                                   |
 
 Sizes are in pixels. Body and caption take the weight of the text around them; add `font-medium` for a label that should stay medium. Body is Tailwind's `text-sm`. Put a style on the heading element that fits the page's outline: a card title can be an `h2` and still use section.
+
+### Names
+
+A text style is named for its role. A role with two sizes takes `-1` and `-2`, and `1` is the larger, as in `text-title-1` and `text-title-2`. Styles have no size suffixes, such as `-lg`, and body takes no numbers: reading text has its own role, prose.
 
 ### How the Styles Line Up
 
