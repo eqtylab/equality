@@ -172,6 +172,11 @@ function Example({ example }: { example: TypographyExample }) {
           </Button>
         </div>
         <div className="flex flex-wrap items-center gap-4">
+          <Line className="text-prose" height={24}>
+            Reading text in an article
+          </Line>
+        </div>
+        <div className="flex flex-wrap items-center gap-4">
           <Line className="text-body" height={20}>
             Ada Park
           </Line>
