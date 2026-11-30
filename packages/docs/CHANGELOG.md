@@ -18,7 +18,8 @@ Needs `@eqtylab/equality` 7.2.0 or later.
 - Reading text, paragraphs and lists, is 16 on a 24 line, from 16 on 28.
 - Headings sit 12 above their content (an `h2` was 16), and a group label sits 12 above its first
   `h3` (was 24).
-- Every demo has 16 below it.
+- Every block placed directly in a page, demos included, has 0 above it and 16 below. An author's
+  own margin on one needs `!` to apply.
 - `h4` to `h6` are small uppercase labels, like the breadcrumb above the title, from 14 semibold or
   medium.
 - Code blocks set their code 12 on a 20 line.

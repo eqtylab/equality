@@ -4,7 +4,9 @@
  * Only what the page itself wrote is styled, marked `data-eq-md` by `rehypeProseScope`.
  * Drop that guard and every component's children get typeset as body copy.
  *
- * Both guards sit inside :where(), so a consumer can override without !important.
+ * Both guards sit inside :where(), so a consumer can restyle prose without !important. Spacing is
+ * the exception: every block placed directly in a page, demos included, gets 0 above and 16 below
+ * from unlayered rules, so an author's own margin on one needs `!`.
  */
 @reference './theme.css';
 
@@ -27,6 +29,11 @@
     margin-bottom: --spacing(4);
   }
   & > astro-island:last-child > :where(*) {
+    margin-bottom: 0;
+  }
+  /* An inline-level demo's margin doesn't collapse into the heading's: without this, 16 stacks on top of it */
+  & > :where(:not(h1, h2, h3, h4, h5, h6, astro-island)):has(+ :is(h2, h3, h4, h5, h6)),
+  & > astro-island:has(+ :is(h2, h3, h4, h5, h6)) > :where(*) {
     margin-bottom: 0;
   }
 

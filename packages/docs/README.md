@@ -281,6 +281,10 @@ title. With an h3 straight after it, it becomes a mono label that groups the h3s
 Props). Text between them is fine; the h2 simply stays a title. Tailwind's docs follow the same
 rule.
 
+Every block placed directly in a page, demos included, has 0 above and 16 below. To give one a
+margin of your own, add `!`, such as `mb-8!`: the page's spacing rules are unlayered and win over a
+plain utility.
+
 **Space follows level, not size.** A label is the smallest heading on the page, yet it gets the
 largest gap, because it starts the biggest change of topic.
 
