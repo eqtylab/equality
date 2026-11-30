@@ -15,6 +15,7 @@ Nothing breaks, but these change how screens look. Check them:
 - Tables: cells are 13 and grey with the row's name in primary text, headers 12 and grey, the lines
   between rows fainter, and row actions grey until the row is hovered or focused. Statuses show as
   dots where you set `dot` on a `Badge`.
+- In a table with no `TableRowAction`, set `identifier` on the cell that names the row.
 
 ### Added
 
