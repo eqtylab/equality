@@ -24,7 +24,8 @@ const HeadingDemo = ({ as, displayAs }: HeadingDemoProps = {}) => {
 
   return (
     <div className="space-y-4">
-      {variants.map((variant) => (
+      <p className="text-title-1">This is an h1 heading</p>
+      {variants.slice(1).map((variant) => (
         <Heading key={variant} as={variant}>
           This is an {variant} heading
         </Heading>
