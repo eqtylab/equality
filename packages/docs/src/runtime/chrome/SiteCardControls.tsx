@@ -21,7 +21,7 @@ import { VersionMenuContent } from './VersionMenu.tsx';
 /* w-fit: the gradient spans the element's box, so a full-width box gives a short name only the
    start of the fade, which reads as no gradient at all.
    -my-[0.05em]: the gradient pads the name so descenders aren't clipped. Without this the row
-   grows to 33.6px and drops off the nav's 4px rhythm. */
+   grows to 37.6px and drops off the nav's 4px rhythm. */
 const NAME =
   'eq-display-gradient-sm -my-[0.05em] block w-fit text-section text-balance forced-colors:text-inherit';
 

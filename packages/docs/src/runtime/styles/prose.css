@@ -20,7 +20,7 @@
     @apply mt-0;
   }
 
-  /* Zero specificity is load-bearing: :first-child and :last-child above must still win, and a page's own my-* on a demo must not. Islands render display: contents, so their margins only work on the child. */
+  /* Keep these at (0,1,0) and (0,1,1): :first-child and :last-child above must still win. They beat a demo's own my-* only because prose.css is unlayered. Islands render display: contents, so their margins only work on the child. */
   & > :where(:not(h1, h2, h3, h4, h5, h6, p, ul, ol, hr, header, nav, script, astro-island)),
   & > astro-island > :where(*) {
     margin-top: 0;
