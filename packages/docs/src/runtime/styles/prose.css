@@ -115,6 +115,9 @@
     &:is(h4, h5, h6) > code {
       @apply text-[1em];
     }
+    &:is(h4, h5, h6) code {
+      @apply normal-case;
+    }
 
     /* No table rules: markdown tables render through Equality's Table. */
 
