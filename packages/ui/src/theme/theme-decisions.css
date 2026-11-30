@@ -57,6 +57,8 @@ html {
   --eq-type-section-font-weight: --theme(--font-weight-semibold);
   --eq-type-body-font-size: --theme(--text-sm); /* 14 */
   --eq-type-body-line-height: var(--eq-size-2xs);
+  --eq-type-data-font-size: 0.8125rem; /* 13 */
+  --eq-type-data-line-height: var(--eq-size-2xs);
   --eq-type-prose-font-size: --theme(--text-base); /* 16 */
   --eq-type-prose-line-height: var(--eq-size-xs);
   --eq-type-caption-font-size: --theme(--text-xs); /* 12 */

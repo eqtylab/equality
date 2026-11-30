@@ -13,6 +13,9 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 - `text-prose`, 16 on a 24 line in the weight of the text around it, for reading text in docs, help
   pages and articles. Product screens keep `text-body`. Equality's `cn` keeps it beside a text
   colour; if you keep your own, add `prose` to tailwind-merge's `font-size` group.
+- `text-data`, 13 on a 20 line in the weight of the text around it, for tables, lists, logs and
+  dense panels, where people scan many rows. Forms, descriptions and running text keep `text-body`.
+  If you keep your own `cn`, add `data` to tailwind-merge's `font-size` group.
 - `@eqtylab/equality/cn`, the same `cn` with no CSS behind it, so it loads in tests, scripts and
   Playwright specs that can't import CSS. The main entry still exports `cn`.
 
