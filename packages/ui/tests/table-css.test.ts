@@ -105,6 +105,27 @@ describe('table-components.module.css', () => {
     );
   });
 
+  it("keeps a row's quiet actions visible in grey, and full strength on row hover or focus, with an open menu, or when hovered", () => {
+    const squash = (text: string) =>
+      text.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/,? \)/g, ')');
+    const flat = squash(css);
+    const quiet =
+      ":is([data-slot='icon-button'][data-variant='primary'], [data-slot='button']:is([data-variant='tertiary'], [data-variant='link']))";
+    expect(
+      ruleBody(
+        flat,
+        `.table-body > .table-row > .table-cell:last-child ${quiet}:not(:hover, :focus-visible, [data-state='open'])`
+      )
+    ).toMatch(/color: var\(--color-text-secondary\b/);
+    expect(
+      ruleBody(
+        flat,
+        `.table-body > .table-row:is(:hover, :focus-within) > .table-cell:last-child ${quiet}:not(:hover)`
+      )
+    ).toMatch(/color: var\(--color-text-primary\b/);
+    expect(flat).not.toMatch(/data-variant='(danger|secondary)'/);
+  });
+
   it('fills no rows: a line between them is the only row style', () => {
     expect(css).not.toMatch(/nth-child/);
     expect(css).not.toMatch(/table--striped/);

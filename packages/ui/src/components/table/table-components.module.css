@@ -386,6 +386,27 @@
   content: none;
 }
 
+/* Row actions stay visible but quiet; a filled or danger button keeps its own colour */
+.table-body
+  > .table-row
+  > .table-cell:last-child
+  :is(
+    [data-slot='icon-button'][data-variant='primary'],
+    [data-slot='button']:is([data-variant='tertiary'], [data-variant='link'])
+  ):not(:hover, :focus-visible, [data-state='open']) {
+  @apply text-text-secondary;
+}
+
+.table-body
+  > .table-row:is(:hover, :focus-within)
+  > .table-cell:last-child
+  :is(
+    [data-slot='icon-button'][data-variant='primary'],
+    [data-slot='button']:is([data-variant='tertiary'], [data-variant='link'])
+  ):not(:hover) {
+  @apply text-text-primary;
+}
+
 /* Clickable Variant */
 
 .table-row--clickable:not([data-state='selected']) {

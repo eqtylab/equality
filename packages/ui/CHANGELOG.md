@@ -43,6 +43,9 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
   row stands out in primary text. Links and badges in cells keep their colours, and an app's text
   classes on a cell still win.
 - The lines between table rows are about half as strong, so the rows' content leads.
+- Quiet actions in a table row's last cell, an `IconButton` or a tertiary or link `Button`, stay
+  visible in grey and turn full strength when the row is hovered or focused or their menu is open.
+  Filled and danger buttons keep their colours.
 - `CodeBlock` sets its code 12 on a 20 line, the body line, from 18.
 - `NavListItem` sets its label 14 on a 20 line, like body text, and a `NavListGroup` label 12 on a 16
   line, like a caption. Both took their line height from the page around them. An item's row
