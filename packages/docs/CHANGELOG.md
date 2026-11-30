@@ -10,7 +10,8 @@ Needs `@eqtylab/equality` 7.2.0 or later.
 
 - A page's title is 36 regular on a 44 line, set slightly tighter, from 36 bold on 40.
 - In the page header, the breadcrumb sits 12 above the title (from 24) and the description 16 below
-  it (from 12). The first action lines up with the title's left edge.
+  it (from 12). The first action lines up with the title's left edge. A landing page's lede sits on a
+  28 line, from 32, like the page description.
 - Reading text, paragraphs and lists, is 16 on a 24 line, from 16 on 28.
 - Headings sit 12 above their content (an `h2` was 16), and a group label sits 12 above its first
   `h3` (was 24).
