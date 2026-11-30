@@ -46,6 +46,8 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 - Quiet actions in a table row's last cell, an `IconButton` or a tertiary or link `Button`, stay
   visible in grey and turn full strength when the row is hovered or focused or their menu is open.
   Filled and danger buttons keep their colours.
+- On a touch screen every table takes comfortable rows, 44 tall, so a finger can hit them. Elsewhere
+  tables stay regular unless you set `density="comfortable"`.
 - `CodeBlock` sets its code 12 on a 20 line, the body line, from 18.
 - `NavListItem` sets its label 14 on a 20 line, like body text, and a `NavListGroup` label 12 on a 16
   line, like a caption. Both took their line height from the page around them. An item's row

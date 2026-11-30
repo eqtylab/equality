@@ -3,6 +3,18 @@
 /* Declares the order before the layer below, or it lands under the app's base layer and preflight zeroes cell padding */
 @layer theme, base, components, utilities;
 
+/* A comfortable table, and any table on a touch screen, takes these: 44 rows that a finger can hit */
+@custom-variant table-comfortable {
+  &:where(.table--comfortable) {
+    @slot;
+  }
+  @media (pointer: coarse) {
+    & {
+      @slot;
+    }
+  }
+}
+
 .table {
   @apply w-full;
 }
@@ -108,13 +120,17 @@
   @apply relative;
 }
 
-.table--comfortable > .table-inner > .table-body > .table-row,
-.table--comfortable > .table-inner > .table-footer > .table-row {
-  @apply min-h-(--eq-control-lg-height);
-}
+.table {
+  @variant table-comfortable {
+    & > .table-inner > .table-body > .table-row,
+    & > .table-inner > .table-footer > .table-row {
+      @apply min-h-(--eq-control-lg-height);
+    }
 
-.table--comfortable > .table-inner > .table-header > .table-row > .table-head {
-  @apply min-h-(--eq-control-lg-height);
+    & > .table-inner > .table-header > .table-row > .table-head {
+      @apply min-h-(--eq-control-lg-height);
+    }
+  }
 }
 
 /* Keep it registered: unregistered, a bare 0 makes the pull's calc() invalid and a button sits on the row's lines */
@@ -127,26 +143,6 @@
 /* In a layer so an app's py-* utilities on a cell still win; unlayered, these would beat them */
 @layer components {
   :is(.table-cell, .table-head) {
-    --eq-table-cell-padding: calc(
-      (var(--eq-control-md-height) - var(--eq-type-body-line-height)) / 2
-    );
-    padding-block: var(--eq-table-cell-padding);
-  }
-
-  .table--comfortable > .table-inner > * > .table-row > :is(.table-cell, .table-head) {
-    --eq-table-cell-padding: calc(
-      (var(--eq-control-lg-height) - var(--eq-type-body-line-height)) / 2
-    );
-    padding-block: var(--eq-table-cell-padding);
-  }
-
-  .table--comfortable
-    > .table-inner
-    > *
-    > .table-row
-    > :is(.table-cell, .table-head):has([data-slot='title-block'][data-size='md']):not(
-      :has(.table-inner [data-slot='title-block'][data-size='md'])
-    ) {
     --eq-table-cell-padding: calc(
       (var(--eq-control-md-height) - var(--eq-type-body-line-height)) / 2
     );
@@ -187,42 +183,6 @@
     padding-block: var(--eq-table-cell-padding);
   }
 
-  .table--comfortable
-    > .table-inner
-    > *
-    > .table-row
-    > :is(.table-cell, .table-head):has(
-      [role='switch'],
-      [data-slot='segmented-controls'],
-      :is(
-          [data-slot='pagination'],
-          [data-slot='code-block'],
-          [data-slot='motion-collapsible'],
-          [data-slot='empty-table-state'],
-          [data-slot='truncated-description']
-        )
-        :is(button, [role='button'])
-    ):not(
-      :has(
-        .table-inner
-          :is(
-            [role='switch'],
-            [data-slot='segmented-controls'],
-            :is(
-                [data-slot='pagination'],
-                [data-slot='code-block'],
-                [data-slot='motion-collapsible'],
-                [data-slot='empty-table-state'],
-                [data-slot='truncated-description']
-              )
-              :is(button, [role='button'])
-          )
-      )
-    ) {
-    --eq-table-cell-padding: calc((var(--eq-control-lg-height) - var(--eq-control-sm-height)) / 2);
-    padding-block: var(--eq-table-cell-padding);
-  }
-
   .table-header
     > .table-row
     > .table-head:has(
@@ -255,72 +215,136 @@
     padding-block: var(--eq-table-cell-padding);
   }
 
-  .table--comfortable
-    > .table-inner
-    > *
-    > .table-row
-    > :is(.table-cell, .table-head):has(
-      :is(
-          [data-slot='pagination'],
-          [data-slot='code-block'],
-          [data-slot='motion-collapsible'],
-          [data-slot='empty-table-state'],
-          [data-slot='truncated-description']
-        )
-        [data-button='md']
-    ):not(
-      :has(
-        .table-inner
-          :is(
-            [role='switch'],
-            [data-slot='segmented-controls'],
-            :is(
-                [data-slot='pagination'],
-                [data-slot='code-block'],
-                [data-slot='motion-collapsible'],
-                [data-slot='empty-table-state'],
-                [data-slot='truncated-description']
-              )
-              :is(button, [role='button'])
-          )
-      )
-    ) {
-    --eq-table-cell-padding: calc((var(--eq-control-lg-height) - var(--eq-control-md-height)) / 2);
-    padding-block: var(--eq-table-cell-padding);
-  }
+  .table {
+    @variant table-comfortable {
+      & > .table-inner > * > .table-row > :is(.table-cell, .table-head) {
+        --eq-table-cell-padding: calc(
+          (var(--eq-control-lg-height) - var(--eq-type-body-line-height)) / 2
+        );
+        padding-block: var(--eq-table-cell-padding);
+      }
 
-  .table--comfortable
-    > .table-inner
-    > *
-    > .table-row
-    > :is(.table-cell, .table-head):has(
-      :is(
-          [data-slot='pagination'],
-          [data-slot='code-block'],
-          [data-slot='motion-collapsible'],
-          [data-slot='empty-table-state'],
-          [data-slot='truncated-description']
-        )
-        [data-button='lg']
-    ):not(
-      :has(
-        .table-inner
+      &
+        > .table-inner
+        > *
+        > .table-row
+        > :is(.table-cell, .table-head):has([data-slot='title-block'][data-size='md']):not(
+          :has(.table-inner [data-slot='title-block'][data-size='md'])
+        ) {
+        --eq-table-cell-padding: calc(
+          (var(--eq-control-md-height) - var(--eq-type-body-line-height)) / 2
+        );
+        padding-block: var(--eq-table-cell-padding);
+      }
+
+      &
+        > .table-inner
+        > *
+        > .table-row
+        > :is(.table-cell, .table-head):has(
+          [role='switch'],
+          [data-slot='segmented-controls'],
           :is(
-            [role='switch'],
-            [data-slot='segmented-controls'],
-            :is(
-                [data-slot='pagination'],
-                [data-slot='code-block'],
-                [data-slot='motion-collapsible'],
-                [data-slot='empty-table-state'],
-                [data-slot='truncated-description']
+              [data-slot='pagination'],
+              [data-slot='code-block'],
+              [data-slot='motion-collapsible'],
+              [data-slot='empty-table-state'],
+              [data-slot='truncated-description']
+            )
+            :is(button, [role='button'])
+        ):not(
+          :has(
+            .table-inner
+              :is(
+                [role='switch'],
+                [data-slot='segmented-controls'],
+                :is(
+                    [data-slot='pagination'],
+                    [data-slot='code-block'],
+                    [data-slot='motion-collapsible'],
+                    [data-slot='empty-table-state'],
+                    [data-slot='truncated-description']
+                  )
+                  :is(button, [role='button'])
               )
-              :is(button, [role='button'])
           )
-      )
-    ) {
-    --eq-table-cell-padding: 0px;
-    padding-block: var(--eq-table-cell-padding);
+        ) {
+        --eq-table-cell-padding: calc(
+          (var(--eq-control-lg-height) - var(--eq-control-sm-height)) / 2
+        );
+        padding-block: var(--eq-table-cell-padding);
+      }
+
+      &
+        > .table-inner
+        > *
+        > .table-row
+        > :is(.table-cell, .table-head):has(
+          :is(
+              [data-slot='pagination'],
+              [data-slot='code-block'],
+              [data-slot='motion-collapsible'],
+              [data-slot='empty-table-state'],
+              [data-slot='truncated-description']
+            )
+            [data-button='md']
+        ):not(
+          :has(
+            .table-inner
+              :is(
+                [role='switch'],
+                [data-slot='segmented-controls'],
+                :is(
+                    [data-slot='pagination'],
+                    [data-slot='code-block'],
+                    [data-slot='motion-collapsible'],
+                    [data-slot='empty-table-state'],
+                    [data-slot='truncated-description']
+                  )
+                  :is(button, [role='button'])
+              )
+          )
+        ) {
+        --eq-table-cell-padding: calc(
+          (var(--eq-control-lg-height) - var(--eq-control-md-height)) / 2
+        );
+        padding-block: var(--eq-table-cell-padding);
+      }
+
+      &
+        > .table-inner
+        > *
+        > .table-row
+        > :is(.table-cell, .table-head):has(
+          :is(
+              [data-slot='pagination'],
+              [data-slot='code-block'],
+              [data-slot='motion-collapsible'],
+              [data-slot='empty-table-state'],
+              [data-slot='truncated-description']
+            )
+            [data-button='lg']
+        ):not(
+          :has(
+            .table-inner
+              :is(
+                [role='switch'],
+                [data-slot='segmented-controls'],
+                :is(
+                    [data-slot='pagination'],
+                    [data-slot='code-block'],
+                    [data-slot='motion-collapsible'],
+                    [data-slot='empty-table-state'],
+                    [data-slot='truncated-description']
+                  )
+                  :is(button, [role='button'])
+              )
+          )
+        ) {
+        --eq-table-cell-padding: 0px;
+        padding-block: var(--eq-table-cell-padding);
+      }
+    }
   }
 }
 
