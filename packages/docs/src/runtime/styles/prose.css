@@ -34,18 +34,12 @@
 
     &:is(h1) {
       @apply text-title-1 mb-3 mt-12;
-      & > code {
-        @apply text-[0.875em];
-      }
     }
     /* An h2 with an h3 straight after it has no content of its own: it only groups the
      * h3s below (Variants, Examples, Props), so it becomes a label and the h3s lead.
      * Any text in between makes it a title again. mt must stay above h3's 32px. */
     &:is(h2) {
       @apply text-text-primary text-title-2 mb-3 mt-12;
-      & > code {
-        @apply text-[0.875em];
-      }
       &:has(+ h3) {
         @apply eq-docs-label;
         & > code {
@@ -58,15 +52,9 @@
     }
     &:is(h3) {
       @apply text-section mb-3 mt-8;
-      & > code {
-        @apply text-[0.875em];
-      }
     }
     &:is(h4, h5, h6) {
       @apply eq-docs-label mb-3 mt-6;
-      & > code {
-        @apply text-[1em];
-      }
     }
 
     /* The 16px gap has to beat the 8px of leading between lines in a paragraph, or
@@ -111,6 +99,11 @@
     */
     :not(pre) > &:is(code) {
       @apply bg-badge-background-neutral/50 text-badge-text-neutral rounded-sm px-1 py-0 font-mono text-[0.875em];
+    }
+
+    /* After inline code, which it ties with: moved above it, code in a label shrinks to 10.5px */
+    &:is(h4, h5, h6) > code {
+      @apply text-[1em];
     }
 
     /* No table rules: markdown tables render through Equality's Table. */
