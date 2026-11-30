@@ -36,7 +36,8 @@ Nothing breaks, but these change how screens look. Check them:
   durations: right-aligned, with figures of equal width so they line up. Phrases and relative times
   stay left.
 - `Badge`'s `dot` shows a status as a coloured dot before a grey label, with no fill, for a status
-  in a table row or list. Categories keep the filled badge.
+  in a table row or list. Categories keep the filled badge. The dot shows its status's own colour
+  in both themes, so a status reads the same in light and dark.
 - `@eqtylab/equality/cn`, the same `cn` with no CSS behind it, so it loads in tests, scripts and
   Playwright specs that can't import CSS. The main entry still exports `cn`.
 

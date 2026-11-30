@@ -31,31 +31,37 @@
 .badge--primary {
   --badge-bg-color: var(--color-badge-background-primary);
   --badge-fg-color: var(--color-badge-text-primary);
+  --badge-dot-color: var(--eq-status-primary-color);
 }
 
 .badge--secondary {
   --badge-bg-color: var(--color-badge-background-secondary);
   --badge-fg-color: var(--color-badge-text-secondary);
+  --badge-dot-color: var(--eq-status-neutral-color);
 }
 
 .badge--danger {
   --badge-bg-color: var(--color-badge-background-danger);
   --badge-fg-color: var(--color-badge-text-danger);
+  --badge-dot-color: var(--eq-status-danger-color);
 }
 
 .badge--neutral {
   --badge-bg-color: var(--color-badge-background-not-started);
   --badge-fg-color: var(--color-badge-text-not-started);
+  --badge-dot-color: var(--eq-status-neutral-color);
 }
 
 .badge--warning {
   --badge-bg-color: var(--color-badge-background-warning);
   --badge-fg-color: var(--color-badge-text-warning);
+  --badge-dot-color: var(--eq-status-warning-color);
 }
 
 .badge--success {
   --badge-bg-color: var(--color-badge-background-success);
   --badge-fg-color: var(--color-badge-text-success);
+  --badge-dot-color: var(--eq-status-success-color);
 }
 
 /* Dot Variant */
@@ -71,7 +77,7 @@
 
 .dot {
   @apply size-1.5 shrink-0 rounded-full;
-  background-color: var(--badge-fg-color);
+  background-color: var(--badge-dot-color);
 }
 
 /* Closable Variant */

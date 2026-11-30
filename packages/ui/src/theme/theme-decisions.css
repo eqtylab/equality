@@ -17,6 +17,12 @@ html {
   --eq-list-label-gap: --spacing(1); /* 4, label to its first item */
   --eq-list-label-font-size: --theme(--text-xs); /* 12 */
   --eq-list-indent: --spacing(3); /* 12, child indent when items have no icons */
+  /* status: the dot beside a status label. Badge's dot reads these */
+  --eq-status-success-color: var(--color-brand-green);
+  --eq-status-warning-color: var(--color-brand-yellow);
+  --eq-status-danger-color: var(--color-brand-red);
+  --eq-status-neutral-color: var(--color-greyscale-400);
+  --eq-status-primary-color: var(--color-brand-primary);
   /* table: a table row */
   --eq-table-row-divider-color: color-mix(in oklab, var(--color-border) 30%, transparent);
   /* nav-motion: a drill-in and a folder opening share one motion. NavDrill reads these in
