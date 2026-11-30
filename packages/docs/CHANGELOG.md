@@ -13,7 +13,8 @@ Needs `@eqtylab/equality` 7.2.0 or later.
   heading's letters sit at normal spacing, from slightly tighter.
 - In the page header, the breadcrumb sits 12 above the title (from 24) and the description 16 below
   it (from 12). The first action lines up with the title's left edge. A landing page's lede sits on a
-  28 line, from 32, like the page description.
+  28 line, from 32, like the page description, and both stop at a readable width with no lone word on
+  their last line.
 - Reading text, paragraphs and lists, is 16 on a 24 line, from 16 on 28.
 - Headings sit 12 above their content (an `h2` was 16), and a group label sits 12 above its first
   `h3` (was 24).
