@@ -114,7 +114,7 @@ describe('table-components.module.css', () => {
 
   it('brightens the cell that names the row: one marked, or the one holding a row action, but not a cell around a nested table', () => {
     const identifier = layered(
-      '.table-cell--identifier,\n  .table-cell:has([data-table-row-action]):not(:has(.table-inner [data-table-row-action]))'
+      '.table-cell--identifier,\n  .table-cell:has([data-table-row-name]):not(:has(.table-inner [data-table-row-name]))'
     );
     expect(identifier).toMatch(/color:\s*var\(--color-text-primary\b/);
   });

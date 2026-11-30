@@ -102,9 +102,9 @@
     @apply text-data text-text-secondary;
   }
 
-  /* The guard keeps a row action inside a nested table from brightening the outer cell */
+  /* The guard keeps a row name inside a nested table from brightening the outer cell */
   .table-cell--identifier,
-  .table-cell:has([data-table-row-action]):not(:has(.table-inner [data-table-row-action])) {
+  .table-cell:has([data-table-row-name]):not(:has(.table-inner [data-table-row-name])) {
     @apply text-text-primary;
   }
 }

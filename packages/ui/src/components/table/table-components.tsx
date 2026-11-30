@@ -311,7 +311,7 @@ const TableRowAction = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLEl
 
     if (!action?.interactive) {
       return (
-        <span ref={ref} className={className} {...props}>
+        <span ref={ref} className={className} data-table-row-name="" {...props}>
           {children}
         </span>
       );
@@ -321,6 +321,7 @@ const TableRowAction = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLEl
       className: cn(styles['table-row-action'], className),
       tabIndex: action.tabIndex,
       'data-table-row-action': '',
+      'data-table-row-name': '',
     };
 
     return action.href ? (

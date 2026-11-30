@@ -9,6 +9,7 @@ import {
   TableCell,
   TableContainer,
   TableRow,
+  TableRowAction,
 } from '@/components/table/table-components';
 import styles from '@/components/table/table-components.module.css';
 import { TruncatedDescription } from '@/components/truncated-description/truncated-description';
@@ -16,13 +17,14 @@ import { TruncatedDescription } from '@/components/truncated-description/truncat
 import { compileCss } from './compile-css';
 
 let quiet: string;
+let rowName: string;
 
 const hashed = (css: string, end: number) =>
   css
     .slice(css.lastIndexOf('}', end) + 1, end)
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(
-      /\.(table-body|table-row|table-cell|table-inner)\b/g,
+      /\.(table-body|table-row|table-cell|table-inner|table-cell--identifier)\b/g,
       (_, name: string) => `.${styles[name]}`
     )
     .trim();
@@ -30,6 +32,10 @@ const hashed = (css: string, end: number) =>
 beforeAll(async () => {
   const css = await compileCss('src/components/table/table-components.module.css');
   quiet = hashed(css, css.indexOf("[data-state='open']) {") + "[data-state='open'])".length);
+  rowName = hashed(css, css.indexOf('{', css.indexOf('.table-cell--identifier,')))
+    .split(',\n')
+    .pop()!
+    .trim();
 }, 30_000);
 
 const lastCell = (cell: React.ReactNode) =>
@@ -85,5 +91,25 @@ describe("quiet row actions in a table's last cell", () => {
       </TableContainer>
     );
     expect(screen.getByRole('button', { name: 'Detail actions' }).matches(quiet)).toBe(false);
+  });
+});
+
+describe('the cell that names a row without a link or click', () => {
+  it('reads in primary text, as it does in a clickable row', () => {
+    render(
+      <TableContainer columns="1fr">
+        <TableBody>
+          <TableRow>
+            <TableCell>
+              <TableRowAction>Alice</TableRowAction>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </TableContainer>
+    );
+    const name = screen.getByText('Alice');
+    expect(name.tagName).toBe('SPAN');
+    expect(name.hasAttribute('data-table-row-action')).toBe(false);
+    expect(name.closest('td')!.matches(rowName)).toBe(true);
   });
 });
