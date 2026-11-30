@@ -49,6 +49,8 @@ export interface BadgeProps
   display?: BadgeDisplayMode;
   monospace?: boolean;
   pill?: boolean;
+  /** Shows the status as a coloured dot before a grey label with no fill, for a status in a table row or list. Keep the filled badge for categories. */
+  dot?: boolean;
 }
 
 // Default icons for variants
@@ -71,6 +73,7 @@ function Badge({
   display = 'both',
   monospace = false,
   pill = true,
+  dot = false,
   ...props
 }: BadgeProps) {
   // Use default icon for variant if no icon is provided
@@ -117,6 +120,9 @@ function Badge({
   };
 
   const renderIcon = () => {
+    if (dot) {
+      return <span aria-hidden className={styles['dot']} />;
+    }
     if (effectiveIcon && display !== 'text-only') {
       return <Icon icon={effectiveIcon} size="xs" className={styles['icon']} />;
     }
@@ -125,7 +131,7 @@ function Badge({
 
   // Validate icon-only mode requires an icon
   // If icon-only is set without an icon, fallback to showing both
-  const effectiveDisplay = display === 'icon-only' && !effectiveIcon ? 'both' : display;
+  const effectiveDisplay = dot || (display === 'icon-only' && !effectiveIcon) ? 'both' : display;
   const shouldShowChildren = effectiveDisplay !== 'icon-only';
   const isIconOnly = effectiveDisplay === 'icon-only' && effectiveIcon;
 
@@ -137,6 +143,7 @@ function Badge({
         variant === null && styles[`badge--${size ?? 'md'}`],
         monospace && styles['badge--monospace'],
         !pill && styles['badge--square'],
+        dot && styles['badge--dot'],
         isIconOnly && styles['badge--icon-only'],
         className
       )}

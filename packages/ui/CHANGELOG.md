@@ -25,6 +25,8 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 - `TableHead` and `TableCell` take `numeric` for a column of plain numbers, such as counts, amounts or
   durations: right-aligned, with figures of equal width so they line up. Phrases and relative times
   stay left.
+- `Badge`'s `dot` shows a status as a coloured dot before a grey label, with no fill, for a status
+  in a table row or list. Categories keep the filled badge.
 - `@eqtylab/equality/cn`, the same `cn` with no CSS behind it, so it loads in tests, scripts and
   Playwright specs that can't import CSS. The main entry still exports `cn`.
 

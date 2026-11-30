@@ -58,6 +58,22 @@
   --badge-fg-color: var(--color-badge-text-success);
 }
 
+/* Dot Variant */
+
+/* Two classes so it outranks the size variants' caption text, padding and minimum size */
+.badge.badge--dot {
+  @apply text-text-secondary gap-1.5 bg-transparent p-0;
+  @apply min-h-0 min-w-0 rounded-none;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+}
+
+.dot {
+  @apply size-1.5 shrink-0 rounded-full;
+  background-color: var(--badge-fg-color);
+}
+
 /* Closable Variant */
 
 .badge .closable-btn {
