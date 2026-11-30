@@ -2,6 +2,13 @@
 
 Notable changes to Equality's Docsite Generator are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.21.1 - 2026-11-30
+
+### Fixed
+
+- A page's first heading sits 32 below the page header again, instead of touching the line under
+  the page's actions.
+
 ## 0.21.0 - 2026-11-30
 
 Needs `@eqtylab/equality` 7.2.0 or later.
