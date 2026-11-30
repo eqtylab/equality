@@ -4,6 +4,18 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 
 ## 7.2.0 - 2026-11-27
 
+### Upgrading
+
+Nothing breaks, but these change how screens look. Check them:
+
+- A page titled with `Heading as="h1"`: its title is 28 semibold on a 36 line, from 36 bold on 40.
+- `Heading`'s `h3` to `h6` look the same now, so `displayAs` between them changes nothing you can
+  see.
+- Dialog, Sheet and AlertDialog titles are 16, from 20.
+- Tables: cells are 13 and grey with the row's name in primary text, headers 12 and grey, the lines
+  between rows fainter, and row actions grey until the row is hovered or focused. Statuses show as
+  dots where you set `dot` on a `Badge`.
+
 ### Added
 
 - `text-display-2`, 36 regular on a 44 line, for a docs page's title or a marketing section title,
