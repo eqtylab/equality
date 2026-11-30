@@ -6,10 +6,11 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 
 ### Added
 
-- `text-display-2`, 36 semibold on a 44 line, for a docs page's title or a marketing section title,
-  and `text-display-1`, 48 semibold on a 52 line, for a landing page's hero. They're for docs and
-  marketing pages only, never app screens. Equality's `cn` keeps them beside a text colour; if you
-  keep your own, add `display-1` and `display-2` to tailwind-merge's `font-size` group.
+- `text-display-2`, 36 regular on a 44 line, for a docs page's title or a marketing section title,
+  and `text-display-1`, 48 regular on a 52 line, for a landing page's hero. Both are set slightly
+  tighter than the text around them, since large type reads loose. They're for docs and marketing
+  pages only, never app screens. Equality's `cn` keeps them beside a text colour; if you keep your
+  own, add `display-1` and `display-2` to tailwind-merge's `font-size` group.
 - `text-prose`, 16 on a 24 line in the weight of the text around it, for reading text in docs, help
   pages and articles. Product screens keep `text-body`. Equality's `cn` keeps it beside a text
   colour; if you keep your own, add `prose` to tailwind-merge's `font-size` group.

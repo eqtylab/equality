@@ -52,4 +52,10 @@ describe.each(Object.keys(entries))('a consumer build of the %s theme', (entry) 
     }
     expect(body).not.toContain('var(--text-');
   });
+
+  it.each(['display-1', 'display-2'])('text-%s emits its letter spacing', (role) => {
+    expect(ruleBody(css[entry], `.text-${role}`)).toContain(
+      `letter-spacing: var(--tw-tracking, var(--eq-type-${role}-letter-spacing))`
+    );
+  });
 });
