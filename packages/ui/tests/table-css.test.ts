@@ -136,7 +136,7 @@ describe('table-components.module.css', () => {
       text.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/,? \)/g, ')');
     const flat = squash(css);
     const quiet =
-      ":is([data-slot='icon-button'][data-variant='primary'], [data-slot='button']:is([data-variant='tertiary'], [data-variant='link']))";
+      ":is([data-slot='icon-button'][data-variant='primary'], [data-slot='button']:is([data-variant='tertiary'], [data-variant='link'])):not(.table-cell :is([data-slot='badge'], [data-slot='truncated-description'], [data-slot='empty-table-state'], [data-slot='code-block'], [data-slot='pagination'], [data-slot='segmented-controls'], [data-slot='motion-collapsible'], .table-inner) *)";
     expect(
       ruleBody(
         flat,

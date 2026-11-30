@@ -148,6 +148,8 @@ function Badge({
         className
       )}
       {...props}
+      // data-slot: table rows select this to leave a badge's close button its own colour
+      data-slot="badge"
     >
       {renderIcon()}
       {shouldShowChildren && renderChildren()}

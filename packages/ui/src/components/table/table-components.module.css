@@ -410,13 +410,27 @@
   content: none;
 }
 
-/* Row actions stay visible but quiet; a filled or danger button keeps its own colour */
+/* Row actions stay visible but quiet; a filled or danger button, or one inside another component or a nested table, keeps its own colour */
+/* Unlayered: in @layer components, a button's own variant colour would always win */
 .table-body
   > .table-row
   > .table-cell:last-child
   :is(
     [data-slot='icon-button'][data-variant='primary'],
     [data-slot='button']:is([data-variant='tertiary'], [data-variant='link'])
+  ):not(
+    .table-cell
+      :is(
+        [data-slot='badge'],
+        [data-slot='truncated-description'],
+        [data-slot='empty-table-state'],
+        [data-slot='code-block'],
+        [data-slot='pagination'],
+        [data-slot='segmented-controls'],
+        [data-slot='motion-collapsible'],
+        .table-inner
+      )
+      *
   ):not(:hover, :focus-visible, [data-state='open']) {
   @apply text-text-secondary;
 }
@@ -427,6 +441,19 @@
   :is(
     [data-slot='icon-button'][data-variant='primary'],
     [data-slot='button']:is([data-variant='tertiary'], [data-variant='link'])
+  ):not(
+    .table-cell
+      :is(
+        [data-slot='badge'],
+        [data-slot='truncated-description'],
+        [data-slot='empty-table-state'],
+        [data-slot='code-block'],
+        [data-slot='pagination'],
+        [data-slot='segmented-controls'],
+        [data-slot='motion-collapsible'],
+        .table-inner
+      )
+      *
   ):not(:hover) {
   @apply text-text-primary;
 }
