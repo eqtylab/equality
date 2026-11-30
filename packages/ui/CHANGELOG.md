@@ -17,9 +17,6 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 - `text-data`, 13 on a 20 line in the weight of the text around it, for tables, lists, logs and
   dense panels, where people scan many rows. Forms, descriptions and running text keep `text-body`.
   If you keep your own `cn`, add `data` to tailwind-merge's `font-size` group.
-- `text-metric`, 28 medium on a 36 line, for the big number in a metric card or summary. Pair it with
-  `tabular-nums` so changing numbers keep their width. If you keep your own `cn`, add `metric` to
-  tailwind-merge's `font-size` group.
 - `TableCell`'s `identifier` marks the cell that names the row, such as a project's name, so it reads
   in primary text. A cell holding a `TableRowAction` is marked already.
 - `TableHead` and `TableCell` take `numeric` for a column of plain numbers, such as counts, amounts or

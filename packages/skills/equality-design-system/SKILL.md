@@ -81,7 +81,7 @@ If you have no network access or web fetching fails, tell your user that you cou
 | Table cell text, log line, dense list or panel                                             | `TableCell` sets `text-data` already; `text-data` for a list or panel; forms and descriptions keep `text-body`                                                                                                                                                                        | `text-[13px]`, or `text-xs`/`text-sm` with a line height                    |
 | Bold or highlighted name column, right-aligned number column                               | The row's name in a `TableRowAction`, or `TableCell identifier` without one; `numeric` on the column's `TableHead` and `TableCell`s for plain numbers                                                                                                                                 | `font-semibold` or `text-text-primary` on a cell; `text-right tabular-nums` |
 | Status pill in a table, coloured status dot                                                | `Badge` with `dot`; keep the filled `Badge` for categories                                                                                                                                                                                                                            | A hand-drawn dot beside text, or filled badges down a status column         |
-| KPI tile, stat, big number in a card                                                       | `MetricCard`; for a number you place yourself, `text-metric` with `tabular-nums`                                                                                                                                                                                                      | `text-2xl` or `text-3xl` with `font-bold`                                   |
+| KPI tile, stat, big number in a card                                                       | `MetricCard`; for a number you place yourself, `text-title-1` or `text-title-2` with `font-medium` and `tabular-nums`                                                                                                                                                                 | `text-2xl` or `text-3xl` with `font-bold`                                   |
 | Dialog, sheet or tab panel title                                                           | `DialogTitle`, `SheetTitle` or `AlertDialogTitle`; for a tab panel, `text-section` on an `h2`–`h6`, as for a card                                                                                                                                                                     | `text-xl` or `text-lg font-medium` with a line height                       |
 | Card or section title beside a small button                                                | `CardContentHeader` for a card's top, `SectionHeading` for a page section, `TitleBlock size="sm"` when it also needs a badge or description, else `text-section` on an `h2`–`h6`                                                                                                      | `text-lg` or `font-semibold` with a line height                             |
 | Media object, icon or avatar beside a title and a line under it, list-item header          | `TitleBlock` with `TitleBlockMark`, or an `Avatar` of the block's size (sm, md or lg): `md` for a name and a short fact, `lg` for a title and a sentence                                                                                                                              | A flex row with a hand-sized icon box                                       |
@@ -194,21 +194,21 @@ sizes `xs` to `lg`, and Avatar's `xs` to `xl`, are the step they sit on; Avatar'
 default follows its line. Badge, Icon, Switch, Checkbox and Timeline use their
 own size names.
 
-Product UI text takes one of six styles: `text-title-1` for a page title,
+Product UI text takes one of five styles: `text-title-1` for a page title,
 `text-section` for the title of a card, a section, or a tab panel (Dialog, Sheet
 and AlertDialog titles already have it), `text-body` for forms, descriptions and
-running text, `text-data` for tables, lists, logs and dense panels,
-`text-caption` for metadata, and `text-metric` for the big number in a metric
-card, with `tabular-nums`. `text-title-2` is for long-form writing, where
-`Heading`'s `h2` uses it. Docs, help pages and articles set their reading text
-in `text-prose`, 16 on 24; product screens keep `text-body`. A style is named
-for its role: `-1` and `-2` only where a role has two sizes, and `1` is the
-larger; never a size suffix such as `-lg`, and never a numbered body. Put a
-title style on an `h1`–`h6`, such as `<h1 className="text-title-1">`, so the
-title stays a heading. Each line follows its size: caption 12 on 16, data 13 on
-20, body 14 on 20, section 16 on 24, title-2 20 on 28, title-1 28 on 36, metric
-28 medium on 36. Docs and marketing pages, never app screens, add
-`text-display-2` 36 on 44 for a docs page's or marketing section's title and
+running text, `text-data` for tables, lists, logs and dense panels, and
+`text-caption` for metadata. A big number, such as a count in a dashboard, takes
+`text-title-1` or `text-title-2` with `font-medium` and `tabular-nums`.
+`text-title-2` is for long-form writing, where `Heading`'s `h2` uses it. Docs,
+help pages and articles set their reading text in `text-prose`, 16 on 24;
+product screens keep `text-body`. A style is named for its role: `-1` and `-2`
+only where a role has two sizes, and `1` is the larger; never a size suffix such
+as `-lg`, and never a numbered body. Put a title style on an `h1`–`h6`, such as
+`<h1 className="text-title-1">`, so the title stays a heading. Each line follows
+its size: caption 12 on 16, data 13 on 20, body 14 on 20, section 16 on 24,
+title-2 20 on 28, title-1 28 on 36. Docs and marketing pages, never app screens,
+add `text-display-2` 36 on 44 for a docs page's or marketing section's title and
 `text-display-1` 48 on 52 for a landing page's hero. To line a title up with
 controls, put it in a row with them and centre it: a section title in a 28 row
 with small buttons, a page title in a 36 row with default ones. Put a heading's

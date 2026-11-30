@@ -12,7 +12,6 @@ const twMerge = extendTailwindMerge({
             'display-2',
             'title',
             'title-1',
-            'metric',
             'title-2',
             'section',
             'body',

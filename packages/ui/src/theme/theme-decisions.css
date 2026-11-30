@@ -47,9 +47,6 @@ html {
   --eq-type-title-1-font-size: var(--eq-size-sm); /* 28 */
   --eq-type-title-1-line-height: var(--eq-size-md);
   --eq-type-title-1-font-weight: --theme(--font-weight-semibold);
-  --eq-type-metric-font-size: var(--eq-size-sm); /* 28 */
-  --eq-type-metric-line-height: var(--eq-size-md);
-  --eq-type-metric-font-weight: --theme(--font-weight-medium);
   --eq-type-title-2-font-size: --theme(--text-xl); /* 20 */
   --eq-type-title-2-line-height: var(--eq-size-sm);
   --eq-type-title-2-font-weight: --theme(--font-weight-semibold);
