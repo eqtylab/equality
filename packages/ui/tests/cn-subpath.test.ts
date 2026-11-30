@@ -37,3 +37,34 @@ describe('@eqtylab/equality/cn in plain Node', () => {
     expect(out).toBe('size-(--eq-size-sm)');
   });
 });
+
+describe('the main entry and @eqtylab/equality/cn', () => {
+  const styles = [
+    'display-1',
+    'display-2',
+    'title-1',
+    'title-2',
+    'section',
+    'body',
+    'data',
+    'prose',
+    'caption',
+  ];
+
+  it('merge every text style the same way, from the built bundles', async () => {
+    const main = await import('../dist/index.js');
+    const subpath = await import('../dist/lib/cn.js');
+    for (const style of styles) {
+      for (const input of [
+        [`text-${style}`, 'text-text-secondary'],
+        ['text-body', `text-${style}`],
+        [`text-${style}`, 'text-caption'],
+      ]) {
+        expect(main.cn(...input), input.join(' ')).toBe(subpath.cn(...input));
+      }
+      expect(main.cn(`text-${style}`, 'text-text-secondary')).toBe(
+        `text-${style} text-text-secondary`
+      );
+    }
+  });
+});
