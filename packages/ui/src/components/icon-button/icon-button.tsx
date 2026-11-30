@@ -72,6 +72,8 @@ const IconButton = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, IconB
           {...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>)}
           // data-slot: table cells select this; renaming it changes row heights
           data-slot="icon-button"
+          // data-variant: table rows select this to quiet their actions; renaming it shows them at full strength
+          data-variant={variant ?? 'primary'}
         >
           {content}
         </a>
@@ -88,6 +90,8 @@ const IconButton = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, IconB
         {...props}
         // data-slot: table cells select this; renaming it changes row heights
         data-slot="icon-button"
+        // data-variant: table rows select this to quiet their actions; renaming it shows them at full strength
+        data-variant={variant ?? 'primary'}
       >
         {content}
       </button>

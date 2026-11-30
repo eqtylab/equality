@@ -73,6 +73,8 @@ const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPro
           className={cn(buttonVariants({ variant, size, className }))}
           ref={ref as React.Ref<HTMLAnchorElement>}
           data-button={size ?? 'md'}
+          // data-variant: table rows select this to quiet their actions; renaming it shows them at full strength
+          data-variant={variant ?? 'primary'}
           {...anchorProps}
           // data-slot: table cells select this; renaming it changes row heights
           data-slot="button"
@@ -90,6 +92,8 @@ const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPro
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref as React.Ref<HTMLButtonElement>}
         data-button={size ?? 'md'}
+        // data-variant: table rows select this to quiet their actions; renaming it shows them at full strength
+        data-variant={variant ?? 'primary'}
         {...(props as ButtonBaseProps)}
         // data-slot: table cells select this; renaming it changes row heights
         data-slot="button"

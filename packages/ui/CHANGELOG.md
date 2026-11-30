@@ -2,6 +2,69 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.2.0 - 2026-11-30
+
+### Upgrading
+
+Nothing breaks, but these change how screens look. Check them:
+
+- A page titled with `Heading as="h1"`: its title is 28 semibold on a 36 line, from 36 bold on 40.
+- `Heading`'s `h3` to `h6` look the same now, so `displayAs` between them changes nothing you can
+  see.
+- Dialog, Sheet and AlertDialog titles are 16, from 20.
+- Tables: cells are 13 and grey with the row's name in primary text, headers 12 and grey, the lines
+  between rows fainter, and row actions grey until the row is hovered or focused. Statuses show as
+  dots where you set `dot` on a `Badge`.
+- In a table with no `TableRowAction`, set `identifier` on the cell that names the row.
+
+### Added
+
+- `text-display-2`, 36 regular on a 44 line, for a docs page's title or a marketing section title,
+  and `text-display-1`, 48 regular on a 52 line, for a landing page's hero. Both are set slightly
+  tighter than the text around them, since large type reads loose. They're for docs and marketing
+  pages only, never app screens. Equality's `cn` keeps them beside a text colour; if you keep your
+  own, add `display-1` and `display-2` to tailwind-merge's `font-size` group.
+- `text-prose`, 16 on a 24 line in the weight of the text around it, for reading text in docs, help
+  pages and articles. Product screens keep `text-body`. Equality's `cn` keeps it beside a text
+  colour; if you keep your own, add `prose` to tailwind-merge's `font-size` group.
+- `text-data`, 13 on a 20 line in the weight of the text around it, for tables, lists, logs and
+  dense panels, where people scan many rows. Forms, descriptions and running text keep `text-body`.
+  If you keep your own `cn`, add `data` to tailwind-merge's `font-size` group.
+- `TableCell`'s `identifier` marks the cell that names the row, such as a project's name, so it reads
+  in primary text. A cell holding a `TableRowAction` is marked already.
+- `TableHead` and `TableCell` take `numeric` for a column of plain numbers, such as counts, amounts or
+  durations: right-aligned, with figures of equal width so they line up. Phrases and relative times
+  stay left.
+- `Badge`'s `dot` shows a status as a coloured dot before a grey label, with no fill, for a status
+  in a table row or list. Categories keep the filled badge. The dot shows its status's own colour
+  in both themes, so a status reads the same in light and dark.
+- `@eqtylab/equality/cn`, the same `cn` with no CSS behind it, so it loads in tests, scripts and
+  Playwright specs that can't import CSS. The main entry still exports `cn`.
+
+### Changed
+
+- `Heading` uses the text styles, all semibold, so long-form content inside a page matches the
+  product: `h1` is `text-title-1` (28 on 36, from 36 bold on 40 in 7.1.0), `h2` is `text-title-2` (20
+  on 28, from 24 on 32), and `h3` to `h6` are `text-section` (16 on 24, from 20, 18, 16 and 14
+  medium). No level uses the display styles; a page chooses those on purpose.
+- `DialogTitle`, `SheetTitle` and `AlertDialogTitle` are 16 semibold on a 24 line, down from 20 on 28
+  in 7.1.0, the size dense product apps title their dialogs at. The close button still centres on
+  the title's line, and the description still sits 4 under the title.
+- Table header cells are 12 medium grey, and body cells 13 regular grey, so the cell that names the
+  row stands out in primary text. Links and badges in cells keep their colours, and an app's text
+  classes on a cell still win.
+- The lines between table rows are about half as strong, so the rows' content leads.
+- Quiet actions in a table row's last cell, an `IconButton` or a tertiary or link `Button`, stay
+  visible in grey and turn full strength when the row is hovered or focused or their menu is open.
+  Filled and danger buttons keep their colours.
+- On a touch screen every table takes comfortable rows, 44 tall, so a finger can hit them. Elsewhere
+  tables stay regular unless you set `density="comfortable"`.
+- `CodeBlock` sets its code 12 on a 20 line, the body line, from 18.
+- `NavListItem` sets its label 14 on a 20 line, like body text, and a `NavListGroup` label 12 on a 16
+  line, like a caption. Both took their line height from the page around them. An item's row
+  height was already fixed, so only its label's line changes; a group label's row now stays the same
+  height on any page.
+
 ## 7.1.0 - 2026-11-26
 
 ### Added

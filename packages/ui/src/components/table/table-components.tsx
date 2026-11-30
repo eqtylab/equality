@@ -311,7 +311,7 @@ const TableRowAction = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLEl
 
     if (!action?.interactive) {
       return (
-        <span ref={ref} className={className} {...props}>
+        <span ref={ref} className={className} data-table-row-name="" {...props}>
           {children}
         </span>
       );
@@ -321,6 +321,7 @@ const TableRowAction = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLEl
       className: cn(styles['table-row-action'], className),
       tabIndex: action.tabIndex,
       'data-table-row-action': '',
+      'data-table-row-name': '',
     };
 
     return action.href ? (
@@ -336,20 +337,43 @@ const TableRowAction = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLEl
 );
 TableRowAction.displayName = 'TableRowAction';
 
-const TableHead = React.forwardRef<
-  HTMLTableCellElement,
-  React.ThHTMLAttributes<HTMLTableCellElement>
->(({ className, ...props }, ref) => (
-  <th ref={ref} className={cn(styles['table-head'], className)} {...props} />
-));
+interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElement> {
+  /** Right-aligns the header over a column of plain numbers, such as counts, amounts or durations. Set it on the column's cells too. */
+  numeric?: boolean;
+}
+
+const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
+  ({ className, numeric = false, ...props }, ref) => (
+    <th
+      ref={ref}
+      className={cn(styles['table-head'], numeric && styles['table-head--numeric'], className)}
+      {...props}
+    />
+  )
+);
 TableHead.displayName = 'TableHead';
 
-const TableCell = React.forwardRef<
-  HTMLTableCellElement,
-  React.TdHTMLAttributes<HTMLTableCellElement>
->(({ className, ...props }, ref) => (
-  <td ref={ref} className={cn(styles['table-cell'], className)} {...props} />
-));
+interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElement> {
+  /** Marks the cell that names the row, such as a project's name, so it reads in primary text. A cell holding a `TableRowAction` is marked already. One per row, and never a machine id. */
+  identifier?: boolean;
+  /** Right-aligns a plain number, such as a count, amount or duration, with figures of equal width so a column lines up. Leave phrases such as "1 Active" and relative times unset. */
+  numeric?: boolean;
+}
+
+const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
+  ({ className, identifier = false, numeric = false, ...props }, ref) => (
+    <td
+      ref={ref}
+      className={cn(
+        styles['table-cell'],
+        identifier && styles['table-cell--identifier'],
+        numeric && styles['table-cell--numeric'],
+        className
+      )}
+      {...props}
+    />
+  )
+);
 TableCell.displayName = 'TableCell';
 
 const TableCaption = React.forwardRef<

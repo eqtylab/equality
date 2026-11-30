@@ -475,3 +475,49 @@ describe('TableContainer', () => {
     expect(rows({ density: 'comfortable' })).toMatch(/table--comfortable/);
   });
 });
+
+describe('TableCell', () => {
+  const cell = (props: { identifier?: boolean }) =>
+    render(
+      <TableContainer>
+        <TableBody>
+          <TableRow>
+            <TableCell {...props}>Alice</TableCell>
+          </TableRow>
+        </TableBody>
+      </TableContainer>
+    ).getByText('Alice').className;
+
+  it('marks the cell that names the row when asked', () => {
+    expect(cell({ identifier: true })).toMatch(/table-cell--identifier/);
+  });
+
+  it('leaves other cells unmarked', () => {
+    expect(cell({})).not.toMatch(/table-cell--identifier/);
+  });
+});
+
+describe('numeric cells', () => {
+  it('right-align a header and its cells only when asked', () => {
+    const { getByText } = render(
+      <TableContainer>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead numeric>Runs</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>Alice</TableCell>
+            <TableCell numeric>42</TableCell>
+          </TableRow>
+        </TableBody>
+      </TableContainer>
+    );
+    expect(getByText('Runs').className).toMatch(/table-head--numeric/);
+    expect(getByText('42').className).toMatch(/table-cell--numeric/);
+    expect(getByText('Name').className).not.toMatch(/numeric/);
+    expect(getByText('Alice').className).not.toMatch(/numeric/);
+  });
+});

@@ -112,6 +112,33 @@ Badges are pill-shaped by default. Set `pill={false}` when using badges along wi
 <Badge pill={false}>Square</Badge>
 ```
 
+## Dot
+
+Set `dot` to show a status, such as passed or failed, as a coloured dot before a grey label with no fill. Use it for a status in a table row or a list, where filled badges would outweigh the row. Keep the filled badge for categories, such as a role or a tag.
+
+<div className="flex items-center gap-6">
+  <Badge variant="success" dot>
+    Passed
+  </Badge>
+  <Badge variant="danger" dot>
+    Failed
+  </Badge>
+  <Badge variant="warning" dot>
+    Needs review
+  </Badge>
+  <Badge variant="neutral" dot>
+    Not started
+  </Badge>
+</div>
+
+### Usage
+
+```tsx
+<Badge variant="success" dot>
+  Passed
+</Badge>
+```
+
 ## Display Modes
 
 The Badge component supports three display modes to control what content is shown:
@@ -208,6 +235,7 @@ You can enhance your badge by displaying an icon. The `icon` prop accepts either
 | `display`        | `"both"` \| `"text-only"` \| `"icon-only"`                                              | `"both"`    | Controls what elements are displayed. `"both"` shows icon and text, `"text-only"` shows only text, `"icon-only"` shows only icon. |
 | `icon`           | `string` \| `ReactElement`                                                              | -           | Icon to display. Can be a Lucide icon name or a custom React element.                                                             |
 | `pill`           | `boolean`                                                                               | `true`      | When true (default), badge is pill-shaped. Set to `false` for a square badge with subtle border radius.                           |
+| `dot`            | `boolean`                                                                               | `false`     | Shows the status as a coloured dot before a grey label, with no fill, for a status in a table row or list.                        |
 | `monospace`      | `boolean`                                                                               | `false`     | When true, renders badge text in a monospace font.                                                                                |
 | `closeable`      | `boolean`                                                                               | `false`     | When true and `handleClosable` is provided, displays a close button on the badge.                                                 |
 | `handleClosable` | `() => void`                                                                            | -           | Callback function called when the close button is clicked. Required to render the close button when `closeable` is true.          |

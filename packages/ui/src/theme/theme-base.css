@@ -13,6 +13,14 @@
   /* FONT SIZE */
   --text-xxs: 0.625rem;
 
+  --text-display-1: var(--eq-type-display-1-font-size);
+  --text-display-1--line-height: var(--eq-type-display-1-line-height);
+  --text-display-1--font-weight: var(--eq-type-display-1-font-weight);
+  --text-display-1--letter-spacing: var(--eq-type-display-1-letter-spacing);
+  --text-display-2: var(--eq-type-display-2-font-size);
+  --text-display-2--line-height: var(--eq-type-display-2-line-height);
+  --text-display-2--font-weight: var(--eq-type-display-2-font-weight);
+  --text-display-2--letter-spacing: var(--eq-type-display-2-letter-spacing);
   --text-title-1: var(--eq-type-title-1-font-size);
   --text-title-1--line-height: var(--eq-type-title-1-line-height);
   --text-title-1--font-weight: var(--eq-type-title-1-font-weight);
@@ -27,6 +35,10 @@
   --text-section--font-weight: var(--eq-type-section-font-weight);
   --text-body: var(--eq-type-body-font-size);
   --text-body--line-height: var(--eq-type-body-line-height);
+  --text-data: var(--eq-type-data-font-size);
+  --text-data--line-height: var(--eq-type-data-line-height);
+  --text-prose: var(--eq-type-prose-font-size);
+  --text-prose--line-height: var(--eq-type-prose-line-height);
   --text-caption: var(--eq-type-caption-font-size);
   --text-caption--line-height: var(--eq-type-caption-line-height);
 

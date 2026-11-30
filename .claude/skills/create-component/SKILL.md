@@ -27,6 +27,14 @@ We commonly use the following states for components:
 
 Components like "Button" and "Input" have `prefix` and `suffix` slots to place icons or buttons before, or after the primary component content.
 
+### Values: Decisions First
+
+**Options → decisions → components.** Options are the scale. Decisions name what a value is for and read only options. Components read only decisions, never options or raw values. Type comes from the text styles on the Typography page; a big number is a title style with `font-medium` and `tabular-nums`.
+
+**If no decision fits, stop and ask.** Say which decision came closest and why it doesn't work. Don't add a decision, an option or a component value yourself.
+
+**A component-level value is a last resort,** added only when a maintainer agrees. It lives in that component's CSS module, with a one-line note saying why no decision fits.
+
 ### Documenting Props
 
 Give every prop a one-line doc comment where it is declared: on the props interface, or on its entry in the `cva` `variants` object. `build:lib` copies it into the props list shown when hovering the component (`src/scripts/document-props.js`). Hovering the prop itself may not show a `cva` variant's comment: for some components, such as `AlertDialogAction`, the bundled types contain a copy of the variant type instead of a reference to the `cva` function, and the comment is not written into that copy.

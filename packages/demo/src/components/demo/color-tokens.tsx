@@ -185,10 +185,12 @@ const ColorTokensDemo = () => {
                             style={getColorStyle(color)}
                           />
                           <div className="space-y-2 p-2">
-                            <Heading as="h5">
+                            <p className="text-body font-medium">
                               {color.name.replace(/\./g, "-")}
-                            </Heading>
-                            <Heading as="h6">{color.hex}</Heading>
+                            </p>
+                            <p className="text-body text-text-secondary">
+                              {color.hex}
+                            </p>
                           </div>
                         </div>
                       ))}

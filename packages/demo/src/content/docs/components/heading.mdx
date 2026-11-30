@@ -1,6 +1,6 @@
 ---
 title: "Heading"
-description: "Semantic heading with configurable visual level"
+description: "Headings for long-form writing such as articles and help pages, set on Equality's type scale"
 ---
 
 import { HeadingDemo } from "@demo/components/demo/heading";
@@ -9,7 +9,7 @@ import { HeadingDemo } from "@demo/components/demo/heading";
 
 Heading renders a semantic HTML heading (`h1`–`h6`) with the design system's typographic styling. It separates _meaning_ from _appearance_: the `as` prop sets the actual heading tag (for document structure and accessibility), while the optional `displayAs` prop lets you borrow the visual style of a different level without changing the underlying element.
 
-For a page, card or section title that shares a line with controls, use a [text style](/getting-started/typography) on the heading instead.
+Use it for long-form writing, such as an article or a help page. On a page with a title of its own, such as a docs page (titled in `text-display-2`) or an app page (`text-title-1`), that title is already the `h1`, so start Heading at `h2`. On a page with no title of its own, such as a standalone article or marketing page, Heading's `h1` is the page's title. For a page, card or section title that shares a line with controls, use a [text style](/getting-started/typography) on the heading instead.
 
 ## Usage
 
@@ -19,15 +19,21 @@ Import the component:
 import { Heading } from "@eqtylab/equality";
 ```
 
-Basic usage — `as` is required and determines both the tag and its style:
+Basic usage — `as` is required and determines both the tag and its style. On a page that already has its title, start at `h2`:
 
 ```tsx
-<Heading as="h1">Page title</Heading>
+<Heading as="h2">Getting started</Heading>
 ```
 
 ## HTML Headings
 
-Each level has its own type styling. Set `as` to the appropriate level for its place in the document outline.
+Each level takes one of the [text styles](/getting-started/typography), semibold, so a long-form page lines up with the rest of the app. Set `as` to the level that fits its place in the document outline.
+
+| Level        | Style          | Size / line height |
+| ------------ | -------------- | ------------------ |
+| `h1`         | `text-title-1` | 28 / 36            |
+| `h2`         | `text-title-2` | 20 / 28            |
+| `h3` to `h6` | `text-section` | 16 / 24            |
 
 <HeadingDemo client:only="react" />
 

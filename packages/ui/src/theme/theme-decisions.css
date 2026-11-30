@@ -17,8 +17,14 @@ html {
   --eq-list-label-gap: --spacing(1); /* 4, label to its first item */
   --eq-list-label-font-size: --theme(--text-xs); /* 12 */
   --eq-list-indent: --spacing(3); /* 12, child indent when items have no icons */
+  /* status: the dot beside a status label. Badge's dot reads these */
+  --eq-status-success-color: var(--color-brand-green);
+  --eq-status-warning-color: var(--color-brand-yellow);
+  --eq-status-danger-color: var(--color-brand-red);
+  --eq-status-neutral-color: var(--color-greyscale-400);
+  --eq-status-primary-color: var(--color-brand-primary);
   /* table: a table row */
-  --eq-table-row-divider-color: color-mix(in oklab, var(--color-border) 60%, transparent);
+  --eq-table-row-divider-color: color-mix(in oklab, var(--color-border) 30%, transparent);
   /* nav-motion: a drill-in and a folder opening share one motion. NavDrill reads these in
      JavaScript, folder groups in CSS */
   --eq-nav-motion-duration: 300ms;
@@ -36,6 +42,14 @@ html {
     var(--color-text-secondary)
   );
   /* type: a text size on one of our steps */
+  --eq-type-display-1-font-size: --theme(--text-5xl); /* 48 */
+  --eq-type-display-1-line-height: var(--eq-size-xl);
+  --eq-type-display-1-font-weight: --theme(--font-weight-normal);
+  --eq-type-display-1-letter-spacing: -0.02em;
+  --eq-type-display-2-font-size: var(--eq-size-md); /* 36 */
+  --eq-type-display-2-line-height: var(--eq-size-lg);
+  --eq-type-display-2-font-weight: --theme(--font-weight-normal);
+  --eq-type-display-2-letter-spacing: -0.01em;
   --eq-type-title-1-font-size: var(--eq-size-sm); /* 28 */
   --eq-type-title-1-line-height: var(--eq-size-md);
   --eq-type-title-1-font-weight: --theme(--font-weight-semibold);
@@ -51,6 +65,10 @@ html {
   --eq-type-section-font-weight: --theme(--font-weight-semibold);
   --eq-type-body-font-size: --theme(--text-sm); /* 14 */
   --eq-type-body-line-height: var(--eq-size-2xs);
+  --eq-type-data-font-size: 0.8125rem; /* 13 */
+  --eq-type-data-line-height: var(--eq-size-2xs);
+  --eq-type-prose-font-size: --theme(--text-base); /* 16 */
+  --eq-type-prose-line-height: var(--eq-size-xs);
   --eq-type-caption-font-size: --theme(--text-xs); /* 12 */
   --eq-type-caption-line-height: var(--eq-size-3xs);
   /* control: its box and label from the same options as the text styles */

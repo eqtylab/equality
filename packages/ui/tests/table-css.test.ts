@@ -4,9 +4,35 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { compileCss, ruleBody } from './compile-css';
 
 let css: string;
+let comfortableCss: string;
+let touchCss: string;
+
+// Every body of a nested block opened by head, so the variant's rules can be read on their own
+const blocks = (text: string, head: string) => {
+  const bodies: string[] = [];
+  for (let at = text.indexOf(`${head} {`); at >= 0; at = text.indexOf(`${head} {`, at + 1)) {
+    bodies.push(ruleBody(text.slice(at), head));
+  }
+  return bodies;
+};
+
+// The variant writes its rules from &; read them back as the comfortable table they style
+const asComfortable = (bodies: string[]) =>
+  bodies
+    .map((body) => {
+      const lines = body.split('\n');
+      const indent = Math.min(
+        ...lines.filter((line) => line.trim()).map((line) => line.length - line.trimStart().length)
+      );
+      return lines.map((line) => line.slice(indent)).join('\n');
+    })
+    .join('\n')
+    .replace(/(^|\n)&(?=\s)/g, '$1.table--comfortable');
 
 beforeAll(async () => {
   css = await compileCss('src/components/table/table-components.module.css');
+  comfortableCss = asComfortable(blocks(css, '&:where(.table--comfortable)'));
+  touchCss = asComfortable(blocks(css, '@media (pointer: coarse)'));
 }, 30_000);
 
 describe('table-components.module.css', () => {
@@ -47,10 +73,10 @@ describe('table-components.module.css', () => {
     );
   });
 
-  it('names one row line colour: the border at 60%', async () => {
+  it('names one row line colour: the border at 30%', async () => {
     const decisions = await readFile('src/theme/theme-decisions.css', 'utf8');
     expect(decisions).toMatch(
-      /--eq-table-row-divider-color:\s*color-mix\(in oklab, var\(--color-border\) 60%, transparent\);/
+      /--eq-table-row-divider-color:\s*color-mix\(in oklab, var\(--color-border\) 30%, transparent\);/
     );
   });
 
@@ -69,6 +95,61 @@ describe('table-components.module.css', () => {
     expect(css.indexOf(`${hide} {`)).toBeGreaterThan(
       css.indexOf('.table-body > .table-row:not(:last-child)::after {')
     );
+  });
+
+  const layered = (selector: string) => {
+    const layer = css.slice(css.indexOf('@layer components {'));
+    return ruleBody(layer, selector);
+  };
+
+  it("sets header cells as grey medium captions and body cells as grey data, in a layer so an app's utilities still win", () => {
+    const head = layered('.table-head');
+    expect(head).toMatch(/font-size:\s*var\(--eq-type-caption-font-size\)/);
+    expect(head).toMatch(/color:\s*var\(--color-text-secondary\b/);
+    expect(head).toMatch(/font-weight:\s*500;/);
+    const cell = layered('.table-cell');
+    expect(cell).toMatch(/font-size:\s*var\(--eq-type-data-font-size\)/);
+    expect(cell).toMatch(/color:\s*var\(--color-text-secondary\b/);
+  });
+
+  it('brightens the cell that names the row: one marked, or the one holding a row action, but not a cell around a nested table', () => {
+    const identifier = layered(
+      '.table-cell--identifier,\n  .table-cell:has([data-table-row-name]):not(:has(.table-inner [data-table-row-name]))'
+    );
+    expect(identifier).toMatch(/color:\s*var\(--color-text-primary\b/);
+  });
+
+  it('right-aligns numeric headers and cells with figures of equal width, after the header rule so it wins', () => {
+    const numeric = ruleBody(css, '.table-cell--numeric,\n.table-head--numeric');
+    expect(numeric).toMatch(/text-align:\s*right;/);
+    expect(numeric).toMatch(/font-variant-numeric:/);
+    expect(css.indexOf('.table-cell--numeric,\n.table-head--numeric {')).toBeGreaterThan(
+      css.indexOf('\n.table-head {')
+    );
+    expect(ruleBody(css, '.table-head--numeric > [data-sort-button]')).toMatch(
+      /margin-left:\s*auto;/
+    );
+  });
+
+  it("keeps a row's quiet actions visible in grey, and full strength on row hover or focus, with an open menu, or when hovered", () => {
+    const squash = (text: string) =>
+      text.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/,? \)/g, ')');
+    const flat = squash(css);
+    const quiet =
+      ":is([data-slot='icon-button'][data-variant='primary'], [data-slot='button']:is([data-variant='tertiary'], [data-variant='link'])):not(.table-cell :is([data-slot='badge'], [data-slot='truncated-description'], [data-slot='empty-table-state'], [data-slot='code-block'], [data-slot='pagination'], [data-slot='segmented-controls'], [data-slot='motion-collapsible'], .table-inner) *)";
+    expect(
+      ruleBody(
+        flat,
+        `.table-body > .table-row > .table-cell:last-child ${quiet}:not(:hover, :focus-visible, [data-state='open'])`
+      )
+    ).toMatch(/color: var\(--color-text-secondary\b/);
+    expect(
+      ruleBody(
+        flat,
+        `.table-body > .table-row:is(:hover, :focus-within) > .table-cell:last-child ${quiet}:not(:hover)`
+      )
+    ).toMatch(/color: var\(--color-text-primary\b/);
+    expect(flat).not.toMatch(/data-variant='(danger|secondary)'/);
   });
 
   it('fills no rows: a line between them is the only row style', () => {
@@ -141,9 +222,9 @@ describe('table-components.module.css', () => {
     expect(ruleBody(flat, `.table-header > .table-row > .table-head${holds}`)).toMatch(
       CELL_PADDING('md', 'control-sm-height')
     );
-    expect(ruleBody(flat, `${COMFORTABLE} * > .table-row > ${CELLS}${holds}`)).toMatch(
-      CELL_PADDING('lg', 'control-sm-height')
-    );
+    expect(
+      ruleBody(flatten(comfortableCss), `${COMFORTABLE} * > .table-row > ${CELLS}${holds}`)
+    ).toMatch(CELL_PADDING('lg', 'control-sm-height'));
   });
 
   it('keeps a small button 4 inside a cell whatever --eq-table-cell-padding an app sets', () => {
@@ -181,13 +262,13 @@ describe('table-components.module.css', () => {
     ).toMatch(/--eq-table-cell-padding:\s*0px;/);
     expect(
       ruleBody(
-        flat,
+        flatten(comfortableCss),
         `${COMFORTABLE} * > .table-row > ${CELLS}:has(:is(${excluded}) [data-button='md'])${guard}`
       )
     ).toMatch(CELL_PADDING('lg', 'control-md-height'));
     expect(
       ruleBody(
-        flat,
+        flatten(comfortableCss),
         `${COMFORTABLE} * > .table-row > ${CELLS}:has(:is(${excluded}) [data-button='lg'])${guard}`
       )
     ).toMatch(/--eq-table-cell-padding:\s*0px;/);
@@ -202,27 +283,35 @@ describe('table-components.module.css', () => {
   it('makes body and footer rows the large control height in a comfortable table', () => {
     const selector =
       '.table--comfortable > .table-inner > .table-body > .table-row,\n.table--comfortable > .table-inner > .table-footer > .table-row';
-    const body = ruleBody(css, selector);
+    const body = ruleBody(comfortableCss, selector);
     expect(body).toMatch(/min-height:\s*var\(--eq-control-lg-height\);/);
     expect(body).not.toMatch(/padding-block/);
   });
 
   it('pads a comfortable cell for a line of text', () => {
-    expect(ruleBody(flatten(css), `${COMFORTABLE} * > .table-row > ${CELLS}`)).toMatch(
+    expect(ruleBody(flatten(comfortableCss), `${COMFORTABLE} * > .table-row > ${CELLS}`)).toMatch(
       CELL_PADDING('lg', 'type-body-line-height')
     );
   });
 
   it('makes the header row the large control height in a comfortable table', () => {
-    expect(ruleBody(css, `${COMFORTABLE} .table-header > .table-row > .table-head`)).toMatch(
-      /height:\s*var\(--eq-control-lg-height\);/
-    );
+    expect(
+      ruleBody(comfortableCss, `${COMFORTABLE} .table-header > .table-row > .table-head`)
+    ).toMatch(/height:\s*var\(--eq-control-lg-height\);/);
   });
 
   it('pads a comfortable cell holding a medium title block 8, so a person row is 52 at either density', () => {
     const TB = "[data-slot='title-block'][data-size='md']";
     const selector = `${COMFORTABLE} * > .table-row > ${CELLS}:has(${TB}):not(:has(.table-inner ${TB}))`;
-    expect(ruleBody(flatten(css), selector)).toMatch(CELL_PADDING('md', 'type-body-line-height'));
+    expect(ruleBody(flatten(comfortableCss), selector)).toMatch(
+      CELL_PADDING('md', 'type-body-line-height')
+    );
+  });
+
+  it('gives every table on a touch screen the comfortable rows, so a finger can hit them', () => {
+    expect(css.match(/@media \(pointer: coarse\) \{/g)).toHaveLength(2);
+    expect(touchCss).toBe(comfortableCss);
+    expect(touchCss).toMatch(/min-height:\s*var\(--eq-control-lg-height\);/);
   });
 
   it('lets every row grow with what it holds', () => {
@@ -239,7 +328,7 @@ describe('table-components.module.css', () => {
     expect(css).not.toMatch(/\.table--comfortable[^{]*data-state/);
     expect(css).not.toMatch(/\.table--comfortable[^{]*background/);
     const comfortable = ruleBody(
-      css,
+      comfortableCss,
       '.table--comfortable > .table-inner > .table-body > .table-row,\n.table--comfortable > .table-inner > .table-footer > .table-row'
     );
     expect(comfortable).not.toMatch(/background|margin/);

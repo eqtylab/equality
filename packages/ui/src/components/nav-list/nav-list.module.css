@@ -13,7 +13,7 @@
 .nav-list-group-label {
   @apply px-(--eq-control-padding-x-condensed) flex items-center gap-2;
   padding-top: calc(var(--eq-list-group-gap) - var(--eq-list-gap));
-  @apply text-(length:--eq-list-label-font-size) text-text-primary font-medium;
+  @apply text-(length:--eq-list-label-font-size) leading-(--eq-type-caption-line-height) text-text-primary font-medium;
 }
 
 .nav-list-group-label::after {
@@ -54,7 +54,7 @@
 .nav-list-item {
   @apply h-(--eq-control-md-height) min-h-(--eq-touch-target) gap-(--eq-control-md-gap) flex w-full min-w-0 items-center;
   @apply px-(--eq-control-padding-x-condensed) rounded-md border border-transparent bg-transparent text-left no-underline;
-  @apply text-(length:--eq-type-body-font-size) text-text-secondary;
+  @apply text-body text-text-secondary;
   @apply transition-colors duration-150 motion-reduce:transition-none;
 }
 
