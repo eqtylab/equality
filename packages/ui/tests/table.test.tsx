@@ -496,3 +496,28 @@ describe('TableCell', () => {
     expect(cell({})).not.toMatch(/table-cell--identifier/);
   });
 });
+
+describe('numeric cells', () => {
+  it('right-align a header and its cells only when asked', () => {
+    const { getByText } = render(
+      <TableContainer>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead numeric>Runs</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>Alice</TableCell>
+            <TableCell numeric>42</TableCell>
+          </TableRow>
+        </TableBody>
+      </TableContainer>
+    );
+    expect(getByText('Runs').className).toMatch(/table-head--numeric/);
+    expect(getByText('42').className).toMatch(/table-cell--numeric/);
+    expect(getByText('Name').className).not.toMatch(/numeric/);
+    expect(getByText('Alice').className).not.toMatch(/numeric/);
+  });
+});

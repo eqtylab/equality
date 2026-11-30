@@ -22,6 +22,9 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
   tailwind-merge's `font-size` group.
 - `TableCell`'s `identifier` marks the cell that names the row, such as a project's name, so it reads
   in primary text. A cell holding a `TableRowAction` is marked already.
+- `TableHead` and `TableCell` take `numeric` for a column of plain numbers, such as counts, amounts or
+  durations: right-aligned, with figures of equal width so they line up. Phrases and relative times
+  stay left.
 - `@eqtylab/equality/cn`, the same `cn` with no CSS behind it, so it loads in tests, scripts and
   Playwright specs that can't import CSS. The main entry still exports `cn`.
 

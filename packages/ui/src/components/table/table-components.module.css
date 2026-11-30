@@ -70,6 +70,16 @@
   @apply [&:has([role=checkbox])]:pr-0;
 }
 
+/* Unlayered and after .table-head, or its text-left keeps a numeric header on the left */
+.table-cell--numeric,
+.table-head--numeric {
+  @apply text-right tabular-nums;
+}
+
+.table-head--numeric > [data-sort-button] {
+  @apply ml-auto w-fit;
+}
+
 /* In a layer so an app's text utilities on a cell still win; unlayered, these would beat them */
 @layer components {
   .table-head {

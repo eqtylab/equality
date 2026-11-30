@@ -93,6 +93,18 @@ describe('table-components.module.css', () => {
     expect(identifier).toMatch(/color:\s*var\(--color-text-primary\b/);
   });
 
+  it('right-aligns numeric headers and cells with figures of equal width, after the header rule so it wins', () => {
+    const numeric = ruleBody(css, '.table-cell--numeric,\n.table-head--numeric');
+    expect(numeric).toMatch(/text-align:\s*right;/);
+    expect(numeric).toMatch(/font-variant-numeric:/);
+    expect(css.indexOf('.table-cell--numeric,\n.table-head--numeric {')).toBeGreaterThan(
+      css.indexOf('\n.table-head {')
+    );
+    expect(ruleBody(css, '.table-head--numeric > [data-sort-button]')).toMatch(
+      /margin-left:\s*auto;/
+    );
+  });
+
   it('fills no rows: a line between them is the only row style', () => {
     expect(css).not.toMatch(/nth-child/);
     expect(css).not.toMatch(/table--striped/);
