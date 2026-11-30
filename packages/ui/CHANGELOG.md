@@ -42,6 +42,7 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 - Table header cells are 12 medium grey, and body cells 13 regular grey, so the cell that names the
   row stands out in primary text. Links and badges in cells keep their colours, and an app's text
   classes on a cell still win.
+- The lines between table rows are about half as strong, so the rows' content leads.
 - `CodeBlock` sets its code 12 on a 20 line, the body line, from 18.
 - `NavListItem` sets its label 14 on a 20 line, like body text, and a `NavListGroup` label 12 on a 16
   line, like a caption. Both took their line height from the page around them. An item's row

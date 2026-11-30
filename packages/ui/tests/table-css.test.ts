@@ -47,10 +47,10 @@ describe('table-components.module.css', () => {
     );
   });
 
-  it('names one row line colour: the border at 60%', async () => {
+  it('names one row line colour: the border at 30%', async () => {
     const decisions = await readFile('src/theme/theme-decisions.css', 'utf8');
     expect(decisions).toMatch(
-      /--eq-table-row-divider-color:\s*color-mix\(in oklab, var\(--color-border\) 60%, transparent\);/
+      /--eq-table-row-divider-color:\s*color-mix\(in oklab, var\(--color-border\) 30%, transparent\);/
     );
   });
 
