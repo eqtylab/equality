@@ -89,6 +89,8 @@ If you have no network access or web fetching fails, tell your user that you cou
 ## Common Mistakes
 
 - `Heading` is for long-form writing. On a page with its own title, already the `h1` (`text-display-2` on a docs page, set by the docs site; `text-title-1` in an app), start `Heading` at `h2`. On a page with no title of its own, such as a standalone article or marketing page, `Heading`'s `h1` is the page's title. It sets the tag and a heading's style (`as` sets the tag, `displayAs` the visual level): `h1` is `text-title-1`, `h2` `text-title-2` and `h3` to `h6` `text-section`; no level uses a display style. A page, card or section title that sits on a line with controls takes `text-title-1` or `text-section` in place of `Heading`'s sizes, still on an `h1`–`h6`, such as `<h1 className="text-title-1">`.
+- `text-caption` (12) is for metadata only: badges, timestamps, counts, ids and help under an input. Never a sentence people read; a description is `text-body`, or `text-data` in a table or list, in `text-text-secondary`.
+- A row is one line (36, or 44 comfortable) or two (52: a title over a short caption), never three. Long descriptions and ids go to a detail view or drawer.
 - Small label titles should use `Label` to describe
 - NEVER make custom badges!! There are more than enough properties in `Badge`
   - Use `ResourceBadge` when referencing integrity-backed resources and `ControlStatusBadge` when referencing control statuses.

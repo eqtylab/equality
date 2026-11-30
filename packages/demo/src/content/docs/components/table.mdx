@@ -413,6 +413,10 @@ Show an ID as plain text when the row's menu or the view it opens can copy it. K
 
 ## Density
 
+A row holds one line, 36 at regular density or 44 comfortable, or two lines, 52: a title over a short caption. Never three: put long descriptions and ids in a detail view or drawer. All three heights are size steps. Keep a row's caption to metadata, such as a timestamp, a count or an id.
+
+For a dense table, such as a log or one with many columns, set cell text in `text-data`, 13 on 20, so more fits across; rows keep their height.
+
 Rows are `regular` by default. Set `density="comfortable"` for taller rows and header when people read each row slowly, such as a short list of items to review, or when the table is mainly used on touch screens. Keep most tables, and every table in a card, `regular`.
 
 A comfortable row stays 44 with a small or default-size `Button` or `IconButton`. A large one makes it 52.
