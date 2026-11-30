@@ -284,20 +284,20 @@ rule.
 **Space follows level, not size.** A label is the smallest heading on the page, yet it gets the
 largest gap, because it starts the biggest change of topic.
 
-| Between                                                           | Space |
-| ----------------------------------------------------------------- | ----- |
-| The page header's rule and the content                            | 32px  |
-| Above any h2, title or label                                      | 48px  |
-| A label and its first h3                                          | 24px  |
-| Above an h3 after text or a block                                 | 32px  |
-| Above h4 to h6                                                    | 24px  |
-| An h2 and its own text                                            | 16px  |
-| An h3 to h6 and its own text                                      | 12px  |
-| Below paragraphs, lists, code blocks, tables, tabs, alerts, rules | 16px  |
-| List items                                                        | 8px   |
-| Above the article footer, and from it to the site footer          | 64px  |
-| The previous/next links and the edit and report links, each side  | 32px  |
-| The site footer's padding, above and below                        | 16px  |
+| Between                                                                  | Space |
+| ------------------------------------------------------------------------ | ----- |
+| The page header's rule and the content                                   | 32px  |
+| Above any h2, title or label                                             | 48px  |
+| A label and its first h3                                                 | 12px  |
+| Above an h3 after text or a block                                        | 32px  |
+| Above h4 to h6                                                           | 24px  |
+| An h2 and its own text                                                   | 12px  |
+| An h3 to h6 and its own text                                             | 12px  |
+| Below paragraphs, lists, code blocks, tables, tabs, alerts, rules, demos | 16px  |
+| List items                                                               | 8px   |
+| Above the article footer, and from it to the site footer                 | 64px  |
+| The previous/next links and the edit and report links, each side         | 32px  |
+| The site footer's padding, above and below                               | 16px  |
 
 A one-line site footer is as tall as the header: it takes its minimum height from
 `--eq-docs-header-height`, so the two stay matched if the header changes.
