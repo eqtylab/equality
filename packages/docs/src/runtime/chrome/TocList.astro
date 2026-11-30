@@ -22,7 +22,7 @@ const TocList = Astro.self;
     items.map((item, index) => (
       <li class="list-none">
         <a
-          class="text-text-secondary hover:border-text-primary hover:text-text-primary border-border-raised data-[active]:text-text-primary block border-l-2 py-1.5 pl-3 text-sm no-underline transition-all duration-300"
+          class="text-text-secondary hover:border-text-primary hover:text-text-primary border-border-raised data-[active]:text-text-primary block border-l-2 py-1.5 pl-3 text-body no-underline transition-all duration-300"
           href={`#${item.slug}`}
           data-slug={item.slug}
         >

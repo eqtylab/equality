@@ -75,7 +75,7 @@ export default function ThemeToggle({ className }: Props) {
           <span aria-hidden="true" className="inline-flex">
             <Icon icon={ICON[value]} size="xs" />
           </span>
-          <span aria-hidden="true" className="text-sm max-lg:hidden">
+          <span aria-hidden="true" className="text-body max-lg:hidden">
             {LABEL[value]}
           </span>
           <span className="sr-only">

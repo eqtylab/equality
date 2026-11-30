@@ -33,23 +33,23 @@
     }
 
     &:is(h1) {
-      @apply mb-3 mt-12 text-4xl font-bold;
+      @apply text-title-1 mb-3 mt-12;
       & > code {
-        @apply text-3xl;
+        @apply text-[0.875em];
       }
     }
     /* An h2 with an h3 straight after it has no content of its own: it only groups the
      * h3s below (Variants, Examples, Props), so it becomes a label and the h3s lead.
      * Any text in between makes it a title again. mt must stay above h3's 32px. */
     &:is(h2) {
-      @apply text-text-primary mb-3 mt-12 text-xl font-semibold tracking-tight;
+      @apply text-text-primary text-title-2 mb-3 mt-12;
       & > code {
-        @apply text-lg;
+        @apply text-[0.875em];
       }
       &:has(+ h3) {
         @apply eq-docs-label;
         & > code {
-          @apply text-xs;
+          @apply text-[1em];
         }
         & + h3 {
           @apply mt-3;
@@ -57,15 +57,15 @@
       }
     }
     &:is(h3) {
-      @apply mb-3 mt-8 text-base font-semibold;
+      @apply text-section mb-3 mt-8;
       & > code {
-        @apply text-sm;
+        @apply text-[0.875em];
       }
     }
     &:is(h4, h5, h6) {
       @apply eq-docs-label mb-3 mt-6;
       & > code {
-        @apply text-xs;
+        @apply text-[1em];
       }
     }
 

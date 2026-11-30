@@ -38,7 +38,7 @@ const MARK = 'rounded bg-lilac-200 px-0.5 text-lilac-800 dark:bg-lilac-700 dark:
 
 /** The same treatment, for the <mark>s inside Pagefind's own excerpt markup. */
 const HIT_SUMMARY =
-  'text-text-secondary line-clamp-1 text-xs [&_mark]:rounded [&_mark]:bg-lilac-200 [&_mark]:px-0.5 [&_mark]:text-lilac-800 dark:[&_mark]:bg-lilac-700 dark:[&_mark]:text-lilac-200';
+  'text-text-secondary line-clamp-1 text-caption [&_mark]:rounded [&_mark]:bg-lilac-200 [&_mark]:px-0.5 [&_mark]:text-lilac-800 dark:[&_mark]:bg-lilac-700 dark:[&_mark]:text-lilac-200';
 
 const MAX_RESULTS = 20;
 const PAGE_SIZE = 5;
@@ -271,7 +271,7 @@ export default function GlobalSearch({ suggested = [] }: Props) {
         <button
           ref={triggerRef}
           type="button"
-          className="border-border bg-background text-text-secondary focus-ring h-(--eq-control-md-height) max-sm:w-(--eq-control-md-height) flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border p-2 text-sm max-sm:justify-center max-sm:border-transparent max-sm:bg-transparent max-sm:p-0"
+          className="border-border bg-background text-text-secondary focus-ring h-(--eq-control-md-height) max-sm:w-(--eq-control-md-height) text-body flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border p-2 max-sm:justify-center max-sm:border-transparent max-sm:bg-transparent max-sm:p-0"
           aria-haspopup="dialog"
           aria-label="Search documentation"
           onClick={open}
@@ -284,7 +284,7 @@ export default function GlobalSearch({ suggested = [] }: Props) {
           {/* No room for it on a narrow header, and the shortcut still works. */}
           <kbd
             aria-hidden="true"
-            className="bg-background-raised text-text-secondary pointer-events-none hidden rounded border px-1.5 py-0.5 font-mono text-xs sm:inline-block"
+            className="bg-background-raised text-text-secondary text-caption pointer-events-none hidden rounded border px-1.5 py-0.5 font-mono sm:inline-block"
           >
             ⌘K
           </kbd>
@@ -347,12 +347,12 @@ export default function GlobalSearch({ suggested = [] }: Props) {
                     >
                       <Icon icon="FileText" size="sm" />
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="text-text-primary truncate text-sm font-medium">
+                        <span className="text-text-primary text-body truncate font-medium">
                           {page.title}
                         </span>
                         {page.crumbs && (
                           // Location, not identity: separated from the pair above it.
-                          <span className="text-text-tertiary mt-1 truncate text-xs">
+                          <span className="text-text-tertiary text-caption mt-1 truncate">
                             {page.crumbs}
                           </span>
                         )}
@@ -375,7 +375,7 @@ export default function GlobalSearch({ suggested = [] }: Props) {
                     >
                       <Icon icon="FileText" size="sm" />
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="text-text-primary truncate text-sm font-medium">
+                        <span className="text-text-primary text-body truncate font-medium">
                           <HighlightMatch text={hit.title} query={query} />
                         </span>
                         {hit.isExcerpt ? (
@@ -391,7 +391,7 @@ export default function GlobalSearch({ suggested = [] }: Props) {
                         )}
                         {hit.crumbs && (
                           // Location, not identity: separated from the pair above it.
-                          <span className="text-text-tertiary mt-1 truncate text-xs">
+                          <span className="text-text-tertiary text-caption mt-1 truncate">
                             {hit.crumbs}
                           </span>
                         )}
@@ -403,7 +403,7 @@ export default function GlobalSearch({ suggested = [] }: Props) {
                     <CommandItem
                       value="view-more"
                       onSelect={() => setExpanded(true)}
-                      className="text-brand-primary cursor-pointer justify-center text-sm"
+                      className="text-brand-primary text-body cursor-pointer justify-center"
                     >
                       View more results
                     </CommandItem>
@@ -414,7 +414,7 @@ export default function GlobalSearch({ suggested = [] }: Props) {
 
             {/* Outside the list: inside it the note scrolls out of sight. */}
             {import.meta.env.DEV && status !== 'error' && (
-              <p className="text-text-secondary border-border border-t px-4 py-2 text-xs">
+              <p className="text-text-secondary border-border text-caption border-t px-4 py-2">
                 Dev mode: results come from the last build.
               </p>
             )}

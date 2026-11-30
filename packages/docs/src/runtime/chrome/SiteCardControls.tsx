@@ -23,7 +23,7 @@ import { VersionMenuContent } from './VersionMenu.tsx';
    -my-[0.05em]: the gradient pads the name so descenders aren't clipped. Without this the row
    grows to 33.6px and drops off the nav's 4px rhythm. */
 const NAME =
-  'eq-display-gradient-sm -my-[0.05em] block w-fit text-base leading-tight font-semibold text-balance forced-colors:text-inherit';
+  'eq-display-gradient-sm -my-[0.05em] block w-fit text-section text-balance forced-colors:text-inherit';
 
 /* Equality's Icon colours and sizes itself in unlayered CSS, which beats any utility; hence `!`. */
 const QUIET_ICON =
@@ -80,7 +80,7 @@ function VersionRow({ data: built }: { data: SwitcherData }) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className={`${ROW} gap-2 text-sm font-medium tabular-nums`}
+          className={`${ROW} text-body gap-2 font-medium tabular-nums`}
           aria-label={`Version ${current.label}, change version`}
         >
           <Icon icon="Tag" size="xs" className={TAG_ICON} />
@@ -117,13 +117,13 @@ function SiteMenu({ title, sites }: { title: string; sites: SiteMenuRow[] }) {
           {sites.map((site) => (
             <DropdownMenuRadioItem key={site.href} value={site.href} textValue={site.title}>
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-text-primary text-sm font-medium">{site.title}</span>
+                <span className="text-text-primary text-body font-medium">{site.title}</span>
                 <span
                   className={
                     site.detailIsAddress
                       ? // Secondary, not the mockup's tertiary: tertiary at 12px is under 4.5:1 in light.
-                        'text-text-secondary truncate font-mono text-xs'
-                      : 'text-text-secondary line-clamp-2 text-xs'
+                        'text-text-secondary text-caption truncate font-mono'
+                      : 'text-text-secondary text-caption line-clamp-2'
                   }
                 >
                   {site.detail}

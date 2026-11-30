@@ -20,6 +20,9 @@ Needs `@eqtylab/equality` 7.2.0 or later.
   medium.
 - Code blocks set their code 12 on a 20 line.
 - Inline code chips have no padding above or below, so they no longer push lines apart.
+- Headings, the header, sidebar, contents list, footer, search and landing page use Equality's text
+  styles, so a docs site's text matches the product it documents. Page labels in the Previous and
+  Next links are semibold, and a landing page's hero title is regular.
 
 ## 0.20.0 - 2026-11-25
 
