@@ -72,6 +72,7 @@ const STEPS = [
     step: 44,
     parts: (
       <>
+        <p className="text-display-2">Docs</p>
         <Button size="lg" variant="tertiary">
           Large
         </Button>
@@ -85,6 +86,7 @@ const STEPS = [
     step: 52,
     parts: (
       <>
+        <p className="text-display-1">Hero</p>
         <div className="bg-background-sunken text-caption text-text-secondary w-(--eq-size-xl) flex h-full items-center justify-center rounded-md">
           Logo
         </div>
