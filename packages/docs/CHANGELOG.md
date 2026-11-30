@@ -2,7 +2,7 @@
 
 Notable changes to Equality's Docsite Generator are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 0.21.0 - 2026-11-27
+## 0.21.0 - 2026-11-30
 
 Needs `@eqtylab/equality` 7.2.0 or later.
 
