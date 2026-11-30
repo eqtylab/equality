@@ -12,7 +12,7 @@
 @utility eq-nav-control {
   @apply text-text-secondary hover:text-text-primary hover:bg-list-item-hover;
   @apply h-(--eq-control-md-height) items-center gap-1.5 rounded-md px-3;
-  @apply text-sm font-medium no-underline transition-colors;
+  @apply text-body font-medium no-underline transition-colors;
   @apply focus-ring;
 }
 
@@ -23,7 +23,7 @@
  * two unvariated utilities of one kind resolve by Tailwind's order, not the order written.
  */
 @utility eq-docs-label {
-  @apply text-text-secondary font-mono text-xs font-medium uppercase tracking-widest;
+  @apply text-text-secondary text-caption font-mono font-medium uppercase tracking-widest;
 }
 
 /**

@@ -21,7 +21,7 @@ const { version, latestLabel, latestHref } = Astro.props;
     <span class="bg-badge-background-warning inline-flex shrink-0 items-center justify-center rounded-full p-1.5">
       <Icon icon="Archive" size="sm" className="text-badge-text-warning!" />
     </span>
-    <p class="text-badge-text-warning m-0 text-sm font-medium">
+    <p class="text-badge-text-warning m-0 text-body font-medium">
       {`You're viewing archived documentation for ${version}. See the `}
       <a class="text-badge-text-warning underline underline-offset-2" href={latestHref}>
         {`latest version (${latestLabel})`}

@@ -4,7 +4,9 @@
  * Only what the page itself wrote is styled, marked `data-eq-md` by `rehypeProseScope`.
  * Drop that guard and every component's children get typeset as body copy.
  *
- * Both guards sit inside :where(), so a consumer can override without !important.
+ * Both guards sit inside :where(), so a consumer can restyle prose without !important. Spacing is
+ * the exception: every block placed directly in a page, demos included, gets 0 above and 16 below
+ * from unlayered rules, so an author's own margin on one needs `!`.
  */
 @reference './theme.css';
 
@@ -20,64 +22,55 @@
     @apply mt-0;
   }
 
+  /* Keep these at (0,1,0) and (0,1,1): :first-child and :last-child above must still win. They beat a demo's own my-* only because prose.css is unlayered. Islands render display: contents, so their margins only work on the child. */
+  & > :where(:not(h1, h2, h3, h4, h5, h6, p, ul, ol, hr, header, nav, script, astro-island)),
+  & > astro-island > :where(*) {
+    margin-top: 0;
+    margin-bottom: --spacing(4);
+  }
+  & > astro-island:last-child > :where(*) {
+    margin-bottom: 0;
+  }
+  /* An inline-level demo's margin doesn't collapse into the heading's: without this, 16 stacks on top of it */
+  & > :where(:not(h1, h2, h3, h4, h5, h6, astro-island)):has(+ :is(h2, h3, h4, h5, h6)),
+  & > astro-island:has(+ :is(h2, h3, h4, h5, h6)) > :where(*) {
+    margin-bottom: 0;
+  }
+
   & :where([data-eq-md]):not(:where([data-eq-chrome], [data-eq-chrome] *)) {
     &:is(h1, h2, h3, h4, h5, h6) {
       @apply scroll-mt-24;
     }
 
     &:is(h1) {
-      @apply mb-3 mt-12 text-4xl font-bold;
-      & > code {
-        @apply text-3xl;
-      }
+      @apply text-title-1 mb-3 mt-12;
     }
     /* An h2 with an h3 straight after it has no content of its own: it only groups the
      * h3s below (Variants, Examples, Props), so it becomes a label and the h3s lead.
      * Any text in between makes it a title again. mt must stay above h3's 32px. */
     &:is(h2) {
-      @apply text-text-primary mb-4 mt-12 text-xl font-semibold tracking-tight;
-      & > code {
-        @apply text-lg;
-      }
+      @apply text-text-primary text-title-2 mb-3 mt-12;
       &:has(+ h3) {
         @apply eq-docs-label;
         & > code {
-          @apply text-xs;
+          @apply text-[1em];
         }
         & + h3 {
-          @apply mt-6;
+          @apply mt-3;
         }
       }
     }
     &:is(h3) {
-      @apply mb-3 mt-8 text-base font-semibold;
-      & > code {
-        @apply text-sm;
-      }
+      @apply text-section mb-3 mt-8;
     }
-    &:is(h4) {
-      @apply mb-3 mt-6 text-sm font-semibold;
-      & > code {
-        @apply text-xs;
-      }
-    }
-    &:is(h5) {
-      @apply mb-3 mt-6 text-sm font-semibold;
-      & > code {
-        @apply text-xs;
-      }
-    }
-    &:is(h6) {
-      @apply mb-3 mt-6 text-sm font-medium;
-      & > code {
-        @apply text-xs;
-      }
+    &:is(h4, h5, h6) {
+      @apply eq-docs-label mb-3 mt-6;
     }
 
-    /* The 16px gap has to beat the 12px of leading between lines in a paragraph, or
+    /* The 16px gap has to beat the 8px of leading between lines in a paragraph, or
      * consecutive blocks read as one. */
     &:is(p) {
-      @apply text-text-secondary mb-4 text-base/7 font-normal;
+      @apply text-text-secondary text-prose mb-4 font-normal;
     }
 
     /* Weight carries the emphasis: light-mode secondary text is near black, so the
@@ -87,7 +80,7 @@
     }
 
     &:is(ul, ol) {
-      @apply text-text-secondary mb-4 pl-4;
+      @apply text-text-secondary text-prose mb-4 pl-4;
 
       /* Never `space-y-*` here: it unbalances against the `:not(:where(...))` above
        * and compiles to a rule the browser throws away, leaving items unspaced. */
@@ -115,7 +108,15 @@
       is what keeps code monospaced in a consumer that uses it nowhere else.
     */
     :not(pre) > &:is(code) {
-      @apply bg-badge-background-neutral/50 text-badge-text-neutral rounded-sm px-1 py-0.5 font-mono text-[0.875em];
+      @apply bg-badge-background-neutral/50 text-badge-text-neutral rounded-sm px-1 py-0 font-mono text-[0.875em];
+    }
+
+    /* After inline code, which it ties with: moved above it, code in a label shrinks to 10.5px */
+    &:is(h4, h5, h6) > code {
+      @apply text-[1em];
+    }
+    &:is(h4, h5, h6) code {
+      @apply normal-case;
     }
 
     /* No table rules: markdown tables render through Equality's Table. */
@@ -133,7 +134,7 @@
     }
 
     :not(pre) > &:is(code) {
-      @apply bg-badge-background-neutral/50 text-badge-text-neutral rounded-sm px-1 py-0.5 font-mono text-[0.875em];
+      @apply bg-badge-background-neutral/50 text-badge-text-neutral rounded-sm px-1 py-0 font-mono text-[0.875em];
     }
   }
 }

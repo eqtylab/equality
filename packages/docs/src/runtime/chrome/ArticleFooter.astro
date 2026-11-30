@@ -17,8 +17,8 @@ const hasPager = Boolean(prev?.href || next?.href);
 const hasLinks = Boolean(editHref || issueHref);
 
 const page = 'group inline-flex flex-col gap-1 no-underline';
-const direction = 'text-text-tertiary inline-flex items-center gap-1.5 text-sm';
-const pageLabel = 'text-text-secondary group-hover:text-text-primary text-base font-medium';
+const direction = 'text-text-tertiary inline-flex items-center gap-1.5 text-body';
+const pageLabel = 'text-text-secondary group-hover:text-text-primary text-section';
 const row = 'text-text-secondary flex items-center gap-2.5';
 // Always underlined: the link colour is under 3:1 against the row's text, so colour alone
 // would not mark it as a link (WCAG 1.4.1).
@@ -65,7 +65,7 @@ const rowLink = 'text-text-link decoration-text-link font-medium underline decor
 
       {hasLinks && (
         <ul
-          class={`border-border m-0 flex list-none flex-wrap justify-between w-full gap-x-8 gap-y-3 border-t p-0 pt-8 text-sm ${hasPager ? 'mt-8' : ''}`}
+          class={`border-border m-0 flex list-none flex-wrap justify-between w-full gap-x-8 gap-y-3 border-t p-0 pt-8 text-body ${hasPager ? 'mt-8' : ''}`}
         >
           {editHref && (
             <li class={row}>
