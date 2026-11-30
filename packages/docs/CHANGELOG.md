@@ -9,6 +9,8 @@ Needs `@eqtylab/equality` 7.2.0 or later.
 ### Changed
 
 - A page's title is 36 regular on a 44 line, set slightly tighter, from 36 bold on 40.
+- A `#` heading in a page's own text is 28 semibold on a 36 line, from 36 bold on 40, and a `##`
+  heading's letters sit at normal spacing, from slightly tighter.
 - In the page header, the breadcrumb sits 12 above the title (from 24) and the description 16 below
   it (from 12). The first action lines up with the title's left edge. A landing page's lede sits on a
   28 line, from 32, like the page description.
