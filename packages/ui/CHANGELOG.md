@@ -16,6 +16,9 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 - `text-data`, 13 on a 20 line in the weight of the text around it, for tables, lists, logs and
   dense panels, where people scan many rows. Forms, descriptions and running text keep `text-body`.
   If you keep your own `cn`, add `data` to tailwind-merge's `font-size` group.
+- `text-metric`, 28 medium on a 36 line, for the big number in a metric card or summary. Pair it with
+  `tabular-nums` so changing numbers keep their width. If you keep your own `cn`, add `metric` to
+  tailwind-merge's `font-size` group.
 - `@eqtylab/equality/cn`, the same `cn` with no CSS behind it, so it loads in tests, scripts and
   Playwright specs that can't import CSS. The main entry still exports `cn`.
 
