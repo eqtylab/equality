@@ -475,3 +475,24 @@ describe('TableContainer', () => {
     expect(rows({ density: 'comfortable' })).toMatch(/table--comfortable/);
   });
 });
+
+describe('TableCell', () => {
+  const cell = (props: { identifier?: boolean }) =>
+    render(
+      <TableContainer>
+        <TableBody>
+          <TableRow>
+            <TableCell {...props}>Alice</TableCell>
+          </TableRow>
+        </TableBody>
+      </TableContainer>
+    ).getByText('Alice').className;
+
+  it('marks the cell that names the row when asked', () => {
+    expect(cell({ identifier: true })).toMatch(/table-cell--identifier/);
+  });
+
+  it('leaves other cells unmarked', () => {
+    expect(cell({})).not.toMatch(/table-cell--identifier/);
+  });
+});

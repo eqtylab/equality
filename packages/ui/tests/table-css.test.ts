@@ -71,6 +71,28 @@ describe('table-components.module.css', () => {
     );
   });
 
+  const layered = (selector: string) => {
+    const layer = css.slice(css.indexOf('@layer components {'));
+    return ruleBody(layer, selector);
+  };
+
+  it("sets header cells as grey medium captions and body cells as grey data, in a layer so an app's utilities still win", () => {
+    const head = layered('.table-head');
+    expect(head).toMatch(/font-size:\s*var\(--eq-type-caption-font-size\)/);
+    expect(head).toMatch(/color:\s*var\(--color-text-secondary\b/);
+    expect(head).toMatch(/font-weight:\s*500;/);
+    const cell = layered('.table-cell');
+    expect(cell).toMatch(/font-size:\s*var\(--eq-type-data-font-size\)/);
+    expect(cell).toMatch(/color:\s*var\(--color-text-secondary\b/);
+  });
+
+  it('brightens the cell that names the row: one marked, or the one holding a row action, but not a cell around a nested table', () => {
+    const identifier = layered(
+      '.table-cell--identifier,\n  .table-cell:has([data-table-row-action]):not(:has(.table-inner [data-table-row-action]))'
+    );
+    expect(identifier).toMatch(/color:\s*var\(--color-text-primary\b/);
+  });
+
   it('fills no rows: a line between them is the only row style', () => {
     expect(css).not.toMatch(/nth-child/);
     expect(css).not.toMatch(/table--striped/);

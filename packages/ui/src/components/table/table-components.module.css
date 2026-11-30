@@ -62,12 +62,29 @@
 .table-head {
   @apply min-h-(--eq-control-md-height);
   @apply content-center;
-  @apply text-text-primary text-left font-medium transition-colors;
+  @apply text-left transition-colors;
   @apply [&:has([role=checkbox])]:pr-0;
 }
 
 .table-cell {
   @apply [&:has([role=checkbox])]:pr-0;
+}
+
+/* In a layer so an app's text utilities on a cell still win; unlayered, these would beat them */
+@layer components {
+  .table-head {
+    @apply text-caption text-text-secondary font-medium;
+  }
+
+  .table-cell {
+    @apply text-data text-text-secondary;
+  }
+
+  /* The guard keeps a row action inside a nested table from brightening the outer cell */
+  .table-cell--identifier,
+  .table-cell:has([data-table-row-action]):not(:has(.table-inner [data-table-row-action])) {
+    @apply text-text-primary;
+  }
 }
 
 .table-row {

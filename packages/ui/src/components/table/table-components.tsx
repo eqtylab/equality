@@ -344,12 +344,24 @@ const TableHead = React.forwardRef<
 ));
 TableHead.displayName = 'TableHead';
 
-const TableCell = React.forwardRef<
-  HTMLTableCellElement,
-  React.TdHTMLAttributes<HTMLTableCellElement>
->(({ className, ...props }, ref) => (
-  <td ref={ref} className={cn(styles['table-cell'], className)} {...props} />
-));
+interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElement> {
+  /** Marks the cell that names the row, such as a project's name, so it reads in primary text. A cell holding a `TableRowAction` is marked already. One per row, and never a machine id. */
+  identifier?: boolean;
+}
+
+const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
+  ({ className, identifier = false, ...props }, ref) => (
+    <td
+      ref={ref}
+      className={cn(
+        styles['table-cell'],
+        identifier && styles['table-cell--identifier'],
+        className
+      )}
+      {...props}
+    />
+  )
+);
 TableCell.displayName = 'TableCell';
 
 const TableCaption = React.forwardRef<

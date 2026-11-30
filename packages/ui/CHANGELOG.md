@@ -20,6 +20,8 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 - `text-metric`, 28 medium on a 36 line, for the big number in a metric card or summary. Pair it with
   `tabular-nums` so changing numbers keep their width. If you keep your own `cn`, add `metric` to
   tailwind-merge's `font-size` group.
+- `TableCell`'s `identifier` marks the cell that names the row, such as a project's name, so it reads
+  in primary text. A cell holding a `TableRowAction` is marked already.
 - `@eqtylab/equality/cn`, the same `cn` with no CSS behind it, so it loads in tests, scripts and
   Playwright specs that can't import CSS. The main entry still exports `cn`.
 
@@ -32,6 +34,9 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 - `DialogTitle`, `SheetTitle` and `AlertDialogTitle` are 16 semibold on a 24 line, down from 20 on 28
   in 7.1.0, the size dense product apps title their dialogs at. The close button still centres on
   the title's line, and the description still sits 4 under the title.
+- Table header cells are 12 medium grey, and body cells 13 regular grey, so the cell that names the
+  row stands out in primary text. Links and badges in cells keep their colours, and an app's text
+  classes on a cell still win.
 - `CodeBlock` sets its code 12 on a 20 line, the body line, from 18.
 - `NavListItem` sets its label 14 on a 20 line, like body text, and a `NavListGroup` label 12 on a 16
   line, like a caption. Both took their line height from the page around them. An item's row
