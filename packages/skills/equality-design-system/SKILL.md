@@ -107,7 +107,7 @@ If you have no network access or web fetching fails, tell your user that you cou
   - `button-*` tokens and the `primary` variants of controls are lilac, for things you can click, select or toggle and their states. Never use them to colour a non-interactive surface, label or decoration.
   - `brand-primary` is the same lilac family as a brand accent. Equality uses it for progress, loading and charts; that's fine.
   - `badge-*` tokens and `Badge`, `Alert`, `Banner`, `Timeline` and `Toast` colours are for non-interactive status. Their `primary` is the `purple` palette, not the brand lilac, despite the name. Never use them for a hover, selected, active, checked, in-range or current-step state.
-  - Get interactive states from the component that owns them (`Button`, `IconButton`, `SegmentedControls`, `Tabs`, `Checkbox`). If you need an interactive tint no component gives you, that's a gap: say so, as in rung 3 below, instead of borrowing a badge colour.
+  - Get interactive states from the component that owns them (`Button`, `IconButton`, `SegmentedControls`, `Tabs`, `Checkbox`). If you need an interactive tint no component gives you, that's a gap: say so, as in rung 4 below, instead of borrowing a badge colour.
 
 ## Non-negotiables
 
@@ -233,13 +233,15 @@ to the developer if a request would make something inaccessible.
 
 Work down this ladder and stop at the first rung that works:
 
-1. **Compose** existing components. Most "missing" components are a `Card` with a `SectionHeading` and a other components inside.
-2. **Override with `className`.** Every component accepts it, styles are scoped with CSS Modules, and Tailwind utilities merge cleanly. This is sanctioned — use token-backed classes — but highly discouraged. If your user asks you to do it, note in the summary that they probably shouldn't.
-3. **Build a local component out of tokens.** Keep it in the app's components directory, name it plainly, and use Equality's tokens and utilities so it still looks native. Add a comment saying which Equality component it wants to become.
-4. **Never** restyle from scratch with arbitrary hex, `bg-blue-500`, or a duplicated Radix primitive. That is the failure this skill exists to prevent!
+1. **Use Equality's decisions and text styles.** Heights and sizes from the size and control decisions, colours from the semantic colour classes, type from the text styles. Never override Equality's decisions (`--eq-*`) to get a different value.
+2. **Compose** existing components. Most "missing" components are a `Card` with a `SectionHeading` and a other components inside.
+3. **Override with `className`.** Every component accepts it, styles are scoped with CSS Modules, and Tailwind utilities merge cleanly. This is sanctioned — use token-backed classes — but highly discouraged. If your user asks you to do it, note in the summary that they probably shouldn't.
+4. **Build a local component out of tokens.** Keep it in the app's components directory, name it plainly, and use Equality's tokens and utilities so it still looks native. Add a comment saying which Equality component it wants to become.
+5. **Never** restyle from scratch with arbitrary hex, `bg-blue-500`, or a duplicated Radix primitive. That is the failure this skill exists to prevent!
 
-Reaching rung 3 is itself a signal. Say so in your summary — name the component
-you had to fake — so the gap reaches the design system team.
+Reaching rung 4 is itself a signal. Say so in your summary, name the component
+you had to fake, and suggest the developer open an issue on eqtylab/equality so
+the gap reaches the design system team.
 
 ### Validation
 
