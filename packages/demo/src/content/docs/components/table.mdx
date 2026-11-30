@@ -56,6 +56,39 @@ Basic usage:
 </TableContainer>
 ```
 
+## Reading a Row
+
+Each row leads with its name and keeps the rest quiet, so people can scan a column of names and read across only the row they want.
+
+<TableDemo client:only="react" variant="reading-a-row" />
+
+- **The row's name.** The cell that names the row, such as an evaluation or a project, reads in primary text, and the other cells in grey. A cell holding a `TableRowAction` is marked already; in a table without one, set `identifier` on the name's `TableCell`. Mark one cell per row, and never a machine id.
+- **Numbers.** Set `numeric` on a column's `TableHead` and `TableCell`s when it holds plain numbers, such as counts, amounts or durations, so they right-align and line up. Leave phrases, such as "1 Active", and relative times, such as "2 days ago", unset.
+- **Status.** Show a status, such as passed or failed, with a [Badge](/components/badge) set to `dot`. Keep the filled badge for categories, such as a role or a tag.
+- **IDs.** Show an ID in small monospace text at the end of the row, or leave it to the detail view.
+- **Row actions.** Put a row's actions in its last cell. They stay visible in grey and turn full strength when people hover or focus the row.
+
+```tsx
+<TableRow onClick={() => openEvaluation(evaluation)}>
+  <TableCell>
+    <TableRowAction>Bias screening</TableRowAction>
+  </TableCell>
+  <TableCell>
+    <Badge variant="success" dot>
+      Passed
+    </Badge>
+  </TableCell>
+  <TableCell numeric>1,284</TableCell>
+  <TableCell>2 days ago</TableCell>
+  <TableCell>
+    <span className="text-caption font-mono">ev_8f2c1a</span>
+  </TableCell>
+  <TableCell>
+    <IconButton name="EllipsisVertical" label="Actions for Bias screening" />
+  </TableCell>
+</TableRow>
+```
+
 ## Variants
 
 ### Default
@@ -415,9 +448,7 @@ Show an ID as plain text when the row's menu or the view it opens can copy it. K
 
 A row holds one line, 36 at regular density or 44 comfortable, or two lines, 52: a title over a short caption. Never three: put long descriptions and ids in a detail view or drawer. All three heights are size steps. Keep a row's caption to metadata, such as a timestamp, a count or an id.
 
-For a dense table, such as a log or one with many columns, set cell text in `text-data`, 13 on 20, so more fits across; rows keep their height.
-
-Rows are `regular` by default. Set `density="comfortable"` for taller rows and header when people read each row slowly, such as a short list of items to review, or when the table is mainly used on touch screens. Keep most tables, and every table in a card, `regular`.
+Rows are `regular` by default, 36 tall. Set `density="comfortable"`, 44, for a table people click into, such as a list of projects that each open a page. Keep `regular` for a table people mostly read and scan, such as a log, a list of evaluations or a history. On a touch screen every table is comfortable, so a finger can hit each row.
 
 A comfortable row stays 44 with a small or default-size `Button` or `IconButton`. A large one makes it 52.
 
@@ -471,6 +502,19 @@ A comfortable row stays 44 with a small or default-size `Button` or `IconButton`
 | `clickable` | Applies hover and pointer styles to a row with only `onClick` and no `TableRowAction`, and makes it reachable and openable from the keyboard. A row with `href` or a `TableRowAction` doesn't need it | `boolean` | `false`          | ❌       |
 | `href`      | URL the row opens. With `onClick`, a plain click runs `onClick` instead, and a modified click opens the URL in a new tab or window                                                                    | `string`  | —                | ❌       |
 | `hrefLabel` | Accessible name for the row's link when the row has no `TableRowAction`                                                                                                                               | `string`  | `"View details"` | ❌       |
+
+### TableHead
+
+| Name      | Description                                                                              | Type      | Default | Required |
+| --------- | ---------------------------------------------------------------------------------------- | --------- | ------- | -------- |
+| `numeric` | Right-aligns the header over a column of plain numbers. Set it on the column's cells too | `boolean` | `false` | ❌       |
+
+### TableCell
+
+| Name         | Description                                                                                                                      | Type      | Default | Required |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------- | --------- | ------- | -------- |
+| `identifier` | Marks the cell that names the row, so it reads in primary text. A cell holding a `TableRowAction` is marked already. One per row | `boolean` | `false` | ❌       |
+| `numeric`    | Right-aligns a plain number, such as a count, amount or duration, with figures of equal width                                    | `boolean` | `false` | ❌       |
 
 ### TableRowAction
 

@@ -33,7 +33,8 @@ interface TableDemoProps {
     | "sticky-header"
     | "sticky-header-page"
     | "sticky-header-page-offset"
-    | "with-actions";
+    | "with-actions"
+    | "reading-a-row";
   elevation?: Elevation;
   density?: "regular" | "comfortable";
 }
@@ -46,6 +47,33 @@ const teamMembers = [
   { name: "Bob Smith", initials: "BS", active: true },
   { name: "Charlie Brown", initials: "CB", active: true },
 ];
+
+const evaluations = [
+  {
+    name: "Bias screening",
+    status: "Passed",
+    tone: "success",
+    runs: "1,284",
+    updated: "2 days ago",
+    id: "ev_8f2c1a",
+  },
+  {
+    name: "Prompt injection",
+    status: "Failed",
+    tone: "danger",
+    runs: "312",
+    updated: "5 hours ago",
+    id: "ev_31d9b0",
+  },
+  {
+    name: "Data retention",
+    status: "Needs review",
+    tone: "warning",
+    runs: "47",
+    updated: "1 week ago",
+    id: "ev_c07e44",
+  },
+] as const;
 
 const longTableData = Array.from({ length: 10 }, (_, i) => ({
   name: `User ${i + 1}`,
@@ -250,6 +278,58 @@ export const TableDemo = ({
           ))}
         </TableBody>
       </TableContainer>
+    );
+  }
+
+  if (variant === "reading-a-row") {
+    return (
+      <div className="@container">
+        <TableContainer
+          elevation={elevation}
+          density={density}
+          className="@md:[--table-columns:minmax(0,1fr)_auto_auto_auto_auto] @lg:[--table-columns:minmax(0,1fr)_auto_auto_auto_auto_auto] [--table-columns:minmax(0,1fr)_auto_auto_auto]"
+        >
+          <TableHeader>
+            <TableRow>
+              <TableHead>Evaluation</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead numeric>Runs</TableHead>
+              <TableHead className="@md:block hidden">Updated</TableHead>
+              <TableHead className="@lg:block hidden">ID</TableHead>
+              <TableHead />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {evaluations.map((evaluation) => (
+              <TableRow key={evaluation.id} onClick={() => {}}>
+                <TableCell>
+                  <TableRowAction>{evaluation.name}</TableRowAction>
+                </TableCell>
+                <TableCell>
+                  <Badge variant={evaluation.tone} dot>
+                    {evaluation.status}
+                  </Badge>
+                </TableCell>
+                <TableCell numeric>{evaluation.runs}</TableCell>
+                <TableCell className="@md:block hidden">
+                  {evaluation.updated}
+                </TableCell>
+                <TableCell className="@lg:block hidden">
+                  <span className="text-caption font-mono">
+                    {evaluation.id}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <IconButton
+                    name="EllipsisVertical"
+                    label={`Actions for ${evaluation.name}`}
+                  />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </TableContainer>
+      </div>
     );
   }
 
