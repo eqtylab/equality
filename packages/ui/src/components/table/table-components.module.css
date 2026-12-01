@@ -49,17 +49,19 @@
 
 /* Sticks to the top of the scrollable container (requires a constrained height). */
 .table-header--sticky-container {
-  @apply sticky top-0 z-10;
+  @apply z-above sticky top-0;
 }
 
 /* Sticks to the document/viewport as the page scrolls. */
 .table-header--sticky-page {
-  @apply sticky z-10;
+  @apply z-above sticky;
   top: var(--table-sticky-top, 0);
 }
 
+/* Holds the linked-row controls raised in `.table-row--linked :is(…)` below; without it they paint over the sticky header and the app's chrome */
 .table-body {
   @apply grid;
+  isolation: isolate;
   grid-template-columns: subgrid;
   grid-column: 1 / -1;
 }

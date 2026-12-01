@@ -59,6 +59,16 @@ describe('table-components.module.css', () => {
     expect(css).not.toContain(':has(button:hover');
   });
 
+  it("keeps a row's raised controls inside the body, under a sticky header", async () => {
+    const theme = await readFile('src/theme/theme-base.css', 'utf8');
+    const above = theme.match(/--z-index-above:\s*(\d+);/)?.[1];
+    expect(above).toBeDefined();
+    expect(ruleBody(css, '.table-body')).toMatch(/isolation:\s*isolate;/);
+    for (const header of ['.table-header--sticky-container', '.table-header--sticky-page']) {
+      expect(ruleBody(css, header)).toMatch(new RegExp(`z-index:\\s*${above};`));
+    }
+  });
+
   it("stretches a row's action over the whole row", () => {
     expect(ruleBody(css, '.table-row-action::after')).toMatch(/inset:\s*calc\(0\.25rem \* 0\);/);
   });

@@ -2,6 +2,13 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.2.1 - 2026-11-30
+
+### Fixed
+
+- A row's buttons and links no longer paint over a sticky table header, or over an app's own sticky
+  bar, when the table or the page scrolls.
+
 ## 7.2.0 - 2026-11-30
 
 ### Upgrading
