@@ -2,6 +2,17 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.2.2 - 2026-12-03
+
+### Fixed
+
+- An Input shows the focus ring again when it has focus. The ring never appeared before, so no
+  Input showed keyboard focus.
+
+### Removed
+
+- The unused `.input` class and its file-input padding rule. No component applied either one.
+
 ## 7.2.1 - 2026-11-30
 
 ### Fixed
