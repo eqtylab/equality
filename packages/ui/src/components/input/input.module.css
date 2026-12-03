@@ -9,8 +9,7 @@
   @apply h-(--eq-control-md-height) gap-(--eq-control-md-gap) flex w-full items-center rounded-md;
   @apply px-(--eq-control-padding-x-condensed) py-0;
   @apply has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50;
-  @apply ring-offset-background;
-  @apply has-[:focus-visible]:ring-focus-ring has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-offset-2;
+  @apply focus-ring-within;
   @apply [&_svg]:text-text-secondary [&_svg]:size-(--eq-control-md-icon-size) [&_svg]:pointer-events-none [&_svg]:shrink-0;
 }
 
