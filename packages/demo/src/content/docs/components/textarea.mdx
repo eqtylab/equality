@@ -60,9 +60,9 @@ The textarea's height can be set with `className` (or the native `rows` attribut
 
 ### Bare
 
-`variant="bare"` sits the textarea inside a frame that draws its own edge, such as an editor with a toolbar above it: it drops the border, background, radius and focus ring. The frame must show focus instead, for example with `focus-within`, or keyboard users can't see where they are.
+`variant="bare"` sits the textarea inside a frame that draws its own edge, such as an editor with a toolbar above it: it drops the border, background, radius and focus ring. The frame must show focus instead, or keyboard users can't see where they are: give it the `focus-ring-within` utility, which rings the frame while the text has focus but not while a toolbar button does, since the button rings itself.
 
-<div className="border-border focus-within:ring-focus-ring overflow-hidden rounded-lg border focus-within:ring-2">
+<div className="border-border focus-ring-within overflow-hidden rounded-lg border">
   <div className="border-border text-text-secondary border-b px-3 py-1.5 text-xs">
     Toolbar
   </div>

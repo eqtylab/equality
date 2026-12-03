@@ -2,6 +2,22 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.2.2 - 2026-12-03
+
+### Added
+
+- `focus-ring-within`, a utility for a frame around a text field, such as an editor with a toolbar.
+  It rings the frame while the field inside has focus, but not while a button inside does, since
+  the button draws its own ring. `focus-ring` and `focus-ring-within` draw the same ring.
+
+### Fixed
+
+- Input and SearchBar show the focus ring again. No Input has shown one since the prefix and suffix
+  slots were added. Like Textarea, the ring also shows when the field is clicked, since browsers
+  treat any focus in a text field as visible. A focused button in a slot, such as SearchBar's clear
+  button, rings only itself.
+- Removed an unused `.input` rule from Input's styles.
+
 ## 7.2.1 - 2026-11-30
 
 ### Fixed
