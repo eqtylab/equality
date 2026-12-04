@@ -29,7 +29,7 @@ const [dateRange, setDateRange] = useState<{ from?: Date; to?: Date }>({});
 
 Both `from` and `to` are optional `Date` objects. `from` is the first moment of its day and `to` the last (`23:59:59.999`), so a completed range covers both selected days in full.
 
-The first click sets `from` and the second sets `to`. A picker that mounts with only `from` set, such as one inside a sheet that closed between the two clicks, opens on "Select end date", so the next click completes the range. A `from` that your app sets while the picker is mounted counts as an open-ended range, and the next click starts a new one. After its first click, the picker waits for the end until it gets a range with a `to` back, so a start your app stores a few renders later, such as through the URL, is still completed by the next click. It only shows "Select end date" while the `dateRange` you pass back has `from` and no `to`.
+The first click sets `from` and the second sets `to`. A picker that mounts with only `from` set, such as one inside a sheet that closed between the two clicks, opens on "Select end date", so the next click completes the range. A `from` that your app sets while the picker is mounted, outside a pick, counts as an open-ended range, and the next click starts a new one. Within a pick, after its first click, the picker waits for the end until it gets a range with a `to` back, so a start your app stores a few renders later, such as through the URL, is still completed by the next click. It only shows "Select end date" while the `dateRange` you pass back has `from` and no `to`.
 
 ### Time Zone
 
