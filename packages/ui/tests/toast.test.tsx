@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Sheet, SheetContainer, SheetTitle } from '@/components/sheet/sheet';
 import { ToastRoot } from '@/components/toast/toast';
+import { ToastContainer, ToastProvider, ToastViewport } from '@/components/toast/toast-components';
 import { toast } from '@/hooks/use-toast';
 
 const SHORT_DURATION_MS = 50;
@@ -23,25 +24,23 @@ const showToast = (title: string, duration?: number) => {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe('ToastRoot', () => {
-  // jsdom reports no focus until something inside it is focused, unlike a browser tab in use
-  beforeEach(() => {
-    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
-  });
-
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
   describe('shown while the page is in the background', () => {
-    const focusPage = () => {
-      vi.mocked(document.hasFocus).mockReturnValue(true);
+    const setVisibility = (visibility: DocumentVisibilityState) =>
+      vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(visibility);
+
+    const showPage = () => {
+      setVisibility('visible');
       act(() => {
-        window.dispatchEvent(new FocusEvent('focus'));
+        document.dispatchEvent(new Event('visibilitychange'));
       });
     };
 
-    it('waits for the page to get focus before counting down', async () => {
-      vi.mocked(document.hasFocus).mockReturnValue(false);
+    it('waits for the page to be shown before counting down', async () => {
+      setVisibility('hidden');
       render(<ToastRoot />);
 
       showToast('Saved', SHORT_DURATION_MS);
@@ -51,23 +50,46 @@ describe('ToastRoot', () => {
       await act(() => sleep(LONGER_THAN_DURATION_MS));
       expect(within(region).getByText('Saved')).toBeTruthy();
 
-      focusPage();
+      showPage();
       expect(getCountdownBar()?.hasAttribute('data-paused')).toBe(false);
 
       await waitFor(() => expect(within(region).queryByText('Saved')).toBeNull());
     });
 
-    it('still closes after the page gets focus and the toast is hovered', async () => {
-      vi.mocked(document.hasFocus).mockReturnValue(false);
+    it('still closes after the page is shown and the toast is hovered', async () => {
+      setVisibility('hidden');
       render(<ToastRoot />);
 
       showToast('Saved', SHORT_DURATION_MS);
-      focusPage();
+      showPage();
       const region = getToastRegion();
       fireEvent.pointerMove(within(region).getByText('Saved'));
       fireEvent.pointerLeave(region);
 
       await waitFor(() => expect(within(region).queryByText('Saved')).toBeNull());
+    });
+  });
+
+  describe('ToastContainer without an open prop', () => {
+    const renderContainer = (props: React.ComponentProps<typeof ToastContainer>) =>
+      render(
+        <ToastProvider>
+          <ToastContainer {...props}>Saved</ToastContainer>
+          <ToastViewport />
+        </ToastProvider>
+      );
+
+    it('closes itself once its duration elapses', async () => {
+      renderContainer({ duration: SHORT_DURATION_MS });
+      expect(within(getToastRegion()).getByText('Saved')).toBeTruthy();
+
+      await waitFor(() => expect(within(getToastRegion()).queryByText('Saved')).toBeNull());
+    });
+
+    it('starts closed when defaultOpen is false', () => {
+      renderContainer({ defaultOpen: false });
+
+      expect(within(getToastRegion()).queryByText('Saved')).toBeNull();
     });
   });
 

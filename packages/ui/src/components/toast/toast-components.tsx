@@ -95,17 +95,20 @@ const ToastContainer = React.forwardRef<
 
     const [isPausedByRadix, setIsPausedByRadix] = React.useState(false);
     // A blur pauses only a toast already showing; one shown in a background tab would run out unseen
-    const [isWaitingForFocus, setIsWaitingForFocus] = React.useState(
-      () => typeof document !== 'undefined' && !document.hasFocus()
+    // Not hasFocus(), which is false in a visible iframe and would hold toasts there open forever
+    const [isWaitingUntilVisible, setIsWaitingUntilVisible] = React.useState(
+      () => typeof document !== 'undefined' && document.visibilityState === 'hidden'
     );
-    const isPaused = isPausedByRadix || isWaitingForFocus;
+    const isPaused = isPausedByRadix || isWaitingUntilVisible;
 
     React.useEffect(() => {
-      if (!isWaitingForFocus) return;
-      const handleFocus = () => setIsWaitingForFocus(false);
-      window.addEventListener('focus', handleFocus);
-      return () => window.removeEventListener('focus', handleFocus);
-    }, [isWaitingForFocus]);
+      if (!isWaitingUntilVisible) return;
+      const handleVisibilityChange = () => {
+        if (document.visibilityState === 'visible') setIsWaitingUntilVisible(false);
+      };
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+    }, [isWaitingUntilVisible]);
 
     const remainingRef = React.useRef(countdownDuration);
 
