@@ -156,9 +156,9 @@ Always wrap the row's name in `TableRowAction`, so screen readers announce that 
 
 #### Tooltips
 
-The row's link covers the row, so text under it can't show a tooltip or `title` on hover. Wrap text that has one in `TableRowRaised` to raise it above the link. Pass `asChild` to raise an element that takes `className`, such as a `<time>`, without wrapping it in a `span`. A click on raised text still opens the row, and a <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>, <kbd>Shift</kbd> or middle click opens it in a new tab or window. Right-clicking raised text doesn't offer the link's "Open in new tab", so raise only text that needs the hover.
+The row's link covers the row, so text under it can't show a tooltip or `title` on hover. Wrap text that has one in `TableRowRaised` to raise it above the link. Pass `asChild` to raise an element that takes `className`, such as a `<time>`, without wrapping it in a `span`. A click on raised text still opens the row, and a <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>, <kbd>Shift</kbd> or middle click opens it in a new tab or window. That tab opens in front, where a <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>-click on a link usually opens one behind, since a page can't open a tab in the background. Right-clicking raised text doesn't offer the link's "Open in new tab", so raise only text that needs the hover.
 
-Don't raise a tooltip that opens on keyboard focus, such as `FormatDate`'s in any mode but `absolute`. It makes each row an extra <kbd>Tab</kbd> stop, so <kbd>Tab</kbd> no longer reaches the rows as a single stop. Show the full value in a `title` instead: for `FormatDate`, pass `tooltip={false}` and a `title`.
+Don't raise a tooltip that opens on keyboard focus, such as `FormatDate`'s in any mode but `absolute`. It makes each row an extra <kbd>Tab</kbd> stop, so <kbd>Tab</kbd> no longer reaches the rows as a single stop. In a clickable row, pass `tooltip={false}` to `FormatDate`. A `title` shows only on hover, never from the keyboard, so use it only to repeat text that's cut off on screen, which screen readers read in full. Put anything a tooltip would add, such as a countdown's exact date, in the view the row opens.
 
 ```tsx
 <TableRow href={keyHref(key)} onClick={() => openKey(key)}>

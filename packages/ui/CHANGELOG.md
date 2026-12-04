@@ -9,21 +9,25 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 - `TableRowRaised`, for text in a linked row that shows a `title` on hover, such as a truncated
   label. It raises the text above the row's link, which otherwise takes the pointer. Wrap the text
   in it, or pass `asChild` to raise an element without a wrapping `span`. Use it in place of a
-  hand-written `relative z-20`. Don't raise a tooltip that opens on focus, such as `FormatDate`'s:
-  each row would become an extra Tab stop.
+  hand-written `relative z-20`. Use a `title` only to repeat text cut off on screen, since it shows
+  only on hover. Don't raise a tooltip that opens on focus, such as `FormatDate`'s: each row would
+  become an extra Tab stop.
 
 ### Fixed
 
 - A linked `TableRow` opens its `href` on a Cmd/Ctrl, Shift or middle click of raised text. The
   raised text took the click instead of the link, so the browser opened nothing. Cmd/Ctrl opens a
-  tab, with Shift too, and Shift alone opens a window, as the browser does for a link. A plain click
-  on raised text in a row with `href` and no `onClick` now follows the link too.
+  tab, with Shift too, and Shift alone opens a window. The tab opens in front, where a
+  Cmd/Ctrl-click on a link usually opens one behind: a page can't open a tab in the background. A
+  middle mousedown on raised text no longer starts autoscroll. A plain click on raised text in a row
+  with `href` and no `onClick` now follows the link too.
 - A click that something in a `TableRow` prevents with `preventDefault()` no longer opens the row
   or runs its `onClick`.
 - A click that ends selecting text in a `TableRow`, such as dragging across an ID to copy it, no
   longer opens the row or runs its `onClick`.
 - Elements with `role="button"` in a `TableRow` take their own clicks, like a `button`, instead of
-  opening the row, and sit above a linked row's link so they can be clicked.
+  opening the row. They, `role="menuitem"` elements and `contenteditable` elements now sit above a
+  linked row's link, so they can be clicked.
 
 ## 7.2.4 - 2026-12-04
 

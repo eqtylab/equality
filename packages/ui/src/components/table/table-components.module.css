@@ -513,6 +513,7 @@
 
 /* Controls and TableRowRaised in a linked row sit above its link or action, or they can't be clicked or hovered */
 /* Apps also raise text with `relative z-20` by hand; change this z-index and their text sinks back under the link */
+/* Lists the controls in ROW_CONTROLS in table-components.tsx; one left out here sits under the link and can't be clicked */
 .table-row--linked
   :is(
     a,
@@ -524,6 +525,9 @@
     [role='button'],
     [role='checkbox'],
     [role='switch'],
+    [role='menuitem'],
+    [contenteditable=''],
+    [contenteditable='true'],
     .table-row-raised
   ):not(.table-row-link, .table-row-action) {
   @apply relative z-20;

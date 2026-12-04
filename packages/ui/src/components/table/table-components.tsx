@@ -174,6 +174,7 @@ const TableRow = React.forwardRef<
       children,
       onClick,
       onAuxClick,
+      onMouseDown,
       onKeyDown,
       onFocus,
       tabIndex,
@@ -259,6 +260,13 @@ const TableRow = React.forwardRef<
       if (clickTarget(e) === 'row') window.open(href, '_blank', 'noopener');
     };
 
+    // Without it, Chrome on Windows autoscrolls on a middle click of raised text
+    const handleMouseDown = (e: React.MouseEvent<HTMLTableRowElement>) => {
+      onMouseDown?.(e);
+      if (!href || e.button !== 1 || e.defaultPrevented) return;
+      if (clickTarget(e) === 'row') e.preventDefault();
+    };
+
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTableRowElement>) => {
       onKeyDown?.(e);
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -318,6 +326,7 @@ const TableRow = React.forwardRef<
           )}
           onClick={onClick || href ? handleClick : undefined}
           onAuxClick={href ? handleAuxClick : onAuxClick}
+          onMouseDown={href ? handleMouseDown : onMouseDown}
           onKeyDown={isFocusable ? handleKeyDown : onKeyDown}
           onFocus={isFocusable ? handleFocus : onFocus}
           tabIndex={tabIndex ?? (focusTarget === 'row' ? rovingTabIndex : undefined)}

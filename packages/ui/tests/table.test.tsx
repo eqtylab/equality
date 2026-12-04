@@ -419,6 +419,16 @@ describe('TableRow with text raised above its link', () => {
     expect(open).toHaveBeenCalledExactlyOnceWith('/keys/abc', '_blank', 'noopener');
   });
 
+  it('cancels a middle mousedown on raised text, so the browser starts no autoscroll', () => {
+    render(<RaisedRow onOpen={vi.fn()} />);
+    const down = (target: Element, button: number) => !fireEvent.mouseDown(target, { button });
+
+    expect(down(screen.getByText('Production'), 1)).toBe(true);
+    expect(down(screen.getByText('Production'), 0)).toBe(false);
+    expect(down(screen.getByRole('link', { name: 'Deploy key' }), 1)).toBe(false);
+    expect(down(screen.getByRole('button', { name: 'Revoke' }), 1)).toBe(false);
+  });
+
   it("opens nothing on a middle click the app's onAuxClick prevents", async () => {
     const user = userEvent.setup();
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
@@ -532,6 +542,63 @@ describe('TableRow with text raised above its link', () => {
     await user.click(screen.getByText('Production'));
     expect(followed).toHaveBeenCalledOnce();
   });
+});
+
+describe('TableRow controls', () => {
+  let raised: string;
+
+  beforeAll(async () => {
+    const css = await compileCss('src/components/table/table-components.module.css');
+    const at = css.indexOf('.table-row-raised');
+    const rule = css.slice(css.lastIndexOf('}', at) + 1, css.indexOf('{', at));
+    raised = rule
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(
+        /\.(table-row--linked|table-row-raised|table-row-link|table-row-action)\b/g,
+        (_, name: string) => `.${styles[name]}`
+      )
+      .trim();
+  }, 30_000);
+
+  const CONTROLS: [string, React.ReactElement][] = [
+    ['a link', <a href="/docs">Docs</a>],
+    ['a button', <button type="button">Revoke</button>],
+    ['an input', <input aria-label="Note" />],
+    ['a select', <select aria-label="Role" />],
+    ['a textarea', <textarea aria-label="Comment" />],
+    ['a label', <label>Include</label>],
+    ['a role="button"', <div role="button" tabIndex={0} />],
+    ['a role="checkbox"', <div role="checkbox" aria-checked="false" tabIndex={0} />],
+    ['a role="switch"', <div role="switch" aria-checked="false" tabIndex={0} />],
+    ['a role="menuitem"', <div role="menuitem" tabIndex={-1} />],
+    ['a contenteditable=""', <div contentEditable="" suppressContentEditableWarning />],
+    ['a contenteditable="true"', <div contentEditable suppressContentEditableWarning />],
+  ];
+
+  it.each(CONTROLS)(
+    "sits above a linked row's link and takes its own click: %s",
+    async (_, control) => {
+      const user = userEvent.setup();
+      const onOpen = vi.fn();
+      render(
+        <TableContainer>
+          <TableBody>
+            <TableRow href="/keys/abc" onClick={onOpen}>
+              <TableCell>
+                <TableRowAction>Deploy key</TableRowAction>
+              </TableCell>
+              <TableCell data-testid="cell">{control}</TableCell>
+            </TableRow>
+          </TableBody>
+        </TableContainer>
+      );
+      const element = screen.getByTestId('cell').firstElementChild!;
+
+      expect(element.matches(raised)).toBe(true);
+      await user.click(element);
+      expect(onOpen).not.toHaveBeenCalled();
+    }
+  );
 });
 
 describe('TableRowRaised', () => {
