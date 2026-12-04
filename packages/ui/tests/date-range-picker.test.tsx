@@ -87,6 +87,42 @@ describe('DateRangePicker', () => {
     });
   });
 
+  it('starts over when the app swaps in a complete range while it waits for the end', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const { rerender } = render(
+      <DateRangePicker dateRange={{}} onSelect={onSelect} timeZone={ZONE} />
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Select Date Range' }));
+    await user.click(await screen.findByRole('button', { name: '5' }));
+    rerender(
+      <DateRangePicker
+        dateRange={{
+          from: new Date('2026-03-01T11:00:00.000Z'),
+          to: new Date('2026-03-03T10:59:59.999Z'),
+        }}
+        onSelect={onSelect}
+        timeZone={ZONE}
+      />
+    );
+    expect(screen.queryByText('Select end date')).toBeNull();
+    await user.click(screen.getByRole('button', { name: '10' }));
+    expect(onSelect).toHaveBeenLastCalledWith({
+      from: new Date('2026-03-09T11:00:00.000Z'),
+      to: undefined,
+    });
+  });
+
+  it('waits for no end when the app drops the start it was given', async () => {
+    const user = userEvent.setup();
+    render(<DateRangePicker dateRange={{}} onSelect={vi.fn()} timeZone={ZONE} />);
+
+    await user.click(screen.getByRole('button', { name: 'Select Date Range' }));
+    await user.click(await screen.findByRole('button', { name: '5' }));
+    expect(screen.queryByText('Select end date')).toBeNull();
+  });
+
   it('labels the range with its days in the zone', () => {
     render(
       <DateRangePicker

@@ -37,6 +37,8 @@ const DateRangePicker = ({ dateRange, onSelect, className, timeZone }: DateRange
   const to = validDate(dateRange.to);
   // Seeded from the range, so a picker remounted between its two picks still waits for the end
   const [selectingEnd, setSelectingEnd] = useState(() => !!from && !to);
+  // Only while the range passed in is still open-ended, so a range the app replaces starts over
+  const awaitingEnd = selectingEnd && !!from && !to;
   const [displayedMonth, setDisplayedMonth] = useState(today.month);
   const [displayedYear, setDisplayedYear] = useState(today.year);
 
@@ -111,7 +113,7 @@ const DateRangePicker = ({ dateRange, onSelect, className, timeZone }: DateRange
   };
 
   const handleDateSelect = (selectedDay: Day) => {
-    if (!selectingEnd || !from) {
+    if (!awaitingEnd || !from) {
       // Start new selection from 'from' date
       onSelect({ from: startOfDay(selectedDay, timeZone), to: undefined });
       setSelectingEnd(true);
@@ -177,7 +179,7 @@ const DateRangePicker = ({ dateRange, onSelect, className, timeZone }: DateRange
             <div className={styles['month-date-display-title']}>
               {`${MONTHS[displayedMonth]} ${displayedYear}`}
             </div>
-            {selectingEnd && (
+            {awaitingEnd && (
               <div className={styles['month-date-display-subtitle']}>Select end date</div>
             )}
           </div>
