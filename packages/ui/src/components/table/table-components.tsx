@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Slot } from '@radix-ui/react-slot';
 import { VariantProps } from 'class-variance-authority';
 
 import styles from '@/components/table/table-components.module.css';
@@ -130,10 +131,19 @@ const ROW_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 const ROW_ACTION = '[data-table-row-action]';
 const ROW_LINK = '[data-table-row-link]';
 const ROW_CONTROLS =
-  'a, button, input, select, textarea, label, [role="checkbox"], [role="switch"], [role="menuitem"], [contenteditable=""], [contenteditable="true"]';
+  'a, button, input, select, textarea, label, [role="button"], [role="checkbox"], [role="switch"], [role="menuitem"], [contenteditable=""], [contenteditable="true"]';
 
 const rowTarget = (row: HTMLTableRowElement) =>
   row.querySelector<HTMLElement>(`${ROW_ACTION}, :scope > ${ROW_LINK}`) ?? row;
+
+const selectsText = (row: HTMLTableRowElement) => {
+  const selection = window.getSelection();
+  return (
+    !!selection &&
+    !selection.isCollapsed &&
+    (row.contains(selection.anchorNode) || row.contains(selection.focusNode))
+  );
+};
 
 type RowActionContextValue = {
   href?: string;
@@ -149,7 +159,7 @@ const TableRow = React.forwardRef<
   React.HTMLAttributes<HTMLTableRowElement> & {
     /** Applies hover and pointer styles to a row with only `onClick` and no `TableRowAction`, and makes it reachable and openable from the keyboard. A row with `href` or a `TableRowAction` doesn't need it. */
     clickable?: boolean;
-    /** URL the row opens. With `onClick`, a plain click runs `onClick` instead, and a modified click opens the URL in a new tab or window. */
+    /** URL the row opens. With `onClick`, a plain click runs `onClick` instead. A Cmd/Ctrl, Shift or middle click anywhere on the row opens the URL in a new tab or window, even on text raised above the row's link. */
     href?: string;
     /** Accessible name for the row's link when the row has no `TableRowAction`. */
     hrefLabel?: string;
@@ -163,6 +173,8 @@ const TableRow = React.forwardRef<
       hrefLabel = 'View details',
       children,
       onClick,
+      onAuxClick,
+      onMouseDown,
       onKeyDown,
       onFocus,
       tabIndex,
@@ -201,23 +213,58 @@ const TableRow = React.forwardRef<
       return () => setHasAction(false);
     }, []);
 
-    const handleClick = (e: React.MouseEvent<HTMLTableRowElement>) => {
+    const clickTarget = (e: React.MouseEvent<HTMLTableRowElement>) => {
       const target = e.target as HTMLElement;
       // Clicks inside a portal, such as a row's menu, bubble here through React but aren't in the row
-      if (!e.currentTarget.contains(target)) return;
+      if (!e.currentTarget.contains(target)) return null;
       const control = target.closest<HTMLElement>(ROW_CONTROLS);
       if (
         control &&
         e.currentTarget.contains(control) &&
         !control.matches(`${ROW_ACTION}, ${ROW_LINK}`)
       ) {
-        return;
+        return null;
       }
+      return target.closest(`${ROW_ACTION}, ${ROW_LINK}`) ? 'link' : 'row';
+    };
+
+    const handleClick = (e: React.MouseEvent<HTMLTableRowElement>) => {
+      if (e.defaultPrevented) return;
+      const landed = clickTarget(e);
+      if (!landed) return;
       if (href) {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (e.altKey) return;
+        // Only off the link: on it, the browser opens the tab itself, so opening one here makes two
+        if (e.metaKey || e.ctrlKey || e.shiftKey) {
+          if (landed === 'row') {
+            const newWindow = e.shiftKey && !e.metaKey && !e.ctrlKey;
+            window.open(href, '_blank', newWindow ? 'noopener,popup' : 'noopener');
+          }
+          return;
+        }
+      }
+      if (landed === 'row' && selectsText(e.currentTarget)) return;
+      if (href) {
+        if (!onClick) {
+          if (landed === 'row') rowTarget(e.currentTarget).click();
+          return;
+        }
         e.preventDefault();
       }
       onClick?.(e);
+    };
+
+    const handleAuxClick = (e: React.MouseEvent<HTMLTableRowElement>) => {
+      onAuxClick?.(e);
+      if (!href || e.button !== 1 || e.defaultPrevented) return;
+      if (clickTarget(e) === 'row') window.open(href, '_blank', 'noopener');
+    };
+
+    // Without it, Chrome on Windows autoscrolls on a middle click of raised text
+    const handleMouseDown = (e: React.MouseEvent<HTMLTableRowElement>) => {
+      onMouseDown?.(e);
+      if (!href || e.button !== 1 || e.defaultPrevented) return;
+      if (clickTarget(e) === 'row') e.preventDefault();
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTableRowElement>) => {
@@ -277,7 +324,9 @@ const TableRow = React.forwardRef<
             (href || (hasAction && isInteractive)) && styles['table-row--linked'],
             className
           )}
-          onClick={onClick ? handleClick : undefined}
+          onClick={onClick || href ? handleClick : undefined}
+          onAuxClick={href ? handleAuxClick : onAuxClick}
+          onMouseDown={href ? handleMouseDown : onMouseDown}
           onKeyDown={isFocusable ? handleKeyDown : onKeyDown}
           onFocus={isFocusable ? handleFocus : onFocus}
           tabIndex={tabIndex ?? (focusTarget === 'row' ? rovingTabIndex : undefined)}
@@ -337,6 +386,25 @@ const TableRowAction = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLEl
 );
 TableRowAction.displayName = 'TableRowAction';
 
+interface TableRowRaisedProps extends React.HTMLAttributes<HTMLElement> {
+  /** Raises its only child, which must take `className`, instead of wrapping it in a `span`. */
+  asChild?: boolean;
+}
+
+const TableRowRaised = React.forwardRef<HTMLElement, TableRowRaisedProps>(
+  ({ className, asChild = false, ...props }, ref) => {
+    const Comp = asChild ? Slot : 'span';
+    return (
+      <Comp
+        ref={ref as React.Ref<HTMLSpanElement>}
+        className={cn(styles['table-row-raised'], className)}
+        {...props}
+      />
+    );
+  }
+);
+TableRowRaised.displayName = 'TableRowRaised';
+
 interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElement> {
   /** Right-aligns the header over a column of plain numbers, such as counts, amounts or durations. Set it on the column's cells too. */
   numeric?: boolean;
@@ -394,4 +462,5 @@ export {
   TableHeader,
   TableRow,
   TableRowAction,
+  TableRowRaised,
 };
