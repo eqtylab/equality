@@ -121,9 +121,7 @@ const FilterDropdown = ({
               onCheckedChange={() => onToggleFilter(option.value)}
               onSelect={(e) => e.preventDefault()}
             >
-              <span className={styles['option-label']} title={option.label}>
-                {option.label}
-              </span>
+              <span className={styles['option-label']}>{option.label}</span>
             </DropdownMenuCheckboxItem>
           );
         })}

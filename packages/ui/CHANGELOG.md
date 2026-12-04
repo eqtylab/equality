@@ -2,6 +2,18 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.2.4 - 2026-12-04
+
+### Fixed
+
+- DateRangePicker finishes a range after it remounts between the two clicks. It used to forget it
+  was waiting for the end date, so a picker in a sheet that closed between them set the start again
+  instead of completing the range. A picker that mounts with only `from` set now opens on "Select
+  end date". A `from` set while it is mounted still starts a new range on the next click.
+- FilterDropdown options wrap onto more lines instead of ending in an ellipsis, so two long labels
+  that differ only at the end can be told apart. The `title` tooltip that held the full label is
+  gone, since the label now shows in full.
+
 ## 7.2.3 - 2026-12-04
 
 ### Upgrading
