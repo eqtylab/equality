@@ -2,7 +2,7 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 7.2.5 - 2026-12-04
+## 7.3.0 - 2026-12-04
 
 ### Added
 
@@ -18,9 +18,9 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 - A linked `TableRow` opens its `href` on a Cmd/Ctrl, Shift or middle click of raised text. The
   raised text took the click instead of the link, so the browser opened nothing. Cmd/Ctrl opens a
   tab, with Shift too, and Shift alone opens a window. The tab opens in front, where a
-  Cmd/Ctrl-click on a link usually opens one behind: a page can't open a tab in the background. A
-  middle mousedown on raised text no longer starts autoscroll. A plain click on raised text in a row
-  with `href` and no `onClick` now follows the link too.
+  Cmd/Ctrl-click on a link usually opens one behind: a page can't open a tab in the background.
+  `TableRow` cancels a middle mousedown on raised text, so it doesn't start autoscroll. A plain
+  click on raised text in a row with `href` and no `onClick` now follows the link too.
 - A click that something in a `TableRow` prevents with `preventDefault()` no longer opens the row
   or runs its `onClick`.
 - A click that ends selecting text in a `TableRow`, such as dragging across an ID to copy it, no
