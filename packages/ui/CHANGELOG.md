@@ -2,6 +2,24 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.2.5 - 2026-12-04
+
+### Added
+
+- `TableRowRaised`, for text in a linked row that shows a tooltip or `title` on hover, such as a
+  truncated label or a date. It raises the text above the row's link, which otherwise takes the
+  pointer. Wrap the text in it, or pass `asChild` to raise a component such as `FormatDate` without
+  a wrapping `span`. Use it in place of a hand-written `relative z-20`.
+
+### Fixed
+
+- A linked `TableRow` opens its `href` on a Cmd/Ctrl, Shift or middle click of raised text. The
+  raised text took the click instead of the link, so the browser opened nothing. Cmd/Ctrl opens a
+  tab, with Shift too, and Shift alone opens a window, as the browser does for a link. A plain click
+  on raised text in a row with `href` and no `onClick` now follows the link too.
+- A click that something in a `TableRow` prevents with `preventDefault()` no longer opens the row
+  or runs its `onClick`.
+
 ## 7.2.4 - 2026-12-04
 
 ### Fixed

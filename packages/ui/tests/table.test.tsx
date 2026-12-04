@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { Checkbox } from '@/components/checkbox/checkbox';
 import {
@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/dropdown-menu/dropdown-menu';
+import { FormatDate } from '@/components/format-date/format-date';
 import {
   TableBody,
   TableCell,
@@ -18,7 +19,11 @@ import {
   TableHeader,
   TableRow,
   TableRowAction,
+  TableRowRaised,
 } from '@/components/table/table-components';
+import styles from '@/components/table/table-components.module.css';
+
+import { compileCss } from './compile-css';
 
 const NAMES = ['Alice', 'Bob', 'Charlie'];
 
@@ -305,6 +310,238 @@ describe('TableRow with href and onClick', () => {
     act(() => screen.getByRole('link', { name: 'Alice' }).focus());
     await user.keyboard('{Enter}');
     expect(onOpen).toHaveBeenCalledOnce();
+  });
+});
+
+describe('TableRow with text raised above its link', () => {
+  function RaisedRow({
+    onOpen,
+    onAuxClick,
+  }: {
+    onOpen?: (event: React.MouseEvent) => void;
+    onAuxClick?: (event: React.MouseEvent) => void;
+  }) {
+    return (
+      <TableContainer>
+        <TableBody>
+          <TableRow href="/keys/abc" onClick={onOpen} onAuxClick={onAuxClick}>
+            <TableCell>
+              <TableRowAction>Deploy key</TableRowAction>
+            </TableCell>
+            <TableCell>
+              <TableRowRaised>Production</TableRowRaised>
+            </TableCell>
+            <TableCell>
+              <span className="relative z-20">Raised by hand</span>
+            </TableCell>
+            <TableCell>
+              <TableRowRaised onClick={(event) => event.preventDefault()}>Copy</TableRowRaised>
+            </TableCell>
+            <TableCell>
+              <button type="button">Revoke</button>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </TableContainer>
+    );
+  }
+
+  const clickWith = async (
+    user: ReturnType<typeof userEvent.setup>,
+    keys: string[],
+    target: Element
+  ) => {
+    for (const key of keys) await user.keyboard(`{${key}>}`);
+    await user.click(target);
+    for (const key of [...keys].reverse()) await user.keyboard(`{/${key}}`);
+  };
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each([
+    [['Meta'], 'noopener'],
+    [['Control'], 'noopener'],
+    [['Shift'], 'noopener,popup'],
+    [['Meta', 'Shift'], 'noopener'],
+    [['Control', 'Shift'], 'noopener'],
+  ])(
+    'opens the URL on a %s click, in a new window only for Shift alone',
+    async (keys, features) => {
+      const user = userEvent.setup();
+      const open = vi.spyOn(window, 'open').mockReturnValue(null);
+      const onOpen = vi.fn();
+      render(<RaisedRow onOpen={onOpen} />);
+
+      await clickWith(user, keys, screen.getByText('Production'));
+      expect(open).toHaveBeenCalledExactlyOnceWith('/keys/abc', '_blank', features);
+      expect(onOpen).not.toHaveBeenCalled();
+    }
+  );
+
+  it('opens the URL on a modified click of text raised by hand', async () => {
+    const user = userEvent.setup();
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    render(<RaisedRow onOpen={vi.fn()} />);
+
+    await clickWith(user, ['Meta'], screen.getByText('Raised by hand'));
+    expect(open).toHaveBeenCalledExactlyOnceWith('/keys/abc', '_blank', 'noopener');
+  });
+
+  it('opens the URL on a modified click when the row has no onClick', async () => {
+    const user = userEvent.setup();
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    render(<RaisedRow />);
+
+    await clickWith(user, ['Meta'], screen.getByText('Production'));
+    expect(open).toHaveBeenCalledExactlyOnceWith('/keys/abc', '_blank', 'noopener');
+  });
+
+  it('opens nothing on an Alt click, which the browser keeps for downloads', async () => {
+    const user = userEvent.setup();
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const onOpen = vi.fn();
+    render(<RaisedRow onOpen={onOpen} />);
+
+    await clickWith(user, ['Alt'], screen.getByText('Production'));
+    expect(open).not.toHaveBeenCalled();
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('opens the URL in a new tab on a middle click', async () => {
+    const user = userEvent.setup();
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    render(<RaisedRow onOpen={vi.fn()} />);
+
+    await user.pointer({ keys: '[MouseMiddle]', target: screen.getByText('Production') });
+    expect(open).toHaveBeenCalledExactlyOnceWith('/keys/abc', '_blank', 'noopener');
+  });
+
+  it("opens nothing on a middle click the app's onAuxClick prevents", async () => {
+    const user = userEvent.setup();
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const onAuxClick = vi.fn((event: React.MouseEvent) => event.preventDefault());
+    render(<RaisedRow onOpen={vi.fn()} onAuxClick={onAuxClick} />);
+
+    await user.pointer({ keys: '[MouseMiddle]', target: screen.getByText('Production') });
+    expect(onAuxClick).toHaveBeenCalledOnce();
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it("leaves a modified or middle click on the row's link to the browser", async () => {
+    const user = userEvent.setup();
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    render(<RaisedRow onOpen={vi.fn()} />);
+    const link = screen.getByRole('link', { name: 'Deploy key' });
+
+    await clickWith(user, ['Meta'], link);
+    await user.pointer({ keys: '[MouseMiddle]', target: link });
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('opens nothing on a modified or middle click of a control in the row', async () => {
+    const user = userEvent.setup();
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    render(<RaisedRow onOpen={vi.fn()} />);
+    const button = screen.getByRole('button', { name: 'Revoke' });
+
+    await clickWith(user, ['Meta'], button);
+    await user.pointer({ keys: '[MouseMiddle]', target: button });
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('opens nothing on a click that raised text prevents, plain or modified', async () => {
+    const user = userEvent.setup();
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const onOpen = vi.fn();
+    const { unmount } = render(<RaisedRow onOpen={onOpen} />);
+
+    await user.click(screen.getByText('Copy'));
+    await clickWith(user, ['Meta'], screen.getByText('Copy'));
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(open).not.toHaveBeenCalled();
+    unmount();
+
+    render(<RaisedRow />);
+    const followed = vi.fn();
+    screen.getByRole('link', { name: 'Deploy key' }).addEventListener('click', followed);
+    await user.click(screen.getByText('Copy'));
+    expect(followed).not.toHaveBeenCalled();
+  });
+
+  it('runs onClick on a plain click', async () => {
+    const user = userEvent.setup();
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const onOpen = vi.fn((event: React.MouseEvent) => event.defaultPrevented);
+    render(<RaisedRow onOpen={onOpen} />);
+
+    await user.click(screen.getByText('Production'));
+    expect(onOpen).toHaveReturnedWith(true);
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('follows the link on a plain click when the row has no onClick', async () => {
+    const user = userEvent.setup();
+    render(<RaisedRow />);
+    const followed = vi.fn();
+    screen.getByRole('link', { name: 'Deploy key' }).addEventListener('click', followed);
+
+    await user.click(screen.getByText('Production'));
+    expect(followed).toHaveBeenCalledOnce();
+  });
+});
+
+describe('TableRowRaised', () => {
+  let raised: string;
+
+  beforeAll(async () => {
+    const css = await compileCss('src/components/table/table-components.module.css');
+    const at = css.indexOf('.table-row-raised');
+    const rule = css.slice(css.lastIndexOf('}', at) + 1, css.indexOf('}', at));
+    expect(rule).toMatch(/z-index:\s*20;/);
+    expect(rule).toMatch(/position:\s*relative;/);
+    raised = rule
+      .slice(0, rule.indexOf('{'))
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(
+        /\.(table-row--linked|table-row-raised|table-row-link|table-row-action)\b/g,
+        (_, name: string) => `.${styles[name]}`
+      )
+      .trim();
+  }, 30_000);
+
+  function Row({ href }: { href?: string }) {
+    return (
+      <TableContainer>
+        <TableBody>
+          <TableRow href={href}>
+            <TableCell>
+              <TableRowRaised>Production</TableRowRaised>
+            </TableCell>
+            <TableCell>
+              <TableRowRaised asChild>
+                <FormatDate date="2026-12-04T12:00:00Z" timeZone="UTC" data-testid="expires" />
+              </TableRowRaised>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </TableContainer>
+    );
+  }
+
+  it("raises its text above a linked row's link, as a span or on its child", () => {
+    render(<Row href="/keys/abc" />);
+    const span = screen.getByText('Production');
+    const time = screen.getByTestId('expires');
+    expect(span.tagName).toBe('SPAN');
+    expect(time.tagName).toBe('TIME');
+    expect(time.parentElement?.tagName).toBe('TD');
+    expect(span.matches(raised)).toBe(true);
+    expect(time.matches(raised)).toBe(true);
+  });
+
+  it("leaves text in a row that isn't linked where it is", () => {
+    render(<Row />);
+    expect(screen.getByText('Production').matches(raised)).toBe(false);
   });
 });
 

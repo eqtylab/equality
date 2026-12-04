@@ -511,12 +511,20 @@
   @apply absolute inset-0 z-10;
 }
 
-/* Controls in a linked row sit above its link or action, or they can't be clicked */
+/* Controls and TableRowRaised in a linked row sit above its link or action, or they can't be clicked or hovered */
+/* Apps also raise text with `relative z-20` by hand; change this z-index and their text sinks back under the link */
 .table-row--linked
-  :is(a, button, input, select, textarea, label, [role='checkbox'], [role='switch']):not(
-    .table-row-link,
-    .table-row-action
-  ) {
+  :is(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    label,
+    [role='checkbox'],
+    [role='switch'],
+    .table-row-raised
+  ):not(.table-row-link, .table-row-action) {
   @apply relative z-20;
 }
 

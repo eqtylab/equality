@@ -1,6 +1,6 @@
 ---
 title: "Table"
-description: "A data table for rows and columns, with rows that open from a click, the keyboard or a screen reader (TableRowAction), checkbox selection and sortable columns."
+description: "A data table for rows and columns, with rows that open from a click, the keyboard or a screen reader (TableRowAction), tooltips on text in a clickable row (TableRowRaised), checkbox selection and sortable columns."
 ---
 
 import { AvatarRowDemo } from "@demo/components/demo/avatar";
@@ -17,6 +17,7 @@ Rows use CSS Grid with [subgrid](https://developer.mozilla.org/en-US/docs/Web/CS
 - **TableHeader / TableBody / TableFooter:** Semantic section wrappers (`<thead>`, `<tbody>`, `<tfoot>`).
 - **TableRow:** A table row (`<tr>`) that inherits column tracks via subgrid.
 - **TableRowAction:** Text that names a clickable row, such as a name, made into the row's link or button.
+- **TableRowRaised:** Text in a clickable row raised above the row's link, so it can show a tooltip on hover.
 - **TableHead:** A column header cell (`<th>`).
 - **TableCell:** A data cell (`<td>`).
 
@@ -149,6 +150,28 @@ Always wrap the row's name in `TableRowAction`, so screen readers announce that 
 <TableRow href="/agents/alice">
   <TableCell>
     <TableRowAction>Alice Cooper</TableRowAction>
+  </TableCell>
+</TableRow>
+```
+
+#### Tooltips
+
+The row's link covers the row, so text under it can't show a tooltip or `title` on hover. Wrap text that has one in `TableRowRaised` to raise it above the link. Pass `asChild` to raise a component, such as `FormatDate`, without wrapping it in a `span`. A click on raised text still opens the row, and a <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>, <kbd>Shift</kbd> or middle click opens it in a new tab or window. Right-clicking raised text doesn't offer the link's "Open in new tab", so raise only text that needs the hover.
+
+```tsx
+<TableRow href={keyHref(key)} onClick={() => openKey(key)}>
+  <TableCell>
+    <TableRowAction>{key.name}</TableRowAction>
+  </TableCell>
+  <TableCell>
+    <TableRowRaised title={key.project} className="block truncate">
+      {key.project}
+    </TableRowRaised>
+  </TableCell>
+  <TableCell>
+    <TableRowRaised asChild>
+      <FormatDate date={key.expiresAt} displayAs="countdown" />
+    </TableRowRaised>
   </TableCell>
 </TableRow>
 ```
@@ -497,11 +520,11 @@ A comfortable row stays 44 with a small or default-size `Button` or `IconButton`
 
 ### TableRow
 
-| Name        | Description                                                                                                                                                                                           | Type      | Default          | Required |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ---------------- | -------- |
-| `clickable` | Applies hover and pointer styles to a row with only `onClick` and no `TableRowAction`, and makes it reachable and openable from the keyboard. A row with `href` or a `TableRowAction` doesn't need it | `boolean` | `false`          | ❌       |
-| `href`      | URL the row opens. With `onClick`, a plain click runs `onClick` instead, and a modified click opens the URL in a new tab or window                                                                    | `string`  | —                | ❌       |
-| `hrefLabel` | Accessible name for the row's link when the row has no `TableRowAction`                                                                                                                               | `string`  | `"View details"` | ❌       |
+| Name        | Description                                                                                                                                                                                                   | Type      | Default          | Required |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ---------------- | -------- |
+| `clickable` | Applies hover and pointer styles to a row with only `onClick` and no `TableRowAction`, and makes it reachable and openable from the keyboard. A row with `href` or a `TableRowAction` doesn't need it         | `boolean` | `false`          | ❌       |
+| `href`      | URL the row opens. With `onClick`, a plain click runs `onClick` instead. A Cmd/Ctrl, Shift or middle click anywhere on the row opens the URL in a new tab or window, even on text raised above the row's link | `string`  | —                | ❌       |
+| `hrefLabel` | Accessible name for the row's link when the row has no `TableRowAction`                                                                                                                                       | `string`  | `"View details"` | ❌       |
 
 ### TableHead
 
@@ -521,3 +544,9 @@ A comfortable row stays 44 with a small or default-size `Button` or `IconButton`
 | Name       | Description                                               | Type        | Default | Required |
 | ---------- | --------------------------------------------------------- | ----------- | ------- | -------- |
 | `children` | Text that names the row, which becomes its link or button | `ReactNode` | —       | ✅       |
+
+### TableRowRaised
+
+| Name      | Description                                                                       | Type      | Default | Required |
+| --------- | --------------------------------------------------------------------------------- | --------- | ------- | -------- |
+| `asChild` | Raises its only child, such as a `FormatDate`, instead of wrapping it in a `span` | `boolean` | `false` | ❌       |
