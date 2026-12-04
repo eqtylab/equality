@@ -60,6 +60,104 @@ describe('ToastRoot', () => {
     });
   });
 
+  describe('countdown bar', () => {
+    const getCountdownBar = () =>
+      getToastRegion().querySelector<HTMLElement>('[class*="toast-countdown"]');
+
+    it('runs for the toast’s duration', () => {
+      render(<ToastRoot />);
+
+      showToast('Saved', 8000);
+
+      expect(getCountdownBar()?.style.getPropertyValue('--toast-duration')).toBe('8000ms');
+    });
+
+    it('runs for five seconds when no duration is given', () => {
+      render(<ToastRoot />);
+
+      showToast('Saved');
+
+      expect(getCountdownBar()?.style.getPropertyValue('--toast-duration')).toBe('5000ms');
+    });
+
+    it('is left out of a toast that never closes on its own', () => {
+      render(<ToastRoot />);
+
+      showToast('Saved', Infinity);
+
+      expect(within(getToastRegion()).getByText('Saved')).toBeTruthy();
+      expect(getCountdownBar()).toBeNull();
+    });
+
+    it('is hidden from screen readers', () => {
+      render(<ToastRoot />);
+
+      showToast('Saved');
+
+      expect(getCountdownBar()?.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('pauses while hovered and resumes when the pointer leaves', () => {
+      render(<ToastRoot />);
+
+      showToast('Saved');
+      const region = getToastRegion();
+      expect(getCountdownBar()?.hasAttribute('data-paused')).toBe(false);
+
+      fireEvent.pointerMove(within(region).getByText('Saved'));
+      expect(getCountdownBar()?.hasAttribute('data-paused')).toBe(true);
+
+      fireEvent.pointerLeave(region);
+      expect(getCountdownBar()?.hasAttribute('data-paused')).toBe(false);
+    });
+
+    it('starts over when the toast’s duration is changed', () => {
+      render(<ToastRoot />);
+
+      let instance!: ReturnType<typeof toast>;
+      act(() => {
+        instance = toast({ title: 'Saved', duration: 8000 });
+      });
+      const firstBar = getCountdownBar();
+
+      act(() => instance.update({ id: instance.id, duration: 3000 }));
+
+      const nextBar = getCountdownBar();
+      expect(nextBar).not.toBe(firstBar);
+      expect(nextBar?.style.getPropertyValue('--toast-duration')).toBe('3000ms');
+    });
+
+    it('still calls the toast’s own onPause and onResume', () => {
+      const onPause = vi.fn();
+      const onResume = vi.fn();
+      render(<ToastRoot />);
+
+      act(() => {
+        toast({ title: 'Saved', onPause, onResume });
+      });
+      const region = getToastRegion();
+
+      fireEvent.pointerMove(within(region).getByText('Saved'));
+      expect(onPause).toHaveBeenCalledTimes(1);
+
+      fireEvent.pointerLeave(region);
+      expect(onResume).toHaveBeenCalledTimes(1);
+    });
+
+    it('pauses while focus is inside the toast and resumes when it leaves', () => {
+      render(<ToastRoot />);
+
+      showToast('Saved');
+      const closeButton = within(getToastRegion()).getByRole('button', { name: 'Close' });
+
+      act(() => closeButton.focus());
+      expect(getCountdownBar()?.hasAttribute('data-paused')).toBe(true);
+
+      act(() => closeButton.blur());
+      expect(getCountdownBar()?.hasAttribute('data-paused')).toBe(false);
+    });
+  });
+
   describe('inside a modal Sheet', () => {
     function ToastBehindSheet({
       isSheetOpen,

@@ -2,6 +2,17 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.2.3 - 2026-12-04
+
+### Added
+
+- Toasts show a thin bar along the bottom that shrinks as their time runs out. It hides while the
+  toast is held open, by the pointer, keyboard focus or the window being in the background, and
+  carries on from where it stopped afterwards. It is hidden from screen readers and when reduced
+  motion is on. Toasts with a `duration` of `Infinity` have no bar.
+- `ToastProvider` sets a 5000ms `duration` itself, which is the same default Radix used, so a
+  toast's bar always matches its timer.
+
 ## 7.2.2 - 2026-12-03
 
 ### Added

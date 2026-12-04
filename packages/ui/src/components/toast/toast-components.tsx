@@ -9,7 +9,18 @@ import { cn } from '@/lib/utils';
 
 const XIcon = X as React.ComponentType<{ className?: string }>;
 
-const ToastProvider = ToastPrimitives.Provider;
+const TOAST_DURATION = 5000;
+
+const ToastDurationContext = React.createContext(TOAST_DURATION);
+
+const ToastProvider = ({
+  duration = TOAST_DURATION,
+  ...props
+}: React.ComponentProps<typeof ToastPrimitives.Provider>) => (
+  <ToastDurationContext.Provider value={duration}>
+    <ToastPrimitives.Provider duration={duration} {...props} />
+  </ToastDurationContext.Provider>
+);
 
 const ToastViewport = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Viewport>,
@@ -40,15 +51,41 @@ const toastVariants = cva(styles['toast'], {
 const ToastContainer = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Root>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Root> & VariantProps<typeof toastVariants>
->(({ className, variant, style, ...props }, ref) => {
+>(({ className, variant, style, duration, onPause, onResume, children, ...props }, ref) => {
+  const providerDuration = React.useContext(ToastDurationContext);
+  // Radix falls back to the provider's duration for 0 as well as undefined; the bar must match.
+  const timerDuration = duration || providerDuration;
+  const [isPaused, setIsPaused] = React.useState(false);
+
   return (
     <ToastPrimitives.Root
       ref={ref}
       className={cn(toastVariants({ variant }), className)}
       // Radix disables toasts mounted before a modal Dialog or Sheet opened.
       style={{ pointerEvents: 'auto', ...style }}
+      duration={timerDuration}
+      onPause={() => {
+        setIsPaused(true);
+        onPause?.();
+      }}
+      onResume={() => {
+        setIsPaused(false);
+        onResume?.();
+      }}
       {...props}
-    />
+    >
+      {timerDuration !== Infinity && (
+        <div
+          // Radix restarts its timer when the duration changes; a CSS animation only rescales, so remount it.
+          key={timerDuration}
+          aria-hidden
+          data-paused={isPaused || undefined}
+          className={styles['toast-countdown']}
+          style={{ '--toast-duration': `${timerDuration}ms` } as React.CSSProperties}
+        />
+      )}
+      {children}
+    </ToastPrimitives.Root>
   );
 });
 ToastContainer.displayName = ToastPrimitives.Root.displayName;
@@ -109,9 +146,9 @@ type ToastProps = React.ComponentPropsWithoutRef<typeof ToastContainer>;
 type ToastActionElement = React.ReactElement<typeof ToastAction>;
 
 export {
-  ToastContainer,
   ToastAction,
   ToastClose,
+  ToastContainer,
   ToastDescription,
   ToastProvider,
   ToastTitle,
