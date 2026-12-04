@@ -11,6 +11,8 @@ export type ToasterToast = ToastProps & {
   description?: React.ReactNode;
   action?: ToastActionElement;
   icon?: string | React.ReactElement;
+  /** How many times `update` has changed this toast; each change restarts its countdown */
+  updateCount?: number;
 };
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -81,7 +83,11 @@ export const reducer = (state: State, action: Action): State => {
     case 'UPDATE_TOAST':
       return {
         ...state,
-        toasts: state.toasts.map((t) => (t.id === action.toast.id ? { ...t, ...action.toast } : t)),
+        toasts: state.toasts.map((t) =>
+          t.id === action.toast.id
+            ? { ...t, ...action.toast, updateCount: (t.updateCount ?? 0) + 1 }
+            : t
+        ),
       };
 
     case 'DISMISS_TOAST': {

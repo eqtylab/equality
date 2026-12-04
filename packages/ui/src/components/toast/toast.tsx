@@ -15,7 +15,7 @@ interface ToastProps {
 }
 
 const Toast = ({ toast }: ToastProps) => {
-  const { title, description, action, icon, variant, ...props } = toast;
+  const { title, description, action, icon, variant, updateCount, ...props } = toast;
 
   // Default icons based on variant
   const getDefaultIcon = () => {
@@ -34,7 +34,7 @@ const Toast = ({ toast }: ToastProps) => {
   const displayIcon = icon !== undefined ? icon : getDefaultIcon();
 
   return (
-    <ToastContainer {...props} variant={variant}>
+    <ToastContainer {...props} variant={variant} countdownKey={updateCount}>
       <div className={styles['toast-copy']}>
         {title && (
           <div className={styles['toast-title-container']}>

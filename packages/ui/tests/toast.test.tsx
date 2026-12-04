@@ -11,6 +11,9 @@ const LONGER_THAN_DURATION_MS = SHORT_DURATION_MS * 4;
 
 const getToastRegion = () => screen.getByRole('region', { name: /notifications/i, hidden: true });
 
+const getCountdownBar = () =>
+  getToastRegion().querySelector<HTMLElement>('[class*="toast-countdown"]');
+
 const showToast = (title: string, duration?: number) => {
   act(() => {
     toast({ title, duration });
@@ -30,8 +33,12 @@ describe('ToastRoot', () => {
   });
 
   describe('shown while the page is in the background', () => {
-    const getCountdownBar = () =>
-      getToastRegion().querySelector<HTMLElement>('[class*="toast-countdown"]');
+    const focusPage = () => {
+      vi.mocked(document.hasFocus).mockReturnValue(true);
+      act(() => {
+        window.dispatchEvent(new FocusEvent('focus'));
+      });
+    };
 
     it('waits for the page to get focus before counting down', async () => {
       vi.mocked(document.hasFocus).mockReturnValue(false);
@@ -39,18 +46,63 @@ describe('ToastRoot', () => {
 
       showToast('Saved', SHORT_DURATION_MS);
       const region = getToastRegion();
-      expect(getCountdownBar()).toBeNull();
+      expect(getCountdownBar()?.hasAttribute('data-paused')).toBe(true);
 
       await act(() => sleep(LONGER_THAN_DURATION_MS));
       expect(within(region).getByText('Saved')).toBeTruthy();
 
-      vi.mocked(document.hasFocus).mockReturnValue(true);
+      focusPage();
+      expect(getCountdownBar()?.hasAttribute('data-paused')).toBe(false);
+
+      await waitFor(() => expect(within(region).queryByText('Saved')).toBeNull());
+    });
+
+    it('still closes after the page gets focus and the toast is hovered', async () => {
+      vi.mocked(document.hasFocus).mockReturnValue(false);
+      render(<ToastRoot />);
+
+      showToast('Saved', SHORT_DURATION_MS);
+      focusPage();
+      const region = getToastRegion();
+      fireEvent.pointerMove(within(region).getByText('Saved'));
+      fireEvent.pointerLeave(region);
+
+      await waitFor(() => expect(within(region).queryByText('Saved')).toBeNull());
+    });
+  });
+
+  describe('updating a toast', () => {
+    it('restarts the countdown, so the new message gets its full time', async () => {
+      render(<ToastRoot />);
+
+      const durationMs = 600;
+      let instance!: ReturnType<typeof toast>;
       act(() => {
-        window.dispatchEvent(new FocusEvent('focus'));
+        instance = toast({ title: 'Uploading', duration: durationMs });
       });
-      expect(getCountdownBar()?.style.getPropertyValue('--toast-duration')).toBe(
-        `${SHORT_DURATION_MS}ms`
-      );
+      const firstBar = getCountdownBar();
+      await act(() => sleep(durationMs / 2));
+
+      act(() => instance.update({ id: instance.id, title: 'Uploaded' }));
+      expect(getCountdownBar()).not.toBe(firstBar);
+      await act(() => sleep(durationMs * 0.75));
+
+      const region = getToastRegion();
+      expect(within(region).getByText('Uploaded')).toBeTruthy();
+      await waitFor(() => expect(within(region).queryByText('Uploaded')).toBeNull());
+    });
+
+    it('closes on the new duration after being hovered', async () => {
+      render(<ToastRoot />);
+
+      let instance!: ReturnType<typeof toast>;
+      act(() => {
+        instance = toast({ title: 'Saved', duration: 60_000 });
+      });
+      act(() => instance.update({ id: instance.id, duration: SHORT_DURATION_MS }));
+      const region = getToastRegion();
+      fireEvent.pointerMove(within(region).getByText('Saved'));
+      fireEvent.pointerLeave(region);
 
       await waitFor(() => expect(within(region).queryByText('Saved')).toBeNull());
     });
@@ -97,9 +149,6 @@ describe('ToastRoot', () => {
   });
 
   describe('countdown bar', () => {
-    const getCountdownBar = () =>
-      getToastRegion().querySelector<HTMLElement>('[class*="toast-countdown"]');
-
     it('runs for the toast’s duration', () => {
       render(<ToastRoot />);
 

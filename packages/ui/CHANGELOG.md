@@ -12,8 +12,19 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
   motion is on. Toasts with a `duration` of `Infinity` have no bar.
 - `ToastProvider` sets a 5000ms `duration` itself, which is the same default Radix used, so a
   toast's bar always matches its timer.
+- Updating a toast restarts its countdown, so a message such as "Upload complete" gets its full
+  time on screen instead of what was left of "Uploading". `ToastContainer` takes a `countdownKey`
+  that restarts the countdown whenever it changes.
+
+### Changed
+
+- Toasts run their own countdown instead of Radix's timer, which kept the remaining time of the
+  first duration it saw. Radix still pauses them on hover, focus and a background window.
 
 ### Fixed
+
+- A toast whose `duration` is changed with `update` closes on the new duration. After a hover it
+  used to fall back to the old one.
 
 - A toast that appears while the window is in the background, such as when work finishes in
   another tab, no longer runs out before anyone sees it. It waits and starts its full countdown
