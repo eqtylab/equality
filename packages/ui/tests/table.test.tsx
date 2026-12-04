@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -339,6 +339,9 @@ describe('TableRow with text raised above its link', () => {
             </TableCell>
             <TableCell>
               <button type="button">Revoke</button>
+              <div role="button" tabIndex={0}>
+                Rename
+              </div>
             </TableCell>
           </TableRow>
         </TableBody>
@@ -438,15 +441,56 @@ describe('TableRow with text raised above its link', () => {
     expect(open).not.toHaveBeenCalled();
   });
 
-  it('opens nothing on a modified or middle click of a control in the row', async () => {
-    const user = userEvent.setup();
-    const open = vi.spyOn(window, 'open').mockReturnValue(null);
-    render(<RaisedRow onOpen={vi.fn()} />);
-    const button = screen.getByRole('button', { name: 'Revoke' });
+  it.each(['Revoke', 'Rename'])(
+    'opens nothing on a plain, modified or middle click of the %s control in the row',
+    async (name) => {
+      const user = userEvent.setup();
+      const open = vi.spyOn(window, 'open').mockReturnValue(null);
+      const onOpen = vi.fn();
+      render(<RaisedRow onOpen={onOpen} />);
+      const button = screen.getByRole('button', { name });
 
-    await clickWith(user, ['Meta'], button);
-    await user.pointer({ keys: '[MouseMiddle]', target: button });
-    expect(open).not.toHaveBeenCalled();
+      await user.click(button);
+      await clickWith(user, ['Meta'], button);
+      await user.pointer({ keys: '[MouseMiddle]', target: button });
+      expect(onOpen).not.toHaveBeenCalled();
+      expect(open).not.toHaveBeenCalled();
+    }
+  );
+
+  it('opens nothing on a click that ends selecting raised text', () => {
+    const onOpen = vi.fn();
+    const { unmount } = render(<RaisedRow onOpen={onOpen} />);
+    const selectAndClick = () => {
+      const text = screen.getByText('Production');
+      window.getSelection()!.selectAllChildren(text);
+      fireEvent.click(text);
+      window.getSelection()!.removeAllRanges();
+    };
+
+    selectAndClick();
+    expect(onOpen).not.toHaveBeenCalled();
+    unmount();
+
+    render(<RaisedRow />);
+    const followed = vi.fn();
+    screen.getByRole('link', { name: 'Deploy key' }).addEventListener('click', followed);
+    selectAndClick();
+    expect(followed).not.toHaveBeenCalled();
+  });
+
+  it('opens the row on a click while text elsewhere on the page is selected', () => {
+    const onOpen = vi.fn();
+    render(
+      <>
+        <p>Elsewhere</p>
+        <RaisedRow onOpen={onOpen} />
+      </>
+    );
+    window.getSelection()!.selectAllChildren(screen.getByText('Elsewhere'));
+    fireEvent.click(screen.getByText('Production'));
+    window.getSelection()!.removeAllRanges();
+    expect(onOpen).toHaveBeenCalledOnce();
   });
 
   it('opens nothing on a click that raised text prevents, plain or modified', async () => {
@@ -522,6 +566,21 @@ describe('TableRowRaised', () => {
                 <FormatDate date="2026-12-04T12:00:00Z" timeZone="UTC" data-testid="expires" />
               </TableRowRaised>
             </TableCell>
+            <TableCell>
+              <TableRowRaised asChild>
+                <FormatDate
+                  date="2026-12-04T12:00:00Z"
+                  displayAs="relative"
+                  timeZone="UTC"
+                  data-testid="relative"
+                />
+              </TableRowRaised>
+            </TableCell>
+            <TableCell>
+              <div role="button" tabIndex={0}>
+                Rename
+              </div>
+            </TableCell>
           </TableRow>
         </TableBody>
       </TableContainer>
@@ -537,6 +596,19 @@ describe('TableRowRaised', () => {
     expect(time.parentElement?.tagName).toBe('TD');
     expect(span.matches(raised)).toBe(true);
     expect(time.matches(raised)).toBe(true);
+  });
+
+  it("raises a FormatDate's tooltip trigger on its child", () => {
+    render(<Row href="/keys/abc" />);
+    const trigger = screen.getByTestId('relative');
+    expect(trigger.tagName).toBe('TIME');
+    expect(trigger.tabIndex).toBe(0);
+    expect(trigger.matches(raised)).toBe(true);
+  });
+
+  it("raises a [role='button'] control above a linked row's link", () => {
+    render(<Row href="/keys/abc" />);
+    expect(screen.getByRole('button', { name: 'Rename' }).matches(raised)).toBe(true);
   });
 
   it("leaves text in a row that isn't linked where it is", () => {

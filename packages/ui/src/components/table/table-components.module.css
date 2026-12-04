@@ -521,6 +521,7 @@
     select,
     textarea,
     label,
+    [role='button'],
     [role='checkbox'],
     [role='switch'],
     .table-row-raised

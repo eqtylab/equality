@@ -131,10 +131,19 @@ const ROW_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 const ROW_ACTION = '[data-table-row-action]';
 const ROW_LINK = '[data-table-row-link]';
 const ROW_CONTROLS =
-  'a, button, input, select, textarea, label, [role="checkbox"], [role="switch"], [role="menuitem"], [contenteditable=""], [contenteditable="true"]';
+  'a, button, input, select, textarea, label, [role="button"], [role="checkbox"], [role="switch"], [role="menuitem"], [contenteditable=""], [contenteditable="true"]';
 
 const rowTarget = (row: HTMLTableRowElement) =>
   row.querySelector<HTMLElement>(`${ROW_ACTION}, :scope > ${ROW_LINK}`) ?? row;
+
+const selectsText = (row: HTMLTableRowElement) => {
+  const selection = window.getSelection();
+  return (
+    !!selection &&
+    !selection.isCollapsed &&
+    (row.contains(selection.anchorNode) || row.contains(selection.focusNode))
+  );
+};
 
 type RowActionContextValue = {
   href?: string;
@@ -232,6 +241,9 @@ const TableRow = React.forwardRef<
           }
           return;
         }
+      }
+      if (landed === 'row' && selectsText(e.currentTarget)) return;
+      if (href) {
         if (!onClick) {
           if (landed === 'row') rowTarget(e.currentTarget).click();
           return;
@@ -366,7 +378,7 @@ const TableRowAction = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLEl
 TableRowAction.displayName = 'TableRowAction';
 
 interface TableRowRaisedProps extends React.HTMLAttributes<HTMLElement> {
-  /** Raises its only child, such as a `FormatDate`, instead of wrapping it in a `span`. */
+  /** Raises its only child, which must take `className`, instead of wrapping it in a `span`. */
   asChild?: boolean;
 }
 
