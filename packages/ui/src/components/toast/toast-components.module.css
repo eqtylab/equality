@@ -12,7 +12,7 @@
   @apply flex-center-between;
   @apply border shadow-lg backdrop-blur-sm;
   @apply w-full overflow-clip;
-  /* Lets the countdown bar paint over the border; clipped inside it, a light seam shows at the corners */
+  /* Lets the countdown bar paint over the border; clipped inside it, a seam shows at the corners */
   overflow-clip-margin: 1px;
   @apply space-x-4 rounded-md p-4 pr-8;
   @apply data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x);
@@ -46,12 +46,12 @@
 .toast-countdown {
   /* Keeps the toast's space-x margin off, which would shorten the bar */
   margin: 0;
-  /* 2px: the toast's 1px border plus 1px of bar; no shared value describes a thin indicator */
+  /* 2px: the toast's 1px border plus 1px of bar; no decision describes a thin indicator */
   @apply pointer-events-none absolute -inset-px border-b-2 border-current;
   border-radius: inherit;
   @apply transition-opacity;
   /* 500ms fade: the only motion decisions are --eq-nav-motion-*, which belong to navigation */
-  /* The fade animates color, not opacity, which would override the paused state's opacity */
+  /* The fade animates colour, not opacity, which would override the paused state's opacity */
   animation:
     toast-countdown var(--toast-duration) linear forwards,
     toast-countdown-fade 500ms ease-in calc(var(--toast-duration) - 500ms) forwards;

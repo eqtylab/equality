@@ -63,7 +63,7 @@ const ToastRoot = () => {
   const newestToastId = toasts[0]?.id;
 
   return (
-    // Radix's shared pause flag can stick on, freezing every later toast's timer.
+    // Radix's shared pause flag can stick on, freezing every later toast's timer
     <ToastProvider key={newestToastId}>
       <Toaster />
       <ToastViewport />

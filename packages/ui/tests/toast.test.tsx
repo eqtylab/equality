@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Sheet, SheetContainer, SheetTitle } from '@/components/sheet/sheet';
 import { ToastRoot } from '@/components/toast/toast';
@@ -20,6 +20,42 @@ const showToast = (title: string, duration?: number) => {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe('ToastRoot', () => {
+  // jsdom reports no focus until something inside it is focused, unlike a browser tab in use
+  beforeEach(() => {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe('shown while the page is in the background', () => {
+    const getCountdownBar = () =>
+      getToastRegion().querySelector<HTMLElement>('[class*="toast-countdown"]');
+
+    it('waits for the page to get focus before counting down', async () => {
+      vi.mocked(document.hasFocus).mockReturnValue(false);
+      render(<ToastRoot />);
+
+      showToast('Saved', SHORT_DURATION_MS);
+      const region = getToastRegion();
+      expect(getCountdownBar()).toBeNull();
+
+      await act(() => sleep(LONGER_THAN_DURATION_MS));
+      expect(within(region).getByText('Saved')).toBeTruthy();
+
+      vi.mocked(document.hasFocus).mockReturnValue(true);
+      act(() => {
+        window.dispatchEvent(new FocusEvent('focus'));
+      });
+      expect(getCountdownBar()?.style.getPropertyValue('--toast-duration')).toBe(
+        `${SHORT_DURATION_MS}ms`
+      );
+
+      await waitFor(() => expect(within(region).queryByText('Saved')).toBeNull());
+    });
+  });
+
   describe('auto-dismiss', () => {
     it('dismisses a toast once its duration elapses', async () => {
       render(<ToastRoot />);

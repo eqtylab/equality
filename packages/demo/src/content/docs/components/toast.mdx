@@ -10,7 +10,7 @@ import { ToastRoot } from "@eqtylab/equality";
 
 The Toast component provides a non-intrusive way to display notifications to users. It supports status-dependant variants, optional (though suggested) titles and descriptions, and action buttons. Toasts automatically dismiss after a delay and can be manually dismissed via a close button.
 
-A thin bar along the bottom of each toast shrinks as its time runs out. While the pointer is over the toast, focus is inside it, or the browser window is in the background, the toast stays open and the bar hides. Afterwards the countdown carries on from where it stopped. The bar is hidden from screen readers, and hidden entirely when reduced motion is on. A toast with a `duration` of `Infinity` stays until it is closed and has no bar.
+A thin bar along the bottom of each toast shrinks as its time runs out. While the pointer is over the toast, focus is inside it, or the browser window is in the background, the toast stays open and the bar hides. Afterwards the countdown carries on from where it stopped. A toast that appears while the window is in the background waits, with no bar, and starts its full countdown when the window gets focus again. The bar is hidden from screen readers, and hidden entirely when reduced motion is on. A toast with a `duration` of `Infinity` stays until it is closed and has no bar.
 
 Because toasts disappear automatically after five seconds, it is not recommended to make any actions surfaced within them solely available in the toast. For example, this could be used to give users an opportunity to undo their previous action, but the undo action should also be made available outside of the toast component.
 

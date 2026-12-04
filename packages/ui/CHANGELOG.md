@@ -13,6 +13,12 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 - `ToastProvider` sets a 5000ms `duration` itself, which is the same default Radix used, so a
   toast's bar always matches its timer.
 
+### Fixed
+
+- A toast that appears while the window is in the background, such as when work finishes in
+  another tab, no longer runs out before anyone sees it. It waits and starts its full countdown
+  when the window gets focus again.
+
 ## 7.2.2 - 2026-12-03
 
 ### Added

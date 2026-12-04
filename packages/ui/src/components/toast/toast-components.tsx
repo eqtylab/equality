@@ -53,15 +53,26 @@ const ToastContainer = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Root> & VariantProps<typeof toastVariants>
 >(({ className, variant, style, duration, onPause, onResume, children, ...props }, ref) => {
   const providerDuration = React.useContext(ToastDurationContext);
-  // Radix falls back to the provider's duration for 0 as well as undefined; the bar must match.
-  const timerDuration = duration || providerDuration;
+  // Radix pauses only on blurs it sees, so a toast shown in a background tab would run out unseen
+  const [isWaitingForFocus, setIsWaitingForFocus] = React.useState(
+    () => typeof document !== 'undefined' && !document.hasFocus()
+  );
+  // Radix falls back to the provider's duration for 0 as well as undefined; the bar must match
+  const timerDuration = isWaitingForFocus ? Infinity : duration || providerDuration;
   const [isPaused, setIsPaused] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!isWaitingForFocus) return;
+    const handleFocus = () => setIsWaitingForFocus(false);
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [isWaitingForFocus]);
 
   return (
     <ToastPrimitives.Root
       ref={ref}
       className={cn(toastVariants({ variant }), className)}
-      // Radix disables toasts mounted before a modal Dialog or Sheet opened.
+      // Radix disables toasts mounted before a modal Dialog or Sheet opened
       style={{ pointerEvents: 'auto', ...style }}
       duration={timerDuration}
       onPause={() => {
@@ -76,7 +87,7 @@ const ToastContainer = React.forwardRef<
     >
       {timerDuration !== Infinity && (
         <div
-          // Radix restarts its timer when the duration changes; a CSS animation only rescales, so remount it.
+          // Radix restarts its timer on a new duration, but a CSS animation only rescales
           key={timerDuration}
           aria-hidden
           data-paused={isPaused || undefined}
