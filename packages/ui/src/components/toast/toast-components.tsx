@@ -9,7 +9,18 @@ import { cn } from '@/lib/utils';
 
 const XIcon = X as React.ComponentType<{ className?: string }>;
 
-const ToastProvider = ToastPrimitives.Provider;
+const TOAST_DURATION = 5000;
+
+const ToastDurationContext = React.createContext(TOAST_DURATION);
+
+const ToastProvider = ({
+  duration = TOAST_DURATION,
+  ...props
+}: React.ComponentProps<typeof ToastPrimitives.Provider>) => (
+  <ToastDurationContext.Provider value={duration}>
+    <ToastPrimitives.Provider duration={duration} {...props} />
+  </ToastDurationContext.Provider>
+);
 
 const ToastViewport = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Viewport>,
@@ -37,20 +48,120 @@ const toastVariants = cva(styles['toast'], {
   },
 });
 
+interface ToastContainerProps
+  extends
+    React.ComponentPropsWithoutRef<typeof ToastPrimitives.Root>,
+    VariantProps<typeof toastVariants> {
+  /** Restarts the countdown, and its bar, whenever this value changes */
+  countdownKey?: React.Key;
+}
+
 const ToastContainer = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Root>,
-  React.ComponentPropsWithoutRef<typeof ToastPrimitives.Root> & VariantProps<typeof toastVariants>
->(({ className, variant, style, ...props }, ref) => {
-  return (
-    <ToastPrimitives.Root
-      ref={ref}
-      className={cn(toastVariants({ variant }), className)}
-      // Radix disables toasts mounted before a modal Dialog or Sheet opened.
-      style={{ pointerEvents: 'auto', ...style }}
-      {...props}
-    />
-  );
-});
+  ToastContainerProps
+>(
+  (
+    {
+      className,
+      variant,
+      style,
+      duration,
+      open,
+      defaultOpen = true,
+      onOpenChange,
+      onPause,
+      onResume,
+      countdownKey,
+      children,
+      ...props
+    },
+    ref
+  ) => {
+    const providerDuration = React.useContext(ToastDurationContext);
+    // 0 falls back to the provider's duration, as it did when Radix ran the timer
+    const countdownDuration = duration || providerDuration;
+    const hasCountdown = countdownDuration !== Infinity;
+
+    const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+    const isOpen = open ?? uncontrolledOpen;
+    const handleOpenChange = (nextOpen: boolean) => {
+      if (open === undefined) setUncontrolledOpen(nextOpen);
+      onOpenChange?.(nextOpen);
+    };
+    const closeRef = React.useRef(() => handleOpenChange(false));
+    React.useEffect(() => {
+      closeRef.current = () => handleOpenChange(false);
+    });
+
+    const [isPausedByRadix, setIsPausedByRadix] = React.useState(false);
+    // A blur pauses only a toast already showing; one shown in a background tab would run out unseen
+    // Not hasFocus(), which is false in a visible iframe and would hold toasts there open forever
+    const [isWaitingUntilVisible, setIsWaitingUntilVisible] = React.useState(
+      () => typeof document !== 'undefined' && document.visibilityState === 'hidden'
+    );
+    const isPaused = isPausedByRadix || isWaitingUntilVisible;
+
+    React.useEffect(() => {
+      if (!isWaitingUntilVisible) return;
+      const handleVisibilityChange = () => {
+        if (document.visibilityState === 'visible') setIsWaitingUntilVisible(false);
+      };
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+    }, [isWaitingUntilVisible]);
+
+    const remainingRef = React.useRef(countdownDuration);
+
+    // Must stay above the countdown effect: its cleanup spends the elapsed time, which this overwrites
+    React.useEffect(() => {
+      remainingRef.current = countdownDuration;
+    }, [countdownDuration, countdownKey]);
+
+    React.useEffect(() => {
+      if (!isOpen || isPaused || !hasCountdown) return;
+      const startedAt = Date.now();
+      const timeout = window.setTimeout(() => closeRef.current(), remainingRef.current);
+      return () => {
+        window.clearTimeout(timeout);
+        remainingRef.current -= Date.now() - startedAt;
+      };
+    }, [isOpen, isPaused, hasCountdown, countdownDuration, countdownKey]);
+
+    return (
+      <ToastPrimitives.Root
+        ref={ref}
+        className={cn(toastVariants({ variant }), className)}
+        // Radix disables toasts mounted before a modal Dialog or Sheet opened
+        style={{ pointerEvents: 'auto', ...style }}
+        // Radix's timer keeps the remaining time of the first duration it sees, so it can't restart
+        duration={Infinity}
+        open={isOpen}
+        onOpenChange={handleOpenChange}
+        onPause={() => {
+          setIsPausedByRadix(true);
+          onPause?.();
+        }}
+        onResume={() => {
+          setIsPausedByRadix(false);
+          onResume?.();
+        }}
+        {...props}
+      >
+        {hasCountdown && (
+          <div
+            // A CSS animation only rescales when its duration changes, so it remounts with the timer
+            key={`${countdownDuration}:${countdownKey ?? ''}`}
+            aria-hidden
+            data-paused={isPaused || undefined}
+            className={styles['toast-countdown']}
+            style={{ '--toast-duration': `${countdownDuration}ms` } as React.CSSProperties}
+          />
+        )}
+        {children}
+      </ToastPrimitives.Root>
+    );
+  }
+);
 ToastContainer.displayName = ToastPrimitives.Root.displayName;
 
 const ToastAction = React.forwardRef<
@@ -109,9 +220,9 @@ type ToastProps = React.ComponentPropsWithoutRef<typeof ToastContainer>;
 type ToastActionElement = React.ReactElement<typeof ToastAction>;
 
 export {
-  ToastContainer,
   ToastAction,
   ToastClose,
+  ToastContainer,
   ToastDescription,
   ToastProvider,
   ToastTitle,

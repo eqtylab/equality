@@ -2,6 +2,44 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.2.3 - 2026-12-04
+
+### Upgrading
+
+Nothing breaks, but toasts look different. Check them:
+
+- Every toast that closes on its own shows the countdown bar along its bottom edge.
+- `ToastContainer` renders the bar as its first child, so a style on its `:first-child` now lands
+  on the bar instead of your content.
+- Toasts clip their content with `overflow: clip` instead of `overflow: hidden`, so a script can no
+  longer scroll it.
+
+### Added
+
+- Toasts show a thin bar along the bottom that shrinks as their time runs out. It hides while the
+  toast is held open, by the pointer, keyboard focus or the window being in the background, and
+  carries on from where it stopped afterwards. It is hidden from screen readers and when reduced
+  motion is on. Toasts with a `duration` of `Infinity` have no bar.
+- `ToastProvider` sets a 5000ms `duration` itself, which is the same default Radix used, so a
+  toast's bar always matches its timer.
+- Updating a toast restarts its countdown, so a message such as "Upload complete" gets its full
+  time on screen instead of what was left of "Uploading". `ToastContainer` takes a `countdownKey`
+  that restarts the countdown whenever it changes.
+
+### Changed
+
+- Toasts run their own countdown instead of Radix's timer, which kept the remaining time of the
+  first duration it saw. Radix still pauses them on hover, focus and a background window.
+
+### Fixed
+
+- A toast whose `duration` is changed with `update` closes on the new duration. After a hover it
+  used to fall back to the old one.
+
+- A toast that appears while its tab is hidden, such as when work finishes in a background tab, no
+  longer runs out before anyone sees it. It waits and starts its full countdown when the tab is
+  shown again.
+
 ## 7.2.2 - 2026-12-03
 
 ### Added
