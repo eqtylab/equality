@@ -37,7 +37,8 @@ const DateRangePicker = ({ dateRange, onSelect, className, timeZone }: DateRange
   const to = validDate(dateRange.to);
   // Seeded from the range, so a picker remounted between its two picks still waits for the end
   const [selectingEnd, setSelectingEnd] = useState(() => !!from && !to);
-  // Only while the range passed in is still open-ended, so a range the app replaces starts over
+  // A complete range from the app ends the pick; a missing `from` doesn't, as one stored late is pending
+  if (selectingEnd && to) setSelectingEnd(false);
   const awaitingEnd = selectingEnd && !!from && !to;
   const [displayedMonth, setDisplayedMonth] = useState(today.month);
   const [displayedYear, setDisplayedYear] = useState(today.year);

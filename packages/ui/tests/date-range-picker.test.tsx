@@ -114,7 +114,57 @@ describe('DateRangePicker', () => {
     });
   });
 
-  it('waits for no end when the app drops the start it was given', async () => {
+  it('treats a start set after a swapped-in range as open-ended', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const { rerender } = render(
+      <DateRangePicker dateRange={{}} onSelect={onSelect} timeZone={ZONE} />
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Select Date Range' }));
+    await user.click(await screen.findByRole('button', { name: '5' }));
+    rerender(
+      <DateRangePicker
+        dateRange={{
+          from: new Date('2026-03-01T11:00:00.000Z'),
+          to: new Date('2026-03-03T10:59:59.999Z'),
+        }}
+        onSelect={onSelect}
+        timeZone={ZONE}
+      />
+    );
+    rerender(
+      <DateRangePicker
+        dateRange={{ from: new Date('2026-03-01T11:00:00.000Z') }}
+        onSelect={onSelect}
+        timeZone={ZONE}
+      />
+    );
+    expect(screen.queryByText('Select end date')).toBeNull();
+    await user.click(screen.getByRole('button', { name: '10' }));
+    expect(onSelect).toHaveBeenLastCalledWith({
+      from: new Date('2026-03-09T11:00:00.000Z'),
+      to: undefined,
+    });
+  });
+
+  it('completes a start the app stores a render late', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const from = new Date('2026-03-04T11:00:00.000Z');
+    const { rerender } = render(
+      <DateRangePicker dateRange={{}} onSelect={onSelect} timeZone={ZONE} />
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Select Date Range' }));
+    await user.click(await screen.findByRole('button', { name: '5' }));
+    rerender(<DateRangePicker dateRange={{ from }} onSelect={onSelect} timeZone={ZONE} />);
+    expect(screen.getByText('Select end date')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: '10' }));
+    expect(onSelect).toHaveBeenLastCalledWith({ from, to: new Date('2026-03-10T10:59:59.999Z') });
+  });
+
+  it("doesn't wait for the end when the app doesn't store the start", async () => {
     const user = userEvent.setup();
     render(<DateRangePicker dateRange={{}} onSelect={vi.fn()} timeZone={ZONE} />);
 
