@@ -33,11 +33,15 @@ const validDate = (date?: Date) => (date && !Number.isNaN(date.getTime()) ? date
 
 const DateRangePicker = ({ dateRange, onSelect, className, timeZone }: DateRangePickerProps) => {
   const today = dayOf(new Date(), timeZone);
-  const [selecting, setSelecting] = useState<'from' | 'to' | null>(null);
-  const [displayedMonth, setDisplayedMonth] = useState(today.month);
-  const [displayedYear, setDisplayedYear] = useState(today.year);
   const from = validDate(dateRange.from);
   const to = validDate(dateRange.to);
+  // Seeded from the range, so a picker remounted between its two picks still waits for the end
+  const [selectingEnd, setSelectingEnd] = useState(() => !!from && !to);
+  // A complete range from the app ends the pick; a missing `from` doesn't, as one stored late is pending
+  if (selectingEnd && to) setSelectingEnd(false);
+  const awaitingEnd = selectingEnd && !!from && !to;
+  const [displayedMonth, setDisplayedMonth] = useState(today.month);
+  const [displayedYear, setDisplayedYear] = useState(today.year);
 
   const daysInMonth = new Date(Date.UTC(displayedYear, displayedMonth + 1, 0)).getUTCDate();
   const firstDayOfMonth = new Date(Date.UTC(displayedYear, displayedMonth, 1)).getUTCDay();
@@ -110,10 +114,10 @@ const DateRangePicker = ({ dateRange, onSelect, className, timeZone }: DateRange
   };
 
   const handleDateSelect = (selectedDay: Day) => {
-    if (!selecting || !from) {
+    if (!awaitingEnd || !from) {
       // Start new selection from 'from' date
       onSelect({ from: startOfDay(selectedDay, timeZone), to: undefined });
-      setSelecting('to');
+      setSelectingEnd(true);
       return;
     }
 
@@ -124,12 +128,12 @@ const DateRangePicker = ({ dateRange, onSelect, className, timeZone }: DateRange
     } else {
       onSelect({ from: startOfDay(fromDay, timeZone), to: endOfDay(selectedDay, timeZone) });
     }
-    setSelecting(null);
+    setSelectingEnd(false);
   };
 
   const clearSelection = () => {
     onSelect({ from: undefined, to: undefined });
-    setSelecting(null);
+    setSelectingEnd(false);
   };
 
   const handleClearClick = (e: React.MouseEvent) => {
@@ -176,10 +180,8 @@ const DateRangePicker = ({ dateRange, onSelect, className, timeZone }: DateRange
             <div className={styles['month-date-display-title']}>
               {`${MONTHS[displayedMonth]} ${displayedYear}`}
             </div>
-            {selecting && (
-              <div className={styles['month-date-display-subtitle']}>
-                {selecting === 'from' ? 'Select start date' : 'Select end date'}
-              </div>
+            {awaitingEnd && (
+              <div className={styles['month-date-display-subtitle']}>Select end date</div>
             )}
           </div>
 
