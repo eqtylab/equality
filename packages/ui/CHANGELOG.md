@@ -2,6 +2,16 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.3.1 - 2026-12-07
+
+### Fixed
+
+- A `Dialog`, `AlertDialog` or `Sheet` returns focus to the control that opened it when it closes,
+  without a `Trigger`. Radix returns focus only to a `Trigger`, and `DialogContainer` cancelled even
+  that, so a dialog opened from state, or any `Dialog`, left focus on the page. One opened from a
+  `DropdownMenu` item returns focus to the menu's trigger, since the item closes with the menu. An
+  `onCloseAutoFocus` that calls `preventDefault()` still decides where focus goes.
+
 ## 7.3.0 - 2026-12-04
 
 ### Added
