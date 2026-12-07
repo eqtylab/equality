@@ -61,11 +61,18 @@ const SheetContainer = React.forwardRef<
     },
     ref
   ) => {
-    const focusReturn = useFocusReturn({ onOpenAutoFocus, onCloseAutoFocus, onInteractOutside });
+    // Radix renders the overlay only for a modal sheet
+    const overlayRef = React.useRef<HTMLDivElement>(null);
+    const focusReturn = useFocusReturn({
+      onOpenAutoFocus,
+      onCloseAutoFocus,
+      onInteractOutside,
+      isModal: () => overlayRef.current !== null,
+    });
 
     return (
       <SheetPortal>
-        <SheetOverlay />
+        <SheetOverlay ref={overlayRef} />
         <SheetPrimitive.Content
           ref={ref}
           className={cn(sheetVariants({ side }), className)}

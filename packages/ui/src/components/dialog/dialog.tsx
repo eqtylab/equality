@@ -49,6 +49,8 @@ const DialogContainer = React.forwardRef<
     },
     ref
   ) => {
+    // Radix renders the overlay only for a modal dialog
+    const overlayRef = React.useRef<HTMLDivElement>(null);
     const focusReturn = useFocusReturn({
       onOpenAutoFocus,
       onInteractOutside,
@@ -59,11 +61,12 @@ const DialogContainer = React.forwardRef<
           document.body.style.pointerEvents = '';
         }
       },
+      isModal: () => overlayRef.current !== null,
     });
 
     return (
       <DialogPortal>
-        <DialogOverlay />
+        <DialogOverlay ref={overlayRef} />
         <DialogPrimitive.Content
           ref={ref}
           className={cn(

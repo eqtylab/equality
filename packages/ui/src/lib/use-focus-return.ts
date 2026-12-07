@@ -4,6 +4,13 @@ type AutoFocusHandlers<E extends Event> = {
   onOpenAutoFocus?: (event: Event) => void;
   onCloseAutoFocus?: (event: Event) => void;
   onInteractOutside?: (event: E) => void;
+  isModal?: () => boolean;
+};
+
+type ReturnTarget = {
+  element: HTMLElement;
+  // The menu or popover the previous target sat in; its control stands in only once it has closed
+  closedWith: Element | null;
 };
 
 // Radix returns focus only to a Dialog's Trigger, so one opened from state would leave it on the body
@@ -11,8 +18,9 @@ export const useFocusReturn = <E extends Event>({
   onOpenAutoFocus,
   onCloseAutoFocus,
   onInteractOutside,
+  isModal = () => true,
 }: AutoFocusHandlers<E>) => {
-  const returnTargetsRef = useRef<HTMLElement[]>([]);
+  const returnTargetsRef = useRef<ReturnTarget[]>([]);
   const interactedOutsideRef = useRef(false);
 
   return {
@@ -24,56 +32,65 @@ export const useFocusReturn = <E extends Event>({
     // Outside a non-modal overlay the page stays live, so focus stays wherever the user took it
     onInteractOutside: (event: E) => {
       onInteractOutside?.(event);
-      if (!event.defaultPrevented && document.body.style.pointerEvents !== 'none') {
-        interactedOutsideRef.current = true;
-      }
+      if (!event.defaultPrevented && !isModal()) interactedOutsideRef.current = true;
     },
     onCloseAutoFocus: (event: Event) => {
       onCloseAutoFocus?.(event);
       if (event.defaultPrevented || interactedOutsideRef.current) return;
-      const target = returnTargetsRef.current.find((element) => element.isConnected);
-      if (!target) return;
-      target.focus();
-      // A disabled opener refuses focus, which Radix's own return then handles
-      if (document.activeElement === target) event.preventDefault();
+      for (const { element, closedWith } of returnTargetsRef.current) {
+        // An opener gone from a list or tab that stays open leaves focus to Radix, not a far control
+        if (closedWith?.isConnected) return;
+        if (!element.isConnected) continue;
+        element.focus();
+        // A disabled element refuses focus, so the next one, or Radix's own return, takes over
+        if (document.activeElement === element) {
+          event.preventDefault();
+          return;
+        }
+      }
     },
   };
 };
 
-// The opener, then the control of each overlay it sat in, to stand in once the one before it has
-// closed. Without the visited check a menu labelled by its own contents loops forever
-const focusReturnTargets = (active: Element | null): HTMLElement[] => {
-  const targets: HTMLElement[] = [];
+// The opener, then the control of each menu or popover it sat in. Without the visited check a menu
+// labelled by its own contents loops forever
+const focusReturnTargets = (active: Element | null): ReturnTarget[] => {
+  const targets: ReturnTarget[] = [];
   const visited = new Set<Element>();
-  let target = active;
-  while (target instanceof HTMLElement && target !== document.body && !visited.has(target)) {
-    visited.add(target);
+  let target: ReturnTarget | null =
+    active instanceof HTMLElement && active !== document.body
+      ? { element: active, closedWith: null }
+      : null;
+  while (target && !visited.has(target.element)) {
+    visited.add(target.element);
     targets.push(target);
-    target = controlOf(target);
+    target = controlOf(target.element);
   }
   return targets;
 };
 
 // A menu names its trigger only by aria-labelledby, as the trigger drops aria-controls once it closes
-const controlOf = (element: Element): Element | null => {
+const controlOf = (element: Element): ReturnTarget | null => {
   const menu = element.closest('[role="menu"][aria-labelledby]');
   if (menu) {
     const label = document.getElementById(menu.getAttribute('aria-labelledby') ?? '');
-    return label && !menu.contains(label) ? label : null;
+    return label instanceof HTMLElement && !menu.contains(label)
+      ? { element: label, closedWith: menu }
+      : null;
   }
-  const controls = [...document.querySelectorAll('[aria-controls]')];
+  const popupTriggers = [...document.querySelectorAll('[aria-haspopup][aria-controls]')];
   for (
     let owner = element.closest('[id]');
     owner;
     owner = owner.parentElement?.closest('[id]') ?? null
   ) {
     const { id } = owner;
-    const control = controls.find(
+    const trigger = popupTriggers.find(
       (candidate) =>
         !owner.contains(candidate) &&
         (candidate.getAttribute('aria-controls') ?? '').split(/\s+/).includes(id)
     );
-    if (control) return control;
+    if (trigger instanceof HTMLElement) return { element: trigger, closedWith: owner };
   }
   return null;
 };

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   AlertDialog,
+  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -23,6 +24,7 @@ import {
 } from '@/components/dropdown-menu/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/popover/popover';
 import { Sheet, SheetContainer, SheetTitle } from '@/components/sheet/sheet';
+import { Tabs } from '@/components/tabs/tabs';
 
 type OverlayProps = {
   open: boolean;
@@ -225,6 +227,115 @@ describe.each(['Dialog', 'Sheet'])('non-modal %s', (overlay) => {
     await user.click(screen.getByRole('textbox', { name: 'Other' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Other' }));
+  });
+});
+
+function RemovableRow({ onRemove }: { onRemove: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button type="button" onClick={() => setOpen(true)}>
+        Revoke
+      </button>
+      <AlertDialog open={open} onOpenChange={setOpen}>
+        <AlertDialogContent>
+          <AlertDialogTitle>Revoke</AlertDialogTitle>
+          <AlertDialogDescription>This can't be undone.</AlertDialogDescription>
+          <AlertDialogAction onClick={onRemove}>Confirm</AlertDialogAction>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
+describe('an opener its own action removes', () => {
+  async function revoke(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(screen.getByRole('button', { name: 'Revoke' }));
+    await user.click(await screen.findByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  it('leaves focus to Radix, not the tab whose panel it sat in', async () => {
+    const user = userEvent.setup();
+    function InTab() {
+      const [removed, setRemoved] = useState(false);
+      return (
+        <Tabs
+          items={[
+            {
+              label: 'One',
+              value: 'one',
+              content: removed ? null : <RemovableRow onRemove={() => setRemoved(true)} />,
+            },
+            { label: 'Two', value: 'two', content: null },
+          ]}
+        />
+      );
+    }
+    render(<InTab />);
+
+    await revoke(user);
+
+    expect(document.activeElement).not.toBe(screen.getByRole('tab', { name: 'One' }));
+  });
+
+  it('leaves focus to Radix, not the Trigger of the dialog it sat in, which stays open', async () => {
+    const user = userEvent.setup();
+    function InDialog() {
+      const [removed, setRemoved] = useState(false);
+      return (
+        <Dialog defaultOpen>
+          <DialogTrigger>Members</DialogTrigger>
+          <DialogContainer aria-describedby={undefined}>
+            <DialogTitle>Members</DialogTitle>
+            {!removed && <RemovableRow onRemove={() => setRemoved(true)} />}
+          </DialogContainer>
+        </Dialog>
+      );
+    }
+    render(<InDialog />);
+
+    await revoke(user);
+
+    expect(screen.getByRole('dialog', { name: 'Members' })).toBeTruthy();
+    expect(document.activeElement).not.toBe(
+      screen.getByRole('button', { name: 'Members', hidden: true })
+    );
+  });
+});
+
+describe('a non-modal Sheet inside a modal Dialog', () => {
+  it('leaves focus where the user clicked in the dialog', async () => {
+    const user = userEvent.setup();
+    function SheetInDialog() {
+      const [open, setOpen] = useState(false);
+      return (
+        <Dialog defaultOpen>
+          <DialogContainer aria-describedby={undefined}>
+            <DialogTitle>Edit</DialogTitle>
+            <button type="button" onClick={() => setOpen(true)}>
+              Open
+            </button>
+            <input aria-label="Other" />
+            <Sheet open={open} onOpenChange={setOpen} modal={false}>
+              <SheetContainer aria-describedby={undefined}>
+                <SheetTitle>Details</SheetTitle>
+              </SheetContainer>
+            </Sheet>
+          </DialogContainer>
+        </Dialog>
+      );
+    }
+    render(<SheetInDialog />);
+
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    await screen.findByRole('dialog', { name: 'Details' });
+    await user.click(screen.getByRole('textbox', { name: 'Other' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Details' })).toBeNull());
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Other' }));
   });
