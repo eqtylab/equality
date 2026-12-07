@@ -394,6 +394,43 @@ describe('DialogContainer', () => {
     }
   });
 
+  it('leaves Radix to focus its Trigger when the menu trigger standing in turned disabled', async () => {
+    const user = userEvent.setup();
+    function TriggerDisables() {
+      const [open, setOpen] = useState(false);
+      const [disabled, setDisabled] = useState(false);
+      return (
+        <>
+          <DropdownMenu>
+            <DropdownMenuTrigger disabled={disabled}>Actions</DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onSelect={() => setOpen(true)}>Open</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger>Edit</DialogTrigger>
+            <DialogContainer aria-describedby={undefined}>
+              <DialogTitle>Edit</DialogTitle>
+              <button type="button" onClick={() => setDisabled(true)}>
+                Disable actions
+              </button>
+            </DialogContainer>
+          </Dialog>
+        </>
+      );
+    }
+    render(<TriggerDisables />);
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Open' }));
+    await user.click(await screen.findByRole('button', { name: 'Disable actions' }));
+    await closeWithEscape(user);
+
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Edit' }))
+    );
+  });
+
   it('closes when a menu labelled by its own contents opened it', async () => {
     const user = userEvent.setup();
     function SelfLabelledMenu() {
