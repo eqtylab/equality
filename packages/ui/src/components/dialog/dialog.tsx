@@ -3,6 +3,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 
 import styles from '@/components/dialog/dialog.module.css';
 import { IconButton } from '@/components/icon-button/icon-button';
+import { useFocusReturn } from '@/lib/use-focus-return';
 import { cn } from '@/lib/utils';
 import { usePortalContainer } from '@/theme/portal-container';
 
@@ -35,22 +36,53 @@ type DialogContainerProps = React.ComponentPropsWithoutRef<typeof DialogPrimitiv
 const DialogContainer = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DialogContainerProps
->(({ className, children, size = 'md', ...props }, ref) => (
-  <DialogPortal>
-    <DialogOverlay />
-    <DialogPrimitive.Content
-      ref={ref}
-      className={cn(styles['dialog-content'], styles[`dialog-content--size-${size}`], className)}
-      onCloseAutoFocus={(event) => {
-        event.preventDefault();
-        document.body.style.pointerEvents = '';
-      }}
-      {...props}
-    >
-      {children}
-    </DialogPrimitive.Content>
-  </DialogPortal>
-));
+>(
+  (
+    {
+      className,
+      children,
+      size = 'md',
+      onOpenAutoFocus,
+      onCloseAutoFocus,
+      onInteractOutside,
+      ...props
+    },
+    ref
+  ) => {
+    // Radix renders the overlay only for a modal dialog
+    const overlayRef = React.useRef<HTMLDivElement>(null);
+    const focusReturn = useFocusReturn({
+      onOpenAutoFocus,
+      onInteractOutside,
+      onCloseAutoFocus: (event) => {
+        try {
+          onCloseAutoFocus?.(event);
+        } finally {
+          document.body.style.pointerEvents = '';
+        }
+      },
+      isModal: () => overlayRef.current !== null,
+    });
+
+    return (
+      <DialogPortal>
+        <DialogOverlay ref={overlayRef} />
+        <DialogPrimitive.Content
+          ref={ref}
+          className={cn(
+            styles['dialog-content'],
+            styles[`dialog-content--size-${size}`],
+            className
+          )}
+          {...focusReturn}
+          {...props}
+        >
+          {children}
+        </DialogPrimitive.Content>
+      </DialogPortal>
+    );
+  }
+);
 DialogContainer.displayName = DialogPrimitive.Content.displayName;
 
 const DialogHeaderIcon = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (

@@ -4,6 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { IconButton } from '@/components/icon-button/icon-button';
 import styles from '@/components/sheet/sheet.module.css';
+import { useFocusReturn } from '@/lib/use-focus-return';
 import { cn } from '@/lib/utils';
 import { usePortalContainer } from '@/theme/portal-container';
 
@@ -47,14 +48,43 @@ interface SheetContainerProps
 const SheetContainer = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContainerProps
->(({ side = 'right', className, children, ...props }, ref) => (
-  <SheetPortal>
-    <SheetOverlay />
-    <SheetPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} {...props}>
-      {children}
-    </SheetPrimitive.Content>
-  </SheetPortal>
-));
+>(
+  (
+    {
+      side = 'right',
+      className,
+      children,
+      onOpenAutoFocus,
+      onCloseAutoFocus,
+      onInteractOutside,
+      ...props
+    },
+    ref
+  ) => {
+    // Radix renders the overlay only for a modal sheet
+    const overlayRef = React.useRef<HTMLDivElement>(null);
+    const focusReturn = useFocusReturn({
+      onOpenAutoFocus,
+      onCloseAutoFocus,
+      onInteractOutside,
+      isModal: () => overlayRef.current !== null,
+    });
+
+    return (
+      <SheetPortal>
+        <SheetOverlay ref={overlayRef} />
+        <SheetPrimitive.Content
+          ref={ref}
+          className={cn(sheetVariants({ side }), className)}
+          {...focusReturn}
+          {...props}
+        >
+          {children}
+        </SheetPrimitive.Content>
+      </SheetPortal>
+    );
+  }
+);
 SheetContainer.displayName = SheetPrimitive.Content.displayName;
 
 const SheetHeaderIcon = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
