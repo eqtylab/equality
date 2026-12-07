@@ -15,19 +15,25 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/dropdown-menu/dropdown-menu';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/popover/popover';
 import { Sheet, SheetContainer, SheetTitle } from '@/components/sheet/sheet';
 
 type OverlayProps = {
   open: boolean;
   setOpen: (open: boolean) => void;
   onCloseAutoFocus?: (event: Event) => void;
+  modal?: boolean;
 };
 
 const overlays: Record<string, (props: OverlayProps) => ReactNode> = {
-  Dialog: ({ open, setOpen, onCloseAutoFocus }) => (
-    <Dialog open={open} onOpenChange={setOpen}>
+  Dialog: ({ open, setOpen, onCloseAutoFocus, modal }) => (
+    <Dialog open={open} onOpenChange={setOpen} modal={modal}>
       <DialogContainer aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
         <DialogTitle>Upload</DialogTitle>
       </DialogContainer>
@@ -42,8 +48,8 @@ const overlays: Record<string, (props: OverlayProps) => ReactNode> = {
       </AlertDialogContent>
     </AlertDialog>
   ),
-  Sheet: ({ open, setOpen, onCloseAutoFocus }) => (
-    <Sheet open={open} onOpenChange={setOpen}>
+  Sheet: ({ open, setOpen, onCloseAutoFocus, modal }) => (
+    <Sheet open={open} onOpenChange={setOpen} modal={modal}>
       <SheetContainer aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
         <SheetTitle>Details</SheetTitle>
       </SheetContainer>
@@ -54,9 +60,11 @@ const overlays: Record<string, (props: OverlayProps) => ReactNode> = {
 function FromButton({
   overlay,
   onCloseAutoFocus,
+  modal,
 }: {
   overlay: string;
   onCloseAutoFocus?: (event: Event) => void;
+  modal?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -64,7 +72,7 @@ function FromButton({
       <button type="button" onClick={() => setOpen(true)}>
         Open
       </button>
-      {overlays[overlay]({ open, setOpen, onCloseAutoFocus })}
+      {overlays[overlay]({ open, setOpen, onCloseAutoFocus, modal })}
     </>
   );
 }
@@ -115,6 +123,71 @@ describe.each(Object.keys(overlays))('%s', (overlay) => {
     await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 
+  it('returns focus to the outermost trigger when a submenu item opened it', async () => {
+    const user = userEvent.setup();
+    function FromSubmenu() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <DropdownMenu>
+            <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>More</DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  <DropdownMenuItem onSelect={() => setOpen(true)}>Open</DropdownMenuItem>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {overlays[overlay]({ open, setOpen })}
+        </>
+      );
+    }
+    render(<FromSubmenu />);
+    const trigger = screen.getByRole('button', { name: 'Actions' });
+
+    await user.click(trigger);
+    (await screen.findByRole('menuitem', { name: 'More' })).focus();
+    await user.keyboard('{ArrowRight}');
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Open' }))
+    );
+    await user.keyboard('{Enter}');
+    await closeWithEscape(user);
+
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+
+  it('returns focus to the popover trigger when a button in the popover opened it', async () => {
+    const user = userEvent.setup();
+    function FromPopover() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <Popover>
+            <PopoverTrigger>Filters</PopoverTrigger>
+            <PopoverContent>
+              <button type="button" onClick={() => setOpen(true)}>
+                Open
+              </button>
+            </PopoverContent>
+          </Popover>
+          {overlays[overlay]({ open, setOpen })}
+        </>
+      );
+    }
+    render(<FromPopover />);
+    const trigger = screen.getByRole('button', { name: 'Filters' });
+
+    await user.click(trigger);
+    await user.click(await screen.findByRole('button', { name: 'Open' }));
+    await closeWithEscape(user);
+
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Open' })).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+
   it("keeps focus where the caller's onCloseAutoFocus puts it", async () => {
     const user = userEvent.setup();
     render(
@@ -137,7 +210,105 @@ describe.each(Object.keys(overlays))('%s', (overlay) => {
   });
 });
 
+describe.each(['Dialog', 'Sheet'])('non-modal %s', (overlay) => {
+  it('leaves focus where the user clicked outside it', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <FromButton overlay={overlay} modal={false} />
+        <input aria-label="Other" />
+      </>
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    await screen.findByRole('dialog');
+    await user.click(screen.getByRole('textbox', { name: 'Other' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Other' }));
+  });
+});
+
 describe('DialogContainer', () => {
+  it('returns focus to the opener when a click outside closes it', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    render(<FromButton overlay="Dialog" />);
+    const opener = screen.getByRole('button', { name: 'Open' });
+
+    await user.click(opener);
+    await screen.findByRole('dialog');
+    await user.click(document.body);
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
+  it('leaves Radix to focus its Trigger when the opener left the page or turned disabled', async () => {
+    const user = userEvent.setup();
+    function OpenerChanges() {
+      const [open, setOpen] = useState(false);
+      const [opener, setOpener] = useState<'shown' | 'hidden' | 'disabled'>('shown');
+      return (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger>Edit</DialogTrigger>
+          {opener !== 'hidden' && (
+            <button type="button" disabled={opener === 'disabled'} onClick={() => setOpen(true)}>
+              Open
+            </button>
+          )}
+          <DialogContainer aria-describedby={undefined}>
+            <DialogTitle>Edit</DialogTitle>
+            <button type="button" onClick={() => setOpener('hidden')}>
+              Hide opener
+            </button>
+            <button type="button" onClick={() => setOpener('disabled')}>
+              Disable opener
+            </button>
+          </DialogContainer>
+        </Dialog>
+      );
+    }
+
+    for (const change of ['Hide opener', 'Disable opener']) {
+      const { unmount } = render(<OpenerChanges />);
+      await user.click(screen.getByRole('button', { name: 'Open' }));
+      await user.click(await screen.findByRole('button', { name: change }));
+      await closeWithEscape(user);
+
+      await waitFor(() =>
+        expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Edit' }))
+      );
+      unmount();
+    }
+  });
+
+  it('closes when a menu labelled by its own contents opened it', async () => {
+    const user = userEvent.setup();
+    function SelfLabelledMenu() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <DropdownMenu>
+            <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
+            <DropdownMenuContent aria-labelledby="menu-label">
+              <DropdownMenuLabel id="menu-label">Actions</DropdownMenuLabel>
+              <DropdownMenuItem onSelect={() => setOpen(true)}>Open</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {overlays.Dialog({ open, setOpen })}
+        </>
+      );
+    }
+    render(<SelfLabelledMenu />);
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Open' }));
+    await closeWithEscape(user);
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it("unlocks the page after the caller's onCloseAutoFocus", async () => {
     const user = userEvent.setup();
     render(

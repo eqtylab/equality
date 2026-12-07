@@ -42,7 +42,8 @@ const AlertDialogContent = React.forwardRef<
       <AlertDialogPrimitive.Content
         ref={ref}
         className={cn(styles['alert-dialog-content'], className)}
-        {...focusReturn}
+        onOpenAutoFocus={focusReturn.onOpenAutoFocus}
+        onCloseAutoFocus={focusReturn.onCloseAutoFocus}
         {...props}
       />
     </AlertDialogPortal>

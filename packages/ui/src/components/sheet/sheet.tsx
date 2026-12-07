@@ -48,23 +48,36 @@ interface SheetContainerProps
 const SheetContainer = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContainerProps
->(({ side = 'right', className, children, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
-  const focusReturn = useFocusReturn({ onOpenAutoFocus, onCloseAutoFocus });
+>(
+  (
+    {
+      side = 'right',
+      className,
+      children,
+      onOpenAutoFocus,
+      onCloseAutoFocus,
+      onInteractOutside,
+      ...props
+    },
+    ref
+  ) => {
+    const focusReturn = useFocusReturn({ onOpenAutoFocus, onCloseAutoFocus, onInteractOutside });
 
-  return (
-    <SheetPortal>
-      <SheetOverlay />
-      <SheetPrimitive.Content
-        ref={ref}
-        className={cn(sheetVariants({ side }), className)}
-        {...focusReturn}
-        {...props}
-      >
-        {children}
-      </SheetPrimitive.Content>
-    </SheetPortal>
-  );
-});
+    return (
+      <SheetPortal>
+        <SheetOverlay />
+        <SheetPrimitive.Content
+          ref={ref}
+          className={cn(sheetVariants({ side }), className)}
+          {...focusReturn}
+          {...props}
+        >
+          {children}
+        </SheetPrimitive.Content>
+      </SheetPortal>
+    );
+  }
+);
 SheetContainer.displayName = SheetPrimitive.Content.displayName;
 
 const SheetHeaderIcon = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (

@@ -36,29 +36,50 @@ type DialogContainerProps = React.ComponentPropsWithoutRef<typeof DialogPrimitiv
 const DialogContainer = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DialogContainerProps
->(({ className, children, size = 'md', onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
-  const focusReturn = useFocusReturn({
-    onOpenAutoFocus,
-    onCloseAutoFocus: (event) => {
-      onCloseAutoFocus?.(event);
-      document.body.style.pointerEvents = '';
+>(
+  (
+    {
+      className,
+      children,
+      size = 'md',
+      onOpenAutoFocus,
+      onCloseAutoFocus,
+      onInteractOutside,
+      ...props
     },
-  });
+    ref
+  ) => {
+    const focusReturn = useFocusReturn({
+      onOpenAutoFocus,
+      onInteractOutside,
+      onCloseAutoFocus: (event) => {
+        try {
+          onCloseAutoFocus?.(event);
+        } finally {
+          document.body.style.pointerEvents = '';
+        }
+      },
+    });
 
-  return (
-    <DialogPortal>
-      <DialogOverlay />
-      <DialogPrimitive.Content
-        ref={ref}
-        className={cn(styles['dialog-content'], styles[`dialog-content--size-${size}`], className)}
-        {...focusReturn}
-        {...props}
-      >
-        {children}
-      </DialogPrimitive.Content>
-    </DialogPortal>
-  );
-});
+    return (
+      <DialogPortal>
+        <DialogOverlay />
+        <DialogPrimitive.Content
+          ref={ref}
+          className={cn(
+            styles['dialog-content'],
+            styles[`dialog-content--size-${size}`],
+            className
+          )}
+          {...focusReturn}
+          {...props}
+        >
+          {children}
+        </DialogPrimitive.Content>
+      </DialogPortal>
+    );
+  }
+);
 DialogContainer.displayName = DialogPrimitive.Content.displayName;
 
 const DialogHeaderIcon = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
