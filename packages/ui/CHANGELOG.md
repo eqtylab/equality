@@ -2,6 +2,18 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.3.2 - 2026-12-07
+
+### Fixed
+
+- A `Dialog`, `AlertDialog` or `Sheet` opened by a click in Safari, or Firefox on macOS, returns
+  focus to the control clicked. Those browsers don't focus a button on click, so focus stayed on the
+  page, or on a focusable container such as a skip link's `main`, and the overlay returned it there.
+  The control under the last pointer press, or a clicked label's control, now stands in when what
+  has focus is the page or a container around it. It must be able to take focus, so a composite
+  that tracks its options with `aria-activedescendant` still gets focus back itself. A key press,
+  or focus moving anywhere else, clears it.
+
 ## 7.3.1 - 2026-12-07
 
 ### Fixed

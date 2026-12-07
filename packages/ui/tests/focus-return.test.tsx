@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -22,8 +22,10 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/dropdown-menu/dropdown-menu';
+import { Label } from '@/components/label/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/popover/popover';
 import { Sheet, SheetContainer, SheetTitle } from '@/components/sheet/sheet';
+import { Switch } from '@/components/switch/switch';
 import { Tabs } from '@/components/tabs/tabs';
 
 type OverlayProps = {
@@ -101,7 +103,40 @@ async function closeWithEscape(user: ReturnType<typeof userEvent.setup>) {
   await waitFor(() => expect(openOverlay()).toBeNull());
 }
 
+// As Safari clicks: the control takes no focus
+function clickWithoutFocus(element: HTMLElement) {
+  fireEvent.pointerDown(element);
+  fireEvent.click(element);
+}
+
 describe.each(Object.keys(overlays))('%s', (overlay) => {
+  it('returns focus to a button a click left unfocused, as Safari does', async () => {
+    const user = userEvent.setup();
+    render(<FromButton overlay={overlay} />);
+    const opener = screen.getByRole('button', { name: 'Open' });
+
+    clickWithoutFocus(opener);
+    await closeWithEscape(user);
+
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
+  it('returns focus to the clicked button, not the focusable container Safari focused', async () => {
+    const user = userEvent.setup();
+    render(
+      <main tabIndex={-1}>
+        <FromButton overlay={overlay} />
+      </main>
+    );
+    const opener = screen.getByRole('button', { name: 'Open' });
+
+    screen.getByRole('main').focus();
+    clickWithoutFocus(opener);
+    await closeWithEscape(user);
+
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
   it('returns focus to the control that opened it without a trigger', async () => {
     const user = userEvent.setup();
     render(<FromButton overlay={overlay} />);
@@ -341,7 +376,129 @@ describe('a non-modal Sheet inside a modal Dialog', () => {
   });
 });
 
+describe('a click that leaves focus where it was', () => {
+  it("returns focus to a label's control", async () => {
+    const user = userEvent.setup();
+    function FromLabel() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <Switch id="lock" checked={open} onCheckedChange={setOpen} />
+          <Label htmlFor="lock">Lock</Label>
+          {overlays.AlertDialog({ open, setOpen })}
+        </>
+      );
+    }
+    render(<FromLabel />);
+
+    clickWithoutFocus(screen.getByText('Lock'));
+    await closeWithEscape(user);
+
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('switch')));
+  });
+
+  it('forgets the pressed control once focus moves elsewhere', async () => {
+    const user = userEvent.setup();
+    let openLater = () => {};
+    let removeField = () => {};
+    function Later() {
+      const [open, setOpen] = useState(false);
+      const [field, setField] = useState(true);
+      openLater = () => setOpen(true);
+      removeField = () => setField(false);
+      return (
+        <>
+          <button type="button">Other</button>
+          {field && <input aria-label="Name" />}
+          {overlays.Dialog({ open, setOpen })}
+        </>
+      );
+    }
+    render(<Later />);
+
+    clickWithoutFocus(screen.getByRole('button', { name: 'Other' }));
+    screen.getByRole('textbox', { name: 'Name' }).focus();
+    act(() => removeField());
+    act(() => openLater());
+    await closeWithEscape(user);
+
+    await waitFor(() => expect(document.activeElement).toBe(document.body));
+  });
+
+  it('falls back to what has focus when the pressed control is gone', async () => {
+    const user = userEvent.setup();
+    function SelfRemoving() {
+      const [open, setOpen] = useState(false);
+      return (
+        <main tabIndex={-1}>
+          {!open && (
+            <button type="button" onClick={() => setOpen(true)}>
+              Open
+            </button>
+          )}
+          {overlays.Dialog({ open, setOpen })}
+        </main>
+      );
+    }
+    render(<SelfRemoving />);
+    const main = screen.getByRole('main');
+
+    main.focus();
+    clickWithoutFocus(screen.getByRole('button', { name: 'Open' }));
+    await closeWithEscape(user);
+
+    await waitFor(() => expect(document.activeElement).toBe(main));
+  });
+
+  it('returns focus to a composite, not its child that takes no focus', async () => {
+    const user = userEvent.setup();
+    function FromListbox() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <div role="listbox" tabIndex={0} aria-label="Fruits" aria-activedescendant="apple">
+            <div role="option" id="apple" aria-selected onClick={() => setOpen(true)}>
+              Apple
+            </div>
+          </div>
+          {overlays.Dialog({ open, setOpen })}
+        </>
+      );
+    }
+    render(<FromListbox />);
+    const listbox = screen.getByRole('listbox');
+
+    listbox.focus();
+    clickWithoutFocus(screen.getByRole('option'));
+    await closeWithEscape(user);
+
+    await waitFor(() => expect(document.activeElement).toBe(listbox));
+  });
+});
+
 describe('DialogContainer', () => {
+  it('forgets a pressed control once a key is pressed', async () => {
+    const user = userEvent.setup();
+    function FromShortcut() {
+      const [open, setOpen] = useState(false);
+      return (
+        <main tabIndex={-1} onKeyDown={(event) => event.key === 'k' && setOpen(true)}>
+          <button type="button">Other</button>
+          {overlays.Dialog({ open, setOpen })}
+        </main>
+      );
+    }
+    render(<FromShortcut />);
+    const main = screen.getByRole('main');
+
+    main.focus();
+    clickWithoutFocus(screen.getByRole('button', { name: 'Other' }));
+    await user.keyboard('k');
+    await closeWithEscape(user);
+
+    await waitFor(() => expect(document.activeElement).toBe(main));
+  });
+
   it('returns focus to the opener when a click outside closes it', async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     render(<FromButton overlay="Dialog" />);

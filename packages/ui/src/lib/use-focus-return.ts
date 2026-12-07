@@ -7,6 +7,36 @@ type AutoFocusHandlers<E extends Event> = {
   isModal?: () => boolean;
 };
 
+// Safari and Firefox on macOS don't focus a control on click, so the one a pointer pressed stands in
+const POINTER_CONTROLS =
+  'a[href], button, input, select, textarea, summary, label, [role="button"], [role="link"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="combobox"], [role="treeitem"], [tabindex]:not([tabindex="-1"])';
+
+let pressedControl: HTMLElement | null = null;
+
+// At load, not on mount, as an overlay rendered only while open mounts after the click
+if (typeof document !== 'undefined') {
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      const match = event.target instanceof Element ? event.target.closest(POINTER_CONTROLS) : null;
+      const control = match instanceof HTMLLabelElement ? match.control : match;
+      pressedControl = control instanceof HTMLElement ? control : null;
+    },
+    true
+  );
+  // Focus that moves on, by key or by the app, makes whatever has focus the opener again
+  document.addEventListener('keydown', () => (pressedControl = null), true);
+  document.addEventListener(
+    'focusin',
+    (event) => {
+      if (event.target instanceof Node && !event.target.contains(pressedControl)) {
+        pressedControl = null;
+      }
+    },
+    true
+  );
+}
+
 type ReturnTarget = {
   element: HTMLElement;
   // The menu or popover the previous target sat in; its control stands in only once it has closed
@@ -25,7 +55,7 @@ export const useFocusReturn = <E extends Event>({
 
   return {
     onOpenAutoFocus: (event: Event) => {
-      returnTargetsRef.current = focusReturnTargets(document.activeElement);
+      returnTargetsRef.current = focusReturnTargets(openerOf(document.activeElement));
       interactedOutsideRef.current = false;
       onOpenAutoFocus?.(event);
     },
@@ -50,6 +80,18 @@ export const useFocusReturn = <E extends Event>({
       }
     },
   };
+};
+
+// The pressed control only if it can take focus: a composite's child behind aria-activedescendant
+// can't, and the composite itself is the opener
+const openerOf = (active: Element | null) => {
+  if (!pressedControl?.isConnected) pressedControl = null;
+  const pressed = pressedControl;
+  const focusable = pressed && (pressed.tabIndex >= 0 || pressed.hasAttribute('tabindex'));
+  return focusable &&
+    (!active || active === document.body || (active !== pressed && active.contains(pressed)))
+    ? pressed
+    : active;
 };
 
 // The opener, then the control of each menu or popover it sat in. Without the visited check a menu
