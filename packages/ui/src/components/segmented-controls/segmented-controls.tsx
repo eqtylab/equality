@@ -34,6 +34,8 @@ export interface SegmentedControlsProps {
   display?: SegmentedControlsDisplay;
   /** Matches the height of a `Button` of the same size. */
   size?: SegmentedControlsSize;
+  /** Fills the container and splits its width evenly between the segments. A label that doesn't fit ends in an ellipsis. */
+  fullWidth?: boolean;
   /** Accessible name for the group. Provide this or `aria-labelledby`. */
   'aria-label'?: string;
   /** Id of a visible element that names the group. */
@@ -47,6 +49,7 @@ const SegmentedControls = ({
   onValueChange,
   display = 'both',
   size = 'md',
+  fullWidth = false,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
   className,
@@ -103,6 +106,7 @@ const SegmentedControls = ({
         styles['segmented-controls'],
         styles[`size--${size}`],
         styles[`variant--${activeVariant}`],
+        fullWidth && styles['segmented-controls--full-width'],
         className
       )}
       // data-slot: table cells select this; renaming it changes row heights
@@ -131,7 +135,15 @@ const SegmentedControls = ({
             onClick={() => onValueChange(option.value)}
           >
             {showIcon && <Icon icon={option.icon!} size="xs" className={styles['segment-icon']} />}
-            {showLabel && <span>{option.label}</span>}
+            {showLabel && (
+              // title on the button, not here, gives screen readers the label again as a description
+              <span
+                className={styles['segment-label']}
+                title={fullWidth ? option.label : undefined}
+              >
+                {option.label}
+              </span>
+            )}
             {!isIconOnly && option.suffix && (
               <span className={styles['segment-suffix']}>{option.suffix}</span>
             )}

@@ -2,6 +2,16 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.3.3 - 2026-12-08
+
+### Fixed
+
+- `SegmentedControls` can fill its container. Stretching it with `className` left the segments at
+  their own width to one side; pass `fullWidth` instead, which splits the width evenly between the
+  segments and centres each label. A label that doesn't fit its share ends in an ellipsis and shows
+  in full on hover; icons and suffixes are never cut off. Icon-only segments stretch instead of
+  staying square.
+
 ## 7.3.2 - 2026-12-07
 
 ### Fixed

@@ -1,6 +1,6 @@
 ---
 title: "Segmented Controls"
-description: "A linear set of two or more segments used to switch between mutually exclusive options or views."
+description: "A linear set of two or more segments used to switch between mutually exclusive options or views, with a full-width option that splits its container evenly between the segments (fullWidth)."
 ---
 
 import {
@@ -10,6 +10,7 @@ import {
   SegmentedControlsIconOnlyDemo,
   SegmentedControlsSizesDemo,
   SegmentedControlsVariantsDemo,
+  SegmentedControlsFullWidthDemo,
 } from "@demo/components/demo/segmented-controls";
 
 ## Overview
@@ -138,6 +139,30 @@ The `size` prop accepts `sm`, `md` (the default), or `lg`. Use the size that mak
 <SegmentedControls size="lg" value={view} onValueChange={setView} options={options} />
 ```
 
+## Full width
+
+By default the control is as wide as its segments. Set `fullWidth` to fill the container instead, such as a form field or a sidebar, with its width split evenly between the segments and each label centred. Don't stretch it with `className`: the segments keep their own width and sit to one side.
+
+Every segment gets an equal share, even when a label doesn't fit. A label that doesn't fit ends in an ellipsis, and the full label shows on hover and stays the segment's accessible name. Icons and suffixes are never cut off. With `display="icon-only"`, segments stretch instead of staying square.
+
+<SegmentedControlsFullWidthDemo client:only="react" />
+
+### Usage
+
+```tsx
+<SegmentedControls
+  fullWidth
+  aria-label="Outcome"
+  value={outcome}
+  onValueChange={setOutcome}
+  options={[
+    { value: "satisfied", label: "Satisfied", variant: "success" },
+    { value: "not-satisfied", label: "Not satisfied", variant: "danger" },
+    { value: "not-applicable", label: "Not applicable", variant: "neutral" },
+  ]}
+/>
+```
+
 ## Props
 
 | Name              | Description                                           | Type                             | Default | Required |
@@ -147,6 +172,7 @@ The `size` prop accepts `sm`, `md` (the default), or `lg`. Use the size that mak
 | `onValueChange`   | Called with the new value when a segment is selected. | `(value: string) => void`        | -       | ✅       |
 | `display`         | Controls what is rendered inside each segment.        | `both`, `text-only`, `icon-only` | `both`  | ❌       |
 | `size`            | Height of the control, matching `Button` sizes.       | `sm`, `md`, `lg`                 | `md`    | ❌       |
+| `fullWidth`       | Fills the container, splitting it evenly.             | `boolean`                        | `false` | ❌       |
 | `aria-label`      | Accessible name for the group.                        | `string`                         | -       | ❌       |
 | `aria-labelledby` | Id of a visible element that names the group.         | `string`                         | -       | ❌       |
 
