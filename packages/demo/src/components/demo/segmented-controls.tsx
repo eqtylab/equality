@@ -12,11 +12,13 @@ export const SegmentedControlsDemo = ({
   defaultValue,
   display,
   size,
+  fullWidth,
 }: {
   options: SegmentedControlOption[];
   defaultValue: string;
   display?: SegmentedControlsDisplay;
   size?: SegmentedControlsSize;
+  fullWidth?: boolean;
 }) => {
   const [value, setValue] = useState(defaultValue);
 
@@ -28,6 +30,7 @@ export const SegmentedControlsDemo = ({
       onValueChange={setValue}
       display={display}
       size={size}
+      fullWidth={fullWidth}
     />
   );
 };
@@ -140,4 +143,40 @@ const variantOptions: SegmentedControlOption[] = [
 
 export const SegmentedControlsVariantsDemo = () => (
   <SegmentedControlsDemo defaultValue="danger" options={variantOptions} />
+);
+
+const outcomeOptions: SegmentedControlOption[] = [
+  { value: "satisfied", label: "Satisfied", variant: "success" },
+  { value: "not-satisfied", label: "Not satisfied", variant: "danger" },
+  { value: "not-applicable", label: "Not applicable", variant: "neutral" },
+];
+
+export const SegmentedControlsFullWidthDemo = () => (
+  <div
+    style={{
+      display: "flex",
+      flexDirection: "column",
+      gap: "1rem",
+      maxWidth: "28rem",
+    }}
+  >
+    <SegmentedControlsDemo
+      fullWidth
+      defaultValue="satisfied"
+      options={outcomeOptions}
+    />
+    <SegmentedControlsDemo
+      fullWidth
+      size="sm"
+      defaultValue="all"
+      options={suffixOptions}
+    />
+    <div style={{ maxWidth: "16rem" }}>
+      <SegmentedControlsDemo
+        fullWidth
+        defaultValue="satisfied"
+        options={outcomeOptions}
+      />
+    </div>
+  </div>
 );

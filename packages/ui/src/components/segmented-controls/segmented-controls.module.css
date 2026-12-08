@@ -102,7 +102,23 @@
 
 .segment-icon,
 .segment-suffix {
-  @apply flex-center;
+  @apply flex-center shrink-0;
+}
+
+.segmented-controls--full-width {
+  @apply w-full;
+}
+
+.segmented-controls--full-width .segment {
+  @apply min-w-0 flex-1 justify-center;
+}
+
+.segmented-controls--full-width .segment--icon-only {
+  @apply aspect-auto;
+}
+
+.segmented-controls--full-width .segment-label {
+  @apply truncate;
 }
 
 .segment-icon {
