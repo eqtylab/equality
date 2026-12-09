@@ -10,6 +10,10 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
   as well as hover, in a tooltip. Only a pointer reached the full label before. A label that fits
   shows no tooltip, and the tooltip isn't added to the segment's description, so screen readers
   read the label once.
+- A full-width `SegmentedControls` cuts a label off only when the control runs out of room. The
+  segments still split the width evenly while every label fits its share; a label that needs more
+  keeps its full width and the other segments split what's left. Before, an even split cut off a
+  long label even when the control had room for all of them.
 
 ## 7.3.3 - 2026-12-08
 

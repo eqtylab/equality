@@ -71,6 +71,25 @@ describe('SegmentedControls fullWidth', () => {
     expect(screen.getByRole('button', { name: /^All/ })).toBeTruthy();
   });
 
+  it('is not crowded while the labels fit', () => {
+    renderControls({ fullWidth: true });
+    expect(screen.getByRole('group', { name: 'Outcome' }).className).not.toMatch(/crowded/);
+  });
+
+  it('is crowded once the labels need more room than the control has', () => {
+    const scrollWidth = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollWidth')!;
+    const clientWidth = Object.getOwnPropertyDescriptor(Element.prototype, 'clientWidth')!;
+    Object.defineProperty(Element.prototype, 'scrollWidth', { configurable: true, value: 200 });
+    Object.defineProperty(Element.prototype, 'clientWidth', { configurable: true, value: 300 });
+    try {
+      renderControls({ fullWidth: true });
+      expect(screen.getByRole('group', { name: 'Outcome' }).className).toMatch(/crowded/);
+    } finally {
+      Object.defineProperty(Element.prototype, 'scrollWidth', scrollWidth);
+      Object.defineProperty(Element.prototype, 'clientWidth', clientWidth);
+    }
+  });
+
   it('keeps icon-only segments named and titled by their label when full width', () => {
     renderControls({ fullWidth: true, display: 'icon-only' });
     expect(screen.getByRole('button', { name: 'Satisfied' }).getAttribute('title')).toBe(

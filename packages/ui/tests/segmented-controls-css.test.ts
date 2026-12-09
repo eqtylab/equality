@@ -13,11 +13,22 @@ describe('segmented-controls.module.css', () => {
     expect(ruleBody(css, '.segmented-controls--full-width')).toMatch(/[;{\s]width:\s*100%;/);
   });
 
-  it('gives every full-width segment an equal share, however long its label', () => {
+  // flex-basis 0 shares the width evenly; the max-content minimum lets a long label keep its
+  // width and the other segments split what's left
+  it('splits full-width segments evenly unless a label needs more than its share', () => {
     const body = ruleBody(css, '.segmented-controls--full-width .segment');
     expect(body).toMatch(/[;{\s]flex:\s*1;/);
-    expect(body).toMatch(/[;{\s]min-width:\s*(0|calc\(0\.25rem \* 0\));/);
+    expect(body).toMatch(/[;{\s]min-width:\s*max-content;/);
     expect(body).toMatch(/[;{\s]justify-content:\s*center;/);
+  });
+
+  it('sizes crowded segments from their labels and lets them shrink', () => {
+    const body = ruleBody(
+      css,
+      '.segmented-controls--full-width.segmented-controls--crowded .segment'
+    );
+    expect(body).toMatch(/[;{\s]flex:\s*auto;/);
+    expect(body).toMatch(/[;{\s]min-width:\s*(0|calc\(0\.25rem \* 0\));/);
   });
 
   it('cuts off a full-width label that does not fit with an ellipsis', () => {
