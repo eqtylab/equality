@@ -171,6 +171,13 @@ export const SegmentedControlsFullWidthDemo = () => (
       defaultValue="all"
       options={suffixOptions}
     />
+    <div style={{ maxWidth: "20rem" }}>
+      <SegmentedControlsDemo
+        fullWidth
+        defaultValue="satisfied"
+        options={outcomeOptions}
+      />
+    </div>
     <div style={{ maxWidth: "16rem" }}>
       <SegmentedControlsDemo
         fullWidth
