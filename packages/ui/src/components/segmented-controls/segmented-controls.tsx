@@ -3,8 +3,42 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Icon } from '@/components/icon/icon';
 import styles from '@/components/segmented-controls/segmented-controls.module.css';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/tooltip/tooltip';
 import { useIsomorphicLayoutEffect } from '@/lib/use-isomorphic-layout-effect';
 import { cn } from '@/lib/utils';
+
+const TruncatedLabelTooltip = ({
+  label,
+  getLabelElement,
+  children,
+}: {
+  label: string;
+  getLabelElement: () => HTMLSpanElement | null;
+  children: React.ReactElement;
+}) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Tooltip
+      open={open}
+      onOpenChange={(next) => {
+        const labelElement = getLabelElement();
+        setOpen(next && !!labelElement && labelElement.scrollWidth > labelElement.clientWidth);
+      }}
+    >
+      {/* aria-describedby: the tooltip repeats the accessible name, so describing the button by it reads the label twice */}
+      <TooltipTrigger asChild aria-describedby={undefined}>
+        {children}
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+};
 
 export type SegmentedControlsDisplay = 'both' | 'text-only' | 'icon-only';
 export type SegmentedControlsSize = 'sm' | 'md' | 'lg';
@@ -34,7 +68,7 @@ export interface SegmentedControlsProps {
   display?: SegmentedControlsDisplay;
   /** Matches the height of a `Button` of the same size. */
   size?: SegmentedControlsSize;
-  /** Fills the container and splits its width evenly between the segments. A label that doesn't fit ends in an ellipsis. */
+  /** Fills the container and splits its width evenly between the segments. A label that doesn't fit ends in an ellipsis and shows in full in a tooltip on hover and keyboard focus. */
   fullWidth?: boolean;
   /** Accessible name for the group. Provide this or `aria-labelledby`. */
   'aria-label'?: string;
@@ -63,6 +97,7 @@ const SegmentedControls = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const segmentRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const labelRefs = useRef<Record<string, HTMLSpanElement | null>>({});
   const [indicator, setIndicator] = useState<{ left: number; width: number }>({
     left: 0,
     width: 0,
@@ -97,72 +132,89 @@ const SegmentedControls = ({
   }, [updateIndicator]);
 
   return (
-    <div
-      ref={containerRef}
-      role="group"
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledBy}
-      className={cn(
-        styles['segmented-controls'],
-        styles[`size--${size}`],
-        styles[`variant--${activeVariant}`],
-        fullWidth && styles['segmented-controls--full-width'],
-        className
-      )}
-      // data-slot: table cells select this; renaming it changes row heights
-      data-slot="segmented-controls"
-    >
-      {options.map((option) => {
-        const currentlyActive = option.value === value;
-        const showIcon = option.icon != null && effectiveDisplay !== 'text-only';
-        const showLabel = effectiveDisplay !== 'icon-only';
-
-        return (
-          <button
-            key={option.value}
-            ref={(el) => {
-              segmentRefs.current[option.value] = el;
-            }}
-            type="button"
-            aria-pressed={currentlyActive}
-            aria-label={isIconOnly ? option.label : undefined}
-            title={isIconOnly ? option.label : undefined}
-            className={cn(
-              styles['segment'],
-              isIconOnly && styles['segment--icon-only'],
-              currentlyActive ? styles['segment--active'] : styles['segment--inactive']
-            )}
-            onClick={() => onValueChange(option.value)}
-          >
-            {showIcon && <Icon icon={option.icon!} size="xs" className={styles['segment-icon']} />}
-            {showLabel && (
-              // title on the button, not here, gives screen readers the label again as a description
-              <span
-                className={styles['segment-label']}
-                title={fullWidth ? option.label : undefined}
-              >
-                {option.label}
-              </span>
-            )}
-            {!isIconOnly && option.suffix && (
-              <span className={styles['segment-suffix']}>{option.suffix}</span>
-            )}
-          </button>
-        );
-      })}
+    <TooltipProvider>
       <div
+        ref={containerRef}
+        role="group"
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy}
         className={cn(
-          styles['active-segment-indicator'],
-          animateIndicator && styles['active-segment-indicator--animated']
+          styles['segmented-controls'],
+          styles[`size--${size}`],
+          styles[`variant--${activeVariant}`],
+          fullWidth && styles['segmented-controls--full-width'],
+          className
         )}
-        style={
-          {
-            transform: `translateX(${indicator.left}px)`,
-            '--indicator-width': `${indicator.width}px`,
-          } as React.CSSProperties
-        }
-      />
-    </div>
+        // data-slot: table cells select this; renaming it changes row heights
+        data-slot="segmented-controls"
+      >
+        {options.map((option) => {
+          const currentlyActive = option.value === value;
+          const showIcon = option.icon != null && effectiveDisplay !== 'text-only';
+          const showLabel = effectiveDisplay !== 'icon-only';
+
+          const segment = (
+            <button
+              key={option.value}
+              ref={(el) => {
+                segmentRefs.current[option.value] = el;
+              }}
+              type="button"
+              aria-pressed={currentlyActive}
+              aria-label={isIconOnly ? option.label : undefined}
+              title={isIconOnly ? option.label : undefined}
+              className={cn(
+                styles['segment'],
+                isIconOnly && styles['segment--icon-only'],
+                currentlyActive ? styles['segment--active'] : styles['segment--inactive']
+              )}
+              onClick={() => onValueChange(option.value)}
+            >
+              {showIcon && (
+                <Icon icon={option.icon!} size="xs" className={styles['segment-icon']} />
+              )}
+              {showLabel && (
+                <span
+                  ref={(el) => {
+                    labelRefs.current[option.value] = el;
+                  }}
+                  className={styles['segment-label']}
+                >
+                  {option.label}
+                </span>
+              )}
+              {!isIconOnly && option.suffix && (
+                <span className={styles['segment-suffix']}>{option.suffix}</span>
+              )}
+            </button>
+          );
+
+          return fullWidth && showLabel ? (
+            <TruncatedLabelTooltip
+              key={option.value}
+              label={option.label}
+              getLabelElement={() => labelRefs.current[option.value] ?? null}
+            >
+              {segment}
+            </TruncatedLabelTooltip>
+          ) : (
+            segment
+          );
+        })}
+        <div
+          className={cn(
+            styles['active-segment-indicator'],
+            animateIndicator && styles['active-segment-indicator--animated']
+          )}
+          style={
+            {
+              transform: `translateX(${indicator.left}px)`,
+              '--indicator-width': `${indicator.width}px`,
+            } as React.CSSProperties
+          }
+        />
+      </div>
+    </TooltipProvider>
   );
 };
 

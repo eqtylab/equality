@@ -2,6 +2,15 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.3.4 - 2026-12-09
+
+### Fixed
+
+- A full-width `SegmentedControls` label cut off with an ellipsis shows in full on keyboard focus
+  as well as hover, in a tooltip. Only a pointer reached the full label before. A label that fits
+  shows no tooltip, and the tooltip isn't added to the segment's description, so screen readers
+  read the label once.
+
 ## 7.3.3 - 2026-12-08
 
 ### Fixed

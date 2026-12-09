@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { SegmentedControls } from '@/components/segmented-controls/segmented-controls';
@@ -30,24 +31,44 @@ describe('SegmentedControls fullWidth', () => {
     expect(screen.getByRole('group', { name: 'Outcome' }).className).not.toMatch(/full-width/);
   });
 
-  it('shows the full label on hover, since it may be cut off', () => {
+  // jsdom has no layout, so a label is cut off only when a test says so
+  const cutOff = (label: string) => {
+    const span = screen.getByText(label);
+    Object.defineProperty(span, 'scrollWidth', { configurable: true, value: 120 });
+    Object.defineProperty(span, 'clientWidth', { configurable: true, value: 60 });
+  };
+
+  it('shows a cut-off label in full when the segment gets keyboard focus', async () => {
     renderControls({ fullWidth: true });
-    expect(screen.getByText('Satisfied').getAttribute('title')).toBe('Satisfied');
+    cutOff('Satisfied');
+    await userEvent.tab();
+    expect(screen.getByRole('tooltip').textContent).toBe('Satisfied');
   });
 
-  // A title on the button becomes its accessible description, so a segment with a suffix
-  // would read its label twice
-  it('keeps the hover title off the buttons, even beside a suffix', () => {
+  it('shows no tooltip for a label that fits', async () => {
+    renderControls({ fullWidth: true });
+    await userEvent.tab();
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  // The tooltip repeats the accessible name, so describing the button by it reads the label twice
+  it('keeps the tooltip out of the segment description', async () => {
+    renderControls({ fullWidth: true });
+    cutOff('Satisfied');
+    await userEvent.tab();
+    expect(screen.getByRole('tooltip')).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Satisfied' }).getAttribute('aria-describedby')
+    ).toBeNull();
+  });
+
+  it('puts no title on segments or their labels', () => {
     renderControls({ fullWidth: true });
     for (const button of screen.getAllByRole('button')) {
       expect(button.getAttribute('title')).toBeNull();
     }
-    expect(screen.getByRole('button', { name: /^All/ })).toBeTruthy();
-  });
-
-  it('adds no hover title to labels that are not full width', () => {
-    renderControls();
     expect(screen.getByText('Satisfied').getAttribute('title')).toBeNull();
+    expect(screen.getByRole('button', { name: /^All/ })).toBeTruthy();
   });
 
   it('keeps icon-only segments named and titled by their label when full width', () => {

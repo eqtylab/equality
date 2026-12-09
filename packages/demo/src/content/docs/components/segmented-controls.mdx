@@ -143,7 +143,7 @@ The `size` prop accepts `sm`, `md` (the default), or `lg`. Use the size that mak
 
 By default the control is as wide as its segments. Set `fullWidth` to fill the container instead, such as a form field or a sidebar, with its width split evenly between the segments and each label centred. Don't stretch it with `className`: the segments keep their own width and sit to one side.
 
-Every segment gets an equal share, even when a label doesn't fit. A label that doesn't fit ends in an ellipsis, and the full label shows on hover and stays the segment's accessible name. Icons and suffixes are never cut off. With `display="icon-only"`, segments stretch instead of staying square.
+Every segment gets an equal share, even when a label doesn't fit. A label that doesn't fit ends in an ellipsis, and the full label shows in a tooltip on hover and keyboard focus and stays the segment's accessible name. A label that fits shows no tooltip. Icons and suffixes are never cut off. With `display="icon-only"`, segments stretch instead of staying square.
 
 <SegmentedControlsFullWidthDemo client:only="react" />
 
