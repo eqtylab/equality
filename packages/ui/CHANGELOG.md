@@ -12,8 +12,11 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
   read the label once.
 - A full-width `SegmentedControls` cuts a label off only when the control runs out of room. The
   segments still split the width evenly while every label fits its share; a label that needs more
-  keeps its full width and the other segments split what's left. Before, an even split cut off a
-  long label even when the control had room for all of them.
+  keeps its full width and the other segments split what's left. Once the labels need more room
+  than the control has, the longest segments shrink first, down to an even split. Before, an even
+  split cut off a long label even when the control had room for all of them.
+- An icon-only `SegmentedControls` segment shows its label in a tooltip on keyboard focus as well
+  as hover, in place of a `title` only a pointer reached.
 
 ## 7.3.3 - 2026-12-08
 

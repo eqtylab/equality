@@ -26,33 +26,27 @@ const naturalWidth = (segment: HTMLElement) => {
   return content + gaps + padding;
 };
 
-const TruncatedLabelTooltip = ({
+const SegmentTooltip = ({
   label,
-  getLabelElement,
+  shouldOpen,
   children,
 }: {
   label: string;
-  getLabelElement: () => HTMLSpanElement | null;
+  shouldOpen: () => boolean;
   children: React.ReactElement;
 }) => {
   const [open, setOpen] = useState(false);
 
   return (
-    <Tooltip
-      open={open}
-      onOpenChange={(next) => {
-        const labelElement = getLabelElement();
-        setOpen(next && !!labelElement && labelElement.scrollWidth > labelElement.clientWidth);
-      }}
-    >
-      {/* aria-describedby: the tooltip repeats the accessible name, so describing the button by it reads the label twice */}
-      <TooltipTrigger asChild aria-describedby={undefined}>
-        {children}
-      </TooltipTrigger>
+    <Tooltip open={open} onOpenChange={(next) => setOpen(next && shouldOpen())}>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
   );
 };
+
+const isTruncated = (element: HTMLElement | null | undefined) =>
+  !!element && element.scrollWidth > element.clientWidth;
 
 export type SegmentedControlsDisplay = 'both' | 'text-only' | 'icon-only';
 export type SegmentedControlsSize = 'sm' | 'md' | 'lg';
@@ -82,7 +76,7 @@ export interface SegmentedControlsProps {
   display?: SegmentedControlsDisplay;
   /** Matches the height of a `Button` of the same size. */
   size?: SegmentedControlsSize;
-  /** Fills the container and splits its width evenly between the segments, giving a label that needs more its full width. Once the labels need more room than the control has, a label that doesn't fit ends in an ellipsis and shows in full in a tooltip on hover and keyboard focus. */
+  /** Fills the container and splits its width evenly between the segments, giving a label that needs more its full width. Once the labels need more room than the control has, the longest segments shrink first, and a label that doesn't fit ends in an ellipsis and shows in full in a tooltip on hover and keyboard focus. */
   fullWidth?: boolean;
   /** Accessible name for the group. Provide this or `aria-labelledby`. */
   'aria-label'?: string;
@@ -119,11 +113,16 @@ const SegmentedControls = ({
   const [animateIndicator, setAnimateIndicator] = useState(false);
 
   const [crowded, setCrowded] = useState(false);
+  const optionValues = options.map((option) => option.value).join('\0');
 
   const updateIndicator = useCallback(() => {
     const activeSegment = segmentRefs.current[value];
     if (activeSegment) {
-      setIndicator({ left: activeSegment.offsetLeft, width: activeSegment.offsetWidth });
+      const left = activeSegment.offsetLeft;
+      const width = activeSegment.offsetWidth;
+      setIndicator((previous) =>
+        previous.left === left && previous.width === width ? previous : { left, width }
+      );
     }
   }, [value]);
 
@@ -142,12 +141,12 @@ const SegmentedControls = ({
 
   useIsomorphicLayoutEffect(() => {
     updateCrowded();
-  }, [updateCrowded, options, effectiveDisplay, size]);
+  }, [updateCrowded, optionValues, effectiveDisplay, size]);
 
   // Reposition the indicator whenever the active value, options, display mode or crowding change.
   useIsomorphicLayoutEffect(() => {
     updateIndicator();
-  }, [updateIndicator, options, effectiveDisplay, size, crowded]);
+  }, [updateIndicator, optionValues, effectiveDisplay, size, crowded]);
 
   // Enabling the transition in the same frame as the first measurement makes the indicator slide in from the left edge on mount.
   useEffect(() => {
@@ -168,7 +167,7 @@ const SegmentedControls = ({
       if (segment) observer.observe(segment);
     }
     return () => observer.disconnect();
-  }, [updateCrowded, updateIndicator, options]);
+  }, [updateCrowded, updateIndicator, optionValues]);
 
   return (
     <TooltipProvider>
@@ -202,7 +201,8 @@ const SegmentedControls = ({
               type="button"
               aria-pressed={currentlyActive}
               aria-label={isIconOnly ? option.label : undefined}
-              title={isIconOnly ? option.label : undefined}
+              // The tooltip repeats the accessible name; described by it, the button reads its label twice
+              aria-describedby={undefined}
               className={cn(
                 styles['segment'],
                 isIconOnly && styles['segment--icon-only'],
@@ -229,14 +229,22 @@ const SegmentedControls = ({
             </button>
           );
 
-          return fullWidth && showLabel ? (
-            <TruncatedLabelTooltip
+          if (isIconOnly) {
+            return (
+              <SegmentTooltip key={option.value} label={option.label} shouldOpen={() => true}>
+                {segment}
+              </SegmentTooltip>
+            );
+          }
+
+          return fullWidth ? (
+            <SegmentTooltip
               key={option.value}
               label={option.label}
-              getLabelElement={() => labelRefs.current[option.value] ?? null}
+              shouldOpen={() => isTruncated(labelRefs.current[option.value])}
             >
               {segment}
-            </TruncatedLabelTooltip>
+            </SegmentTooltip>
           ) : (
             segment
           );

@@ -1,6 +1,6 @@
 ---
 title: "Segmented Controls"
-description: "A linear set of two or more segments used to switch between mutually exclusive options or views, with a full-width option that fills its container and shares it between the segments (fullWidth)."
+description: "A linear set of two or more segments used to switch between mutually exclusive options or views, with a full-width option that splits its container evenly between the segments and shows a cut-off label in a tooltip (fullWidth)."
 ---
 
 import {
@@ -107,7 +107,8 @@ inside each segment: `both` (the default), `text-only`, or `icon-only`.
 
 `icon-only` requires **every** option to define an `icon`, and it falls back to `both` if any
 option is missing one. Because `label` is mandatory, it is used as the accessible label
-(`aria-label`) and tooltip for each segment in `icon-only` mode.
+(`aria-label`) and tooltip for each segment in `icon-only` mode. The tooltip shows on hover and
+keyboard focus.
 
 ### Icon only
 
@@ -141,9 +142,9 @@ The `size` prop accepts `sm`, `md` (the default), or `lg`. Use the size that mak
 
 ## Full width
 
-By default the control is as wide as its segments. Set `fullWidth` to fill the container instead, such as a form field or a sidebar, with its width shared between the segments and each label centred. Don't stretch it with `className`: the segments keep their own width and sit to one side.
+By default the control is as wide as its segments. Set `fullWidth` to fill the container instead, such as a form field or a sidebar, with its width split evenly between the segments and each label centred. Don't stretch it with `className`: the segments keep their own width and sit to one side.
 
-Segments get an equal share while every label fits it. A label that needs more keeps its full width, and the other segments split what's left. Only when the labels need more room than the control has do the segments shrink, and a label that doesn't fit then ends in an ellipsis, and the full label shows in a tooltip on hover and keyboard focus and stays the segment's accessible name. A label that fits shows no tooltip. Icons and suffixes are never cut off. With `display="icon-only"`, segments stretch instead of staying square.
+Segments get an equal share while every label fits it. A label that needs more keeps its full width, and the other segments split what's left. Only when the labels need more room than the control has do the longest segments shrink, down to an even split. A label that doesn't fit then ends in an ellipsis, shows in full in a tooltip on hover and keyboard focus, and stays the segment's accessible name. A label that fits shows no tooltip. Icons and suffixes are never cut off. With `display="icon-only"`, segments stretch instead of staying square.
 
 <SegmentedControlsFullWidthDemo client:only="react" />
 
@@ -172,7 +173,7 @@ Segments get an equal share while every label fits it. A label that needs more k
 | `onValueChange`   | Called with the new value when a segment is selected. | `(value: string) => void`        | -       | ✅       |
 | `display`         | Controls what is rendered inside each segment.        | `both`, `text-only`, `icon-only` | `both`  | ❌       |
 | `size`            | Height of the control, matching `Button` sizes.       | `sm`, `md`, `lg`                 | `md`    | ❌       |
-| `fullWidth`       | Fills the container, sharing it between the segments. | `boolean`                        | `false` | ❌       |
+| `fullWidth`       | Fills the container, splitting it evenly.             | `boolean`                        | `false` | ❌       |
 | `aria-label`      | Accessible name for the group.                        | `string`                         | -       | ❌       |
 | `aria-labelledby` | Id of a visible element that names the group.         | `string`                         | -       | ❌       |
 
