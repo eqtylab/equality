@@ -8,20 +8,21 @@
 
 .alert-dialog-content {
   @apply z-modal fixed left-[50%] top-[50%] translate-x-[-50%] translate-y-[-50%];
-  @apply w-full max-w-lg;
-  @apply grid gap-4 p-6;
-  @apply bg-background-overlay shadow-shadow-overlay shadow-lg duration-200 sm:rounded-lg;
+  @apply w-[calc(100%-2rem)] max-w-lg;
+  @apply grid gap-6 p-6;
+  @apply bg-background-overlay shadow-shadow-overlay rounded-lg shadow-lg duration-200;
   @apply border-border-overlay border;
   @apply animate-popup-content;
 }
 
 .alert-dialog-header {
-  @apply flex flex-col space-y-1;
-  @apply text-center sm:text-left;
+  @apply flex flex-col gap-2;
+  @apply text-left;
 }
 
 .alert-dialog-footer {
-  @apply flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2;
+  @apply flex flex-col-reverse gap-2 sm:flex-row sm:justify-end;
+  @apply mt-2;
 }
 
 .alert-dialog-title {
@@ -30,8 +31,4 @@
 
 .alert-dialog-description {
   @apply text-text-secondary text-sm;
-}
-
-.alert-dialog-cancel {
-  @apply mt-2 sm:mt-0;
 }

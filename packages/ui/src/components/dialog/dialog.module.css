@@ -7,7 +7,7 @@
 }
 
 .dialog-content {
-  @apply max-h-[85vh] w-[90%] overflow-hidden;
+  @apply max-h-[85vh] w-[calc(100%-2rem)] overflow-hidden;
   @apply bg-background-overlay border-border-overlay shadow-shadow-overlay rounded-lg border shadow-lg;
   @apply flex flex-col;
   @apply duration-200;
@@ -30,8 +30,7 @@
 .dialog-header {
   @apply flex shrink-0 items-center gap-4;
   @apply text-left;
-  @apply border-b-1 border-border;
-  @apply px-6 py-3;
+  @apply px-6 pb-5 pt-6;
 }
 
 /* Only with a line under the title: a lone title is centred, so a top-aligned close would sit above it */
@@ -55,16 +54,28 @@
 
 .dialog-description {
   @apply text-text-secondary text-sm;
-  @apply mt-1;
+  @apply mt-2;
 }
 
+/* Under 4px of block padding, the scroll clip cuts off a field's focus ring */
 .dialog-body {
   @apply min-h-0 flex-1 overflow-auto;
-  @apply p-6;
+  @apply px-6 py-1;
+  /* Covers must stay local and lines scroll, or the edge rules show when nothing is scrolled */
+  background:
+    linear-gradient(var(--color-background-overlay), var(--color-background-overlay)) top / 100% 2px
+      no-repeat local,
+    linear-gradient(var(--color-background-overlay), var(--color-background-overlay)) bottom / 100%
+      2px no-repeat local,
+    linear-gradient(var(--color-border), var(--color-border)) top / 100% 1px no-repeat scroll,
+    linear-gradient(var(--color-border), var(--color-border)) bottom / 100% 1px no-repeat scroll;
 }
 
 .dialog-footer {
-  @apply flex shrink-0 flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2;
-  @apply border-t-1 border-border;
-  @apply px-6 py-3;
+  @apply flex shrink-0 flex-col-reverse gap-2 sm:flex-row sm:justify-end;
+  @apply px-6 pb-6 pt-7;
+}
+
+.dialog-header + .dialog-footer {
+  @apply pt-3;
 }

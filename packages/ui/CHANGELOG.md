@@ -2,6 +2,28 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.4.0 - 2026-12-11
+
+### Changed
+
+- `Dialog` and `AlertDialog` share one rhythm, with gaps that grow toward the buttons: 24px above
+  the title, 8 to the description, 24 to the body, 32 to the buttons and 24 below them, with 24 at
+  the sides. Before, a `Dialog` gave its title 12px under a ruled-off header and its buttons a ruled-off
+  12px footer, while an `AlertDialog` left 16px between everything.
+- A `Dialog` draws no rule under its header or above its footer. A rule shows at the body's top or
+  bottom edge only while content is scrolled behind it.
+- `AlertDialogAction` and `AlertDialogCancel` default to `md`, the height of the fields above them.
+  Pass `size="sm"` for the old size.
+
+### Fixed
+
+- On a phone, an `AlertDialog` sits 16px from the screen edges with rounded corners, like a `Dialog`.
+  Before, it filled the screen edge to edge with square corners. A `Dialog` keeps 16px too, in place
+  of 5% of the width.
+- On a phone, an `AlertDialog`'s title and description are left-aligned, in line with its fields,
+  and Cancel lines up with the action beside it. Before, the header was centred and Cancel sat 4px
+  lower whenever the buttons were laid out in a row.
+
 ## 7.3.4 - 2026-12-09
 
 ### Fixed

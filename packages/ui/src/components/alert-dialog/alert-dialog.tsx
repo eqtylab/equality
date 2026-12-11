@@ -92,7 +92,7 @@ const AlertDialogAction = React.forwardRef<
       prefix?: React.ReactNode;
       suffix?: React.ReactNode;
     }
->(({ className, variant = 'primary', size = 'sm', prefix, suffix, children, ...props }, ref) => (
+>(({ className, variant = 'primary', size = 'md', prefix, suffix, children, ...props }, ref) => (
   <AlertDialogPrimitive.Action
     ref={ref}
     className={cn(buttonVariants({ variant, size }), className)}
@@ -112,10 +112,10 @@ const AlertDialogCancel = React.forwardRef<
       prefix?: React.ReactNode;
       suffix?: React.ReactNode;
     }
->(({ className, variant = 'tertiary', size = 'sm', prefix, suffix, children, ...props }, ref) => (
+>(({ className, variant = 'tertiary', size = 'md', prefix, suffix, children, ...props }, ref) => (
   <AlertDialogPrimitive.Cancel
     ref={ref}
-    className={cn(buttonVariants({ variant, size }), styles['alert-dialog-cancel'], className)}
+    className={cn(buttonVariants({ variant, size }), className)}
     {...props}
   >
     {prefix}
