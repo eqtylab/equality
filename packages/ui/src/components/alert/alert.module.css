@@ -37,17 +37,19 @@
   @apply text-inherit;
 }
 
+/* The title, description and body break a long unbroken word, such as a name or a CID, rather
+   than widen the text column and push the action past the alert's edge */
 .alert-title {
-  @apply font-medium leading-none tracking-tight;
+  @apply wrap-anywhere font-medium leading-none tracking-tight;
 }
 
 .alert-description {
-  @apply text-sm [&_p]:leading-relaxed;
+  @apply wrap-anywhere text-sm [&_p]:leading-relaxed;
 }
 
 /* Body slot for `children`. A div rather than a p, so block content is valid. */
 .alert-body {
-  @apply text-sm [&_p]:leading-relaxed;
+  @apply wrap-anywhere text-sm [&_p]:leading-relaxed;
 }
 
 .alert-body > :first-child {

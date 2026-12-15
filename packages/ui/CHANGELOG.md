@@ -2,6 +2,14 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.3.5 - 2026-12-15
+
+### Fixed
+
+- An `Alert` breaks a long unbroken word in its title, description or body, such as a name or a
+  CID, onto the next line. Before, the word widened the text column, so on a narrow screen it ran
+  past the alert's edge and pushed an `action`, such as a Retry button, out of view.
+
 ## 7.3.4 - 2026-12-09
 
 ### Fixed
