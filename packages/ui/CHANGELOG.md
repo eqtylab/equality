@@ -7,8 +7,14 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 ### Fixed
 
 - An `Alert` breaks a long unbroken word in its title, description or body, such as a name or a
-  CID, onto the next line. Before, the word widened the text column, so on a narrow screen it ran
-  past the alert's edge and pushed an `action`, such as a Retry button, out of view.
+  CID, onto the next line, and wraps a code block in its body. Before, the word or the code
+  block's longest line widened the text column, so on a narrow screen it ran past the alert's edge
+  and pushed an `action`, such as a Retry button, out of view. Where the alert's container sets its
+  width, a word breaks mid-word only when it's longer than the column. Where the alert is sized
+  from its content, such as in a flex row squeezed by its neighbours, the column can now narrow
+  past an ordinary word and break it, rather than overflow.
+- An `Alert` title that runs onto a second line spaces its lines with the body text style, 20px.
+  Before, the lines sat 14px apart and touched. A one-line title's row is 6px taller.
 
 ## 7.3.4 - 2026-12-09
 

@@ -9,12 +9,18 @@ beforeAll(async () => {
 }, 30_000);
 
 describe('alert.module.css', () => {
-  // An unbroken word, such as a long name or a CID, would otherwise set the text column's minimum
-  // width and push the action past the alert's edge
   it.each(['.alert-title', '.alert-description', '.alert-body'])(
     'breaks a long word in %s rather than widening the text column',
     (selector) => {
       expect(ruleBody(css, selector)).toMatch(/[;{\s]overflow-wrap:\s*anywhere;/);
     }
   );
+
+  it('wraps a code block in the body rather than widening the text column', () => {
+    expect(ruleBody(css, '.alert-body')).toMatch(/& pre\s*{\s*white-space:\s*pre-wrap;/);
+  });
+
+  it('spaces the lines of a title that wraps with the body text style', () => {
+    expect(ruleBody(css, '.alert-title')).toMatch(/line-height:[^;]*--eq-type-body-line-height/);
+  });
 });

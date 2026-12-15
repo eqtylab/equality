@@ -10,9 +10,13 @@ export async function compileCss(file: string): Promise<string> {
   return result.css;
 }
 
-// The body of the first rule for selector, nested blocks included
+// The body of the first rule for selector, nested blocks included. A rule whose selector starts its
+// line wins, so `.alert-title` never finds `.alert--with-icon .alert-title`; failing that, the end
+// of a longer selector, such as the last of a selector list, matches.
 export function ruleBody(css: string, selector: string): string {
-  const start = css.indexOf(`${selector} {`);
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const anchored = new RegExp(`(^|\\n)[ \\t]*${escaped} \\{`).exec(css);
+  const start = anchored ? anchored.index : css.indexOf(`${selector} {`);
   if (start < 0) throw new Error(`no rule for ${selector}`);
   let depth = 0;
   for (let i = css.indexOf('{', start); i < css.length; i++) {
