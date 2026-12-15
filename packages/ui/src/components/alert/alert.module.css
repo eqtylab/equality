@@ -37,17 +37,20 @@
   @apply text-inherit;
 }
 
+/* The title, description and body break a long unbroken word, such as a name or a CID, rather
+   than widen the text column and push the action past the alert's edge. A pre in the body wraps
+   for the same reason: overflow-wrap does nothing to text that can't wrap. */
 .alert-title {
-  @apply font-medium leading-none tracking-tight;
+  @apply text-body wrap-anywhere font-medium tracking-tight;
 }
 
 .alert-description {
-  @apply text-sm [&_p]:leading-relaxed;
+  @apply wrap-anywhere text-sm [&_p]:leading-relaxed;
 }
 
 /* Body slot for `children`. A div rather than a p, so block content is valid. */
 .alert-body {
-  @apply text-sm [&_p]:leading-relaxed;
+  @apply wrap-anywhere text-sm [&_p]:leading-relaxed [&_pre]:whitespace-pre-wrap;
 }
 
 .alert-body > :first-child {
