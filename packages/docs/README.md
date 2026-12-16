@@ -333,7 +333,7 @@ highlighting and `meta` support, at the cost of a different look from the produc
 
 ## Diagrams
 
-A fence tagged `mermaid` is drawn as a diagram:
+A code fence tagged `mermaid` is drawn as a diagram:
 
 ````md
 ```mermaid
@@ -345,21 +345,17 @@ flowchart LR
 ```
 ````
 
-[Pele](https://pele.run) draws it as an SVG at build time, so the page loads no diagram script. It
-supports every Mermaid diagram type. `runtime/styles/mermaid.css` sets Pele's
-[theme variables](https://pele.run/theming) from Equality's tokens, so a diagram follows light and
-dark.
+[Pele](https://pele.run) draws it as a themed SVG at build time, so the page loads no diagram script. It
+supports every Mermaid diagram type.
 
 - **Name a diagram with `accTitle`**, and describe it with `accDescr` when its labels do not tell the
-  whole story. Screen readers announce both.
-- `click` links resolve like any other link: see [Linking between pages](#linking-between-pages).
+  whole story. Screen readers will announce both.
+- `click` links resolve like any other link.
 - A diagram wider than the page shrinks a little, then scrolls. `flowchart TB` fits long chains
   better than `LR`.
 - A diagram that cannot be drawn is shown as code, and the build warns with its file and line.
-- Colors set in a diagram, with `style` or `classDef`, are fixed: they do not follow the theme.
-- Search does not index the text in a diagram. The page's Markdown twin keeps the Mermaid source.
-
-To show Mermaid source instead of the diagram, tag the fence `text`.
+- Any colors set in a diagram with `style` or `classDef` are fixed and will not follow the theme.
+- Search does not index the text in a diagram. The page's Markdown twin export keeps the Mermaid source.
 
 ## Everything renders through Equality
 
