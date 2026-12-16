@@ -403,20 +403,6 @@ what a script that rewrites rendered text needs: it has to import `scheduleHighl
 highlighting. (`CodeBlock` paints through the CSS Custom Highlight API over `Range`s into those
 very text nodes.) A plain `<script src>` in `public/` cannot import anything.
 
-## Analytics
-
-Every site loads EQTY Lab's HubSpot tracking script. This can be disabled in the config for internal or third party docsites.
-
-```js
-docs({
-  title: 'My Docs',
-  analytics: false,
-});
-```
-
-`astro dev` never loads it, so local work isn't counted. Any built site does, including
-`astro preview` and preview deployments.
-
 ## Owning a page yourself
 
 A file in your own `src/pages` wins. The integration sees the route is already claimed, logs that
