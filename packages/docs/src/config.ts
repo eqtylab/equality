@@ -227,6 +227,9 @@ export const docsConfigSchema = z.object({
    */
   clientScripts: z.array(z.string()).default([]),
 
+  /** Load EQTY Lab's HubSpot analytics on every page of a built site, never in `astro dev`. */
+  analytics: z.boolean().default(true),
+
   /** Install @astrojs/mdx, @astrojs/react and Tailwind when absent. */
   autoIntegrations: z.boolean().default(true),
 
