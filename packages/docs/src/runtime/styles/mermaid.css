@@ -1,0 +1,53 @@
+/*
+ * Diagrams drawn from ```mermaid fences by `rehypeMermaid`. Pele paints with these variables,
+ * so a diagram follows the theme without being drawn again: https://pele.run/theming
+ */
+@reference './theme.css';
+
+.eq-mermaid {
+  @apply focus-visible:ring-focus-ring mb-4 overflow-x-auto rounded-md outline-none focus-visible:ring-2;
+
+  /* Labels are measured in Inter when the diagram is drawn. Another font here can overflow its box. */
+  --pele-font: --theme(--font-sans inline);
+  --pele-font-mono: --theme(--font-mono inline);
+  --pele-title-weight: 600;
+  --pele-heading-weight: 600;
+  --pele-bold-weight: 600;
+
+  --pele-bg: var(--color-background);
+  --pele-fg: var(--color-text-primary);
+  --pele-muted: var(--color-text-secondary);
+  --pele-line: var(--color-text-tertiary);
+  --pele-surface: var(--color-background-raised);
+  --pele-surface-alt: var(--color-background-top);
+  --pele-border: var(--color-border-top);
+  --pele-accent: var(--color-brand-primary);
+  --pele-critical: var(--color-text-danger);
+
+  /* Labels on these are drawn in --pele-bg, so each step is chosen for 4.5:1 against the page
+     background: white in light, near black in dark. */
+  --pele-series-1: var(--color-lilac-500);
+  --pele-series-2: var(--color-blue-500);
+  --pele-series-3: var(--color-teal-600);
+  --pele-series-4: var(--color-amber-600);
+  --pele-series-5: var(--color-red-500);
+  --pele-series-6: var(--color-cyan-500);
+  --pele-series-7: var(--color-orange-600);
+  --pele-series-8: var(--color-emerald-600);
+
+  @variant dark {
+    --pele-series-1: var(--color-lilac-300);
+    --pele-series-2: var(--color-blue-400);
+    --pele-series-3: var(--color-teal-400);
+    --pele-series-4: var(--color-amber-400);
+    --pele-series-5: var(--color-red-400);
+    --pele-series-6: var(--color-cyan-400);
+    --pele-series-7: var(--color-orange-400);
+    --pele-series-8: var(--color-emerald-400);
+  }
+
+  & > svg {
+    @apply mx-auto block;
+    min-width: var(--eq-mermaid-min-width);
+  }
+}

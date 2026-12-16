@@ -7,6 +7,9 @@ Notable changes to Equality's Docsite Generator are recorded here, following [Ke
 ### Added
 
 - Built sites load HubSpot analytics. Set `analytics: false` in the config to disable this.
+- A code fence tagged `mermaid` is drawn as a diagram, in Equality's colors, in light and dark. It is
+  drawn at build time, so pages load no diagram script. A diagram that cannot be drawn is shown as
+  code, with a warning that names its file and line.
 
 ## 0.21.1 - 2026-11-30
 
