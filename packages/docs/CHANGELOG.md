@@ -2,6 +2,12 @@
 
 Notable changes to Equality's Docsite Generator are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- Built sites load HubSpot analytics. Set `analytics: false` in the config to disable this.
+
 ## 0.21.1 - 2026-11-30
 
 ### Fixed
