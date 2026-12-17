@@ -107,6 +107,18 @@ const themeBootstrap = `
     {shareImage && <meta property="og:image" content={shareImage} />}
     <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
     <script is:inline set:html={themeBootstrap} />
+    {
+      CONFIG.analytics && import.meta.env.PROD && (
+        <script
+          is:inline
+          type="text/javascript"
+          id="hs-script-loader"
+          async
+          defer
+          src="//js-na2.hs-scripts.com/246711602.js"
+        />
+      )
+    }
     <slot name="head" />
   </head>
   <body class="font-sans">

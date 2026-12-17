@@ -1,11 +1,24 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Sheet, SheetContainer, SheetTitle } from '@/components/sheet/sheet';
 import { ToastRoot } from '@/components/toast/toast';
-import { ToastContainer, ToastProvider, ToastViewport } from '@/components/toast/toast-components';
-import { toast } from '@/hooks/use-toast';
+import {
+  ToastClose,
+  ToastContainer,
+  ToastProvider,
+  ToastViewport,
+} from '@/components/toast/toast-components';
+import { reducer, toast, useToast } from '@/hooks/use-toast';
 
 const SHORT_DURATION_MS = 50;
 const LONGER_THAN_DURATION_MS = SHORT_DURATION_MS * 4;
@@ -23,9 +36,25 @@ const showToast = (title: string, duration?: number) => {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const mockExitAnimation = () => {
+  const getComputedStyle = window.getComputedStyle.bind(window);
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+    const style = getComputedStyle(element, pseudo);
+    const state = element.getAttribute('data-state');
+    if (element.tagName !== 'LI' || !state) return style;
+    return {
+      animationName: state === 'closed' ? 'toast-out' : 'toast-in',
+      display: 'flex',
+    } as CSSStyleDeclaration;
+  });
+};
+
 describe('ToastRoot', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    const { result, unmount } = renderHook(() => useToast());
+    act(() => result.current.dismiss());
+    unmount();
   });
 
   describe('shown while the page is in the background', () => {
@@ -130,6 +159,111 @@ describe('ToastRoot', () => {
     });
   });
 
+  describe('a toast with an id', () => {
+    it('replaces the toast showing with that id, restarting its countdown', () => {
+      render(<ToastRoot />);
+
+      act(() => {
+        toast({ id: 'saved', title: 'Saving', duration: 60_000 });
+      });
+      const firstBar = getCountdownBar();
+      act(() => {
+        toast({ id: 'saved', title: 'Saved', duration: 60_000 });
+      });
+
+      const region = getToastRegion();
+      expect(within(region).queryByText('Saving')).toBeNull();
+      expect(within(region).getAllByText('Saved')).toHaveLength(1);
+      expect(getCountdownBar()).not.toBe(firstBar);
+    });
+
+    it('keeps nothing of the toast it replaces', () => {
+      const { result } = renderHook(() => useToast());
+      act(() => {
+        toast({
+          id: 'sync',
+          title: 'Sync Failed',
+          description: 'The server did not respond',
+          variant: 'danger',
+          duration: Infinity,
+        });
+      });
+      act(() => {
+        toast({ id: 'sync', title: 'Synced' });
+      });
+
+      const synced = result.current.toasts.find((t) => t.id === 'sync');
+      expect(synced).toMatchObject({ title: 'Synced', open: true });
+      expect(synced?.description).toBeUndefined();
+      expect(synced?.variant).toBeUndefined();
+      expect(synced?.duration).toBeUndefined();
+    });
+
+    it('counts down in full after replacing a toast that ran out and is still closing', async () => {
+      mockExitAnimation();
+      render(<ToastRoot />);
+
+      act(() => {
+        toast({ id: 'sync', title: 'Sync Failed', duration: SHORT_DURATION_MS });
+      });
+      await waitFor(() =>
+        expect(within(getToastRegion()).getByText('Sync Failed').closest('li')?.dataset.state).toBe(
+          'closed'
+        )
+      );
+      act(() => {
+        toast({ id: 'sync', title: 'Sync Failed Again', duration: SHORT_DURATION_MS });
+      });
+      await act(() => sleep(SHORT_DURATION_MS / 2));
+
+      const replacement = within(getToastRegion()).getByText('Sync Failed Again').closest('li');
+      expect(replacement?.dataset.state).toBe('open');
+    });
+
+    it('keeps the replaced toast where it was among the others', () => {
+      const { toasts } = reducer(
+        {
+          toasts: [
+            { id: 'newer', open: true },
+            { id: 'saved', open: true, title: 'Saving' },
+          ],
+        },
+        { type: 'ADD_TOAST', toast: { id: 'saved', open: true, title: 'Saved' } }
+      );
+
+      expect(toasts.map((t) => [t.id, t.title])).toEqual([
+        ['newer', undefined],
+        ['saved', 'Saved'],
+      ]);
+    });
+
+    it('takes the place of a closing toast with that id', () => {
+      const { toasts } = reducer(
+        { toasts: [{ id: 'saved', open: false, title: 'Saving' }] },
+        { type: 'ADD_TOAST', toast: { id: 'saved', open: true, title: 'Saved' } }
+      );
+
+      expect(toasts.map((t) => [t.id, t.title, t.open])).toEqual([['saved', 'Saved', true]]);
+    });
+
+    it('stays after the closing toast it replaced would have been removed', () => {
+      vi.useFakeTimers();
+      try {
+        const { result } = renderHook(() => useToast());
+        act(() => toast({ id: 'uploaded', title: 'Uploading' }).dismiss());
+        act(() => {
+          toast({ id: 'uploaded', title: 'Uploaded' });
+        });
+        act(() => vi.advanceTimersByTime(1_000_000));
+
+        const uploaded = result.current.toasts.filter((t) => t.id === 'uploaded');
+        expect(uploaded.map((t) => [t.title, t.open])).toEqual([['Uploaded', true]]);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
   describe('auto-dismiss', () => {
     it('dismisses a toast once its duration elapses', async () => {
       render(<ToastRoot />);
@@ -167,6 +301,246 @@ describe('ToastRoot', () => {
       expect(within(getToastRegion()).getByText('Second')).toBeTruthy();
 
       await waitFor(() => expect(within(getToastRegion()).queryByText('Second')).toBeNull());
+    });
+
+    it('pauses the next toast on hover after the last one is closed while hovered', async () => {
+      const user = userEvent.setup();
+      render(<ToastRoot />);
+
+      showToast('First');
+      fireEvent.pointerMove(within(getToastRegion()).getByText('First'));
+      await user.click(within(getToastRegion()).getByRole('button', { name: 'Close' }));
+      await waitFor(() => expect(within(getToastRegion()).queryByText('First')).toBeNull());
+
+      showToast('Second');
+      expect(getCountdownBar()?.hasAttribute('data-paused')).toBe(false);
+
+      fireEvent.pointerMove(within(getToastRegion()).getByText('Second'));
+      expect(getCountdownBar()?.hasAttribute('data-paused')).toBe(true);
+    });
+  });
+
+  describe('several toasts at once', () => {
+    const getCountdownBars = () =>
+      Array.from(getToastRegion().querySelectorAll<HTMLElement>('[class*="toast-countdown"]'));
+
+    it('shows the three newest toasts', () => {
+      render(<ToastRoot />);
+
+      showToast('First');
+      showToast('Second');
+      showToast('Third');
+      showToast('Fourth');
+
+      const region = getToastRegion();
+      expect(within(region).queryByText('First')).toBeNull();
+      expect(within(region).getByText('Second')).toBeTruthy();
+      expect(within(region).getByText('Third')).toBeTruthy();
+      expect(within(region).getByText('Fourth')).toBeTruthy();
+    });
+
+    it('lets a closing toast finish its exit animation', async () => {
+      mockExitAnimation();
+      render(<ToastRoot />);
+
+      let instance!: ReturnType<typeof toast>;
+      act(() => {
+        instance = toast({ title: 'Saved', duration: 60_000 });
+      });
+      act(() => instance.dismiss());
+      await act(() => sleep(10));
+
+      const closingToast = within(getToastRegion()).getByText('Saved').closest('li')!;
+      expect(closingToast.getAttribute('data-state')).toBe('closed');
+
+      act(() => {
+        closingToast.dispatchEvent(
+          Object.assign(new Event('animationend', { bubbles: true }), {
+            animationName: 'toast-out',
+          })
+        );
+      });
+      await waitFor(() => expect(within(getToastRegion()).queryByText('Saved')).toBeNull());
+    });
+
+    it('keeps a toast still showing when a newer one is closing', () => {
+      render(<ToastRoot />);
+
+      showToast('Oldest', 60_000);
+      showToast('Middle', 60_000);
+      let newest!: ReturnType<typeof toast>;
+      act(() => {
+        newest = toast({ title: 'Newest', duration: 60_000 });
+      });
+      act(() => {
+        newest.dismiss();
+        toast({ title: 'Fourth', duration: 60_000 });
+      });
+
+      const region = getToastRegion();
+      expect(within(region).getByText('Oldest')).toBeTruthy();
+      expect(within(region).getByText('Middle')).toBeTruthy();
+      expect(within(region).getByText('Fourth')).toBeTruthy();
+    });
+
+    it('closes the oldest toast when a fourth arrives, rather than dropping it', () => {
+      render(<ToastRoot />);
+
+      showToast('First');
+      showToast('Second');
+      showToast('Third');
+      showToast('Fourth');
+
+      const { result, unmount } = renderHook(() => useToast());
+      expect(result.current.toasts.filter((t) => t.open).map((t) => t.title)).toEqual([
+        'Fourth',
+        'Third',
+        'Second',
+      ]);
+      unmount();
+    });
+
+    it('starts a toast paused when it arrives while focus is on the other', () => {
+      render(<ToastRoot />);
+
+      showToast('First');
+      act(() => within(getToastRegion()).getByRole('button', { name: 'Close' }).focus());
+      showToast('Second');
+
+      expect(getCountdownBars().map((bar) => bar.hasAttribute('data-paused'))).toEqual([
+        true,
+        true,
+      ]);
+
+      act(() => (document.activeElement as HTMLElement).blur());
+      expect(getCountdownBars().map((bar) => bar.hasAttribute('data-paused'))).toEqual([
+        false,
+        false,
+      ]);
+    });
+
+    it('ignores the hover a tap leaves behind when a toast arrives', () => {
+      const matches = Element.prototype.matches;
+      vi.spyOn(Element.prototype, 'matches').mockImplementation(function (
+        this: Element,
+        selector: string
+      ) {
+        if (selector === ':hover') return this.getAttribute('role') === 'region';
+        return matches.call(this, selector);
+      });
+      const pointer = (type: string, pointerType: string) =>
+        act(() => {
+          document.dispatchEvent(
+            Object.assign(new Event(type, { bubbles: true }), { pointerType })
+          );
+        });
+      render(<ToastRoot />);
+
+      pointer('pointerdown', 'touch');
+      showToast('First');
+      showToast('Second');
+      pointer('pointermove', 'mouse');
+      showToast('Third');
+
+      expect(getCountdownBars().map((bar) => bar.hasAttribute('data-paused'))).toEqual([
+        false,
+        false,
+        true,
+      ]);
+    });
+
+    it('keeps at most three closed toasts in the list', () => {
+      const closedToasts = Array.from({ length: 5 }, (_, index) => ({
+        id: `closed-${index}`,
+        open: false,
+      }));
+
+      const { toasts } = reducer(
+        { toasts: closedToasts },
+        { type: 'ADD_TOAST', toast: { id: 'new', open: true } }
+      );
+
+      expect(toasts.map((t) => t.id)).toEqual(['new', 'closed-0', 'closed-1', 'closed-2']);
+    });
+
+    it('moves focus to the region and keeps the other paused when one is closed by keyboard', async () => {
+      const user = userEvent.setup();
+      render(<ToastRoot />);
+
+      showToast('First');
+      showToast('Second');
+      const region = getToastRegion();
+      const secondToast = within(region).getByText('Second').closest('li')!;
+      act(() => within(secondToast).getByRole('button', { name: 'Close' }).focus());
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(within(region).queryByText('Second')).toBeNull());
+
+      expect(region.contains(document.activeElement)).toBe(true);
+      expect(getCountdownBar()?.hasAttribute('data-paused')).toBe(true);
+    });
+
+    it('keeps focus where it was when Close is clicked, and still calls its onMouseDown', async () => {
+      const user = userEvent.setup();
+      const onMouseDown = vi.fn();
+      render(
+        <ToastProvider>
+          <ToastContainer>
+            Saved
+            <ToastClose onMouseDown={onMouseDown} />
+          </ToastContainer>
+          <ToastViewport />
+        </ToastProvider>
+      );
+
+      await user.click(within(getToastRegion()).getByRole('button', { name: 'Close' }));
+
+      expect(onMouseDown).toHaveBeenCalledTimes(1);
+      expect(document.activeElement).toBe(document.body);
+    });
+
+    it('keeps the first toast’s countdown running when a second arrives', async () => {
+      render(<ToastRoot />);
+
+      const durationMs = 400;
+      showToast('First', durationMs);
+      const firstBar = getCountdownBar();
+      await act(() => sleep(durationMs / 2));
+
+      showToast('Second', 60_000);
+      expect(getCountdownBars()).toContain(firstBar);
+
+      const region = getToastRegion();
+      await act(() => sleep(durationMs * 0.75));
+      expect(within(region).queryByText('First')).toBeNull();
+      expect(within(region).getByText('Second')).toBeTruthy();
+    });
+
+    it('pauses both while either is hovered', () => {
+      render(<ToastRoot />);
+
+      showToast('First');
+      showToast('Second');
+      fireEvent.pointerMove(within(getToastRegion()).getByText('First'));
+
+      expect(getCountdownBars().map((bar) => bar.hasAttribute('data-paused'))).toEqual([
+        true,
+        true,
+      ]);
+    });
+
+    it('lets the other toast close on time after one is closed while hovered', async () => {
+      const user = userEvent.setup();
+      render(<ToastRoot />);
+
+      showToast('First', SHORT_DURATION_MS);
+      showToast('Second', 60_000);
+      const region = getToastRegion();
+      fireEvent.pointerMove(within(region).getByText('Second'));
+      const secondToast = within(region).getByText('Second').closest('li')!;
+      await user.click(within(secondToast).getByRole('button', { name: 'Close' }));
+      fireEvent.pointerLeave(region);
+
+      await waitFor(() => expect(within(region).queryByText('First')).toBeNull());
     });
   });
 

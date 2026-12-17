@@ -1,2 +1,2 @@
 export * from './use-file-drop';
-export * from './use-toast';
+export { reducer, toast, useToast, type ToasterToast } from './use-toast';
