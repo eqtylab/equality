@@ -1,6 +1,6 @@
 ---
 title: "Toast"
-description: "Auto-dismissing notification message with variants and a countdown bar showing how long it stays"
+description: "Auto-dismissing notification message with variants, a countdown bar showing how long it stays, and an id that replaces a repeated toast instead of stacking duplicates"
 ---
 
 import { ToastDemo } from "@demo/components/demo/toast";
@@ -83,7 +83,7 @@ function MyComponent() {
 
 | Name           | Description                                                                 | Type                                      | Default               | Required |
 | -------------- | --------------------------------------------------------------------------- | ----------------------------------------- | --------------------- | -------- |
-| `id`           | Replaces the toast showing with this id rather than adding another          | `string`                                  | -                     | ❌       |
+| `id`           | Replaces the toast with this id rather than adding another                  | `string`                                  | -                     | ❌       |
 | `variant`      | Visual style of the toast with default icon                                 | `default`, `danger`, `warning`, `success` | `default`             | ❌       |
 | `title`        | Title text displayed with an icon                                           | `React.ReactNode`                         | -                     | ❌       |
 | `description`  | Main message content                                                        | `React.ReactNode`                         | -                     | ❌       |
@@ -155,7 +155,7 @@ toastInstance.update({
 
 ### Replacing a Toast by ID
 
-A toast given an `id` replaces one already showing with the same `id`, restarting its countdown, rather than stacking another beside it. Use one for a message that can be raised again before the last one closes, such as a repeated failure, or one raised from an effect, which React's StrictMode runs twice in development. Use a name rather than a number, which a toast without an `id` could already have.
+A toast given an `id` replaces one already showing with the same `id`, restarting its countdown, rather than stacking another beside it. It replaces the whole toast: anything the new one leaves out, such as a `description` or `action`, is gone rather than kept from the old one. Use one for a message that can be raised again before the last one closes, such as a repeated failure, or one raised from an effect, which React's StrictMode runs twice in development. Use a name rather than a number, which a toast without an `id` could already have.
 
 ```tsx
 toast({

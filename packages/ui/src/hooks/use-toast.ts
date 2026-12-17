@@ -80,25 +80,28 @@ const cancelRemoval = (toastId: string) => {
 export const reducer = (state: State, action: Action): State => {
   switch (action.type) {
     case 'ADD_TOAST': {
-      if (state.toasts.some((t) => t.id === action.toast.id && t.open)) {
+      const replaced = state.toasts.find((t) => t.id === action.toast.id);
+      // The replaced toast's element is reused, so without a new updateCount the new toast keeps
+      // the countdown the old one spent, and closes at once if that one had run out
+      const added = replaced
+        ? { ...action.toast, updateCount: (replaced.updateCount ?? 0) + 1 }
+        : action.toast;
+
+      if (replaced?.open) {
         return {
           ...state,
-          toasts: state.toasts.map((t) =>
-            t.id === action.toast.id
-              ? { ...t, ...action.toast, updateCount: (t.updateCount ?? 0) + 1 }
-              : t
-          ),
+          toasts: state.toasts.map((t) => (t.id === added.id ? added : t)),
         };
       }
 
       // A closing toast with this id is replaced, so its pending removal would remove the new one
-      cancelRemoval(action.toast.id);
+      cancelRemoval(added.id);
       let openCount = 0;
       let closedCount = 0;
 
       return {
         ...state,
-        toasts: [action.toast, ...state.toasts.filter((t) => t.id !== action.toast.id)]
+        toasts: [added, ...state.toasts.filter((t) => t.id !== added.id)]
           .map((t) => {
             if (!t.open) return t;
             openCount += 1;
@@ -175,7 +178,7 @@ function dispatch(action: Action) {
 }
 
 type Toast = Omit<ToasterToast, 'id'> & {
-  /** Replaces the toast showing with this id rather than adding another */
+  /** Replaces the toast with this id rather than adding another */
   id?: string;
 };
 

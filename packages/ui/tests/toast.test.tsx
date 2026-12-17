@@ -36,6 +36,19 @@ const showToast = (title: string, duration?: number) => {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const mockExitAnimation = () => {
+  const getComputedStyle = window.getComputedStyle.bind(window);
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+    const style = getComputedStyle(element, pseudo);
+    const state = element.getAttribute('data-state');
+    if (element.tagName !== 'LI' || !state) return style;
+    return {
+      animationName: state === 'closed' ? 'toast-out' : 'toast-in',
+      display: 'flex',
+    } as CSSStyleDeclaration;
+  });
+};
+
 describe('ToastRoot', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -164,6 +177,49 @@ describe('ToastRoot', () => {
       expect(getCountdownBar()).not.toBe(firstBar);
     });
 
+    it('keeps nothing of the toast it replaces', () => {
+      const { result } = renderHook(() => useToast());
+      act(() => {
+        toast({
+          id: 'sync',
+          title: 'Sync Failed',
+          description: 'The server did not respond',
+          variant: 'danger',
+          duration: Infinity,
+        });
+      });
+      act(() => {
+        toast({ id: 'sync', title: 'Synced' });
+      });
+
+      const synced = result.current.toasts.find((t) => t.id === 'sync');
+      expect(synced).toMatchObject({ title: 'Synced', open: true });
+      expect(synced?.description).toBeUndefined();
+      expect(synced?.variant).toBeUndefined();
+      expect(synced?.duration).toBeUndefined();
+    });
+
+    it('counts down in full after replacing a toast that ran out and is still closing', async () => {
+      mockExitAnimation();
+      render(<ToastRoot />);
+
+      act(() => {
+        toast({ id: 'sync', title: 'Sync Failed', duration: SHORT_DURATION_MS });
+      });
+      await waitFor(() =>
+        expect(within(getToastRegion()).getByText('Sync Failed').closest('li')?.dataset.state).toBe(
+          'closed'
+        )
+      );
+      act(() => {
+        toast({ id: 'sync', title: 'Sync Failed Again', duration: SHORT_DURATION_MS });
+      });
+      await act(() => sleep(SHORT_DURATION_MS / 2));
+
+      const replacement = within(getToastRegion()).getByText('Sync Failed Again').closest('li');
+      expect(replacement?.dataset.state).toBe('open');
+    });
+
     it('keeps the replaced toast where it was among the others', () => {
       const { toasts } = reducer(
         {
@@ -284,16 +340,7 @@ describe('ToastRoot', () => {
     });
 
     it('lets a closing toast finish its exit animation', async () => {
-      const getComputedStyle = window.getComputedStyle.bind(window);
-      vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
-        const style = getComputedStyle(element, pseudo);
-        const state = element.getAttribute('data-state');
-        if (element.tagName !== 'LI' || !state) return style;
-        return {
-          animationName: state === 'closed' ? 'toast-out' : 'toast-in',
-          display: 'flex',
-        } as CSSStyleDeclaration;
-      });
+      mockExitAnimation();
       render(<ToastRoot />);
 
       let instance!: ReturnType<typeof toast>;
