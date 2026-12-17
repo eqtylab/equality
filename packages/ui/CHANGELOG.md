@@ -2,6 +2,17 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.4.1 - 2026-12-17
+
+### Added
+
+- `toast()` takes an optional `id`. A toast with the `id` of one showing replaces it in place and
+  restarts its countdown, rather than stacking another beside it; one with the `id` of a toast
+  still closing takes its place with a full countdown. Unlike `update`, it replaces the whole
+  toast, so a `description` or `action` it leaves out is not kept from the old one. Use it for a
+  message that can be raised again before the last one closes, such as a repeated failure, or one
+  raised from an effect, which React's StrictMode runs twice in development.
+
 ## 7.4.0 - 2026-12-17
 
 ### Changed

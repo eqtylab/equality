@@ -72,15 +72,36 @@ const addToRemoveQueue = (toastId: string) => {
   toastTimeouts.set(toastId, timeout);
 };
 
+const cancelRemoval = (toastId: string) => {
+  clearTimeout(toastTimeouts.get(toastId));
+  toastTimeouts.delete(toastId);
+};
+
 export const reducer = (state: State, action: Action): State => {
   switch (action.type) {
     case 'ADD_TOAST': {
+      const replaced = state.toasts.find((t) => t.id === action.toast.id);
+      // The replaced toast's element is reused, so without a new updateCount the new toast keeps
+      // the countdown the old one spent, and closes at once if that one had run out
+      const added = replaced
+        ? { ...action.toast, updateCount: (replaced.updateCount ?? 0) + 1 }
+        : action.toast;
+
+      if (replaced?.open) {
+        return {
+          ...state,
+          toasts: state.toasts.map((t) => (t.id === added.id ? added : t)),
+        };
+      }
+
+      // A closing toast with this id is replaced, so its pending removal would remove the new one
+      cancelRemoval(added.id);
       let openCount = 0;
       let closedCount = 0;
 
       return {
         ...state,
-        toasts: [action.toast, ...state.toasts]
+        toasts: [added, ...state.toasts.filter((t) => t.id !== added.id)]
           .map((t) => {
             if (!t.open) return t;
             openCount += 1;
@@ -156,10 +177,13 @@ function dispatch(action: Action) {
   });
 }
 
-type Toast = Omit<ToasterToast, 'id'>;
+type Toast = Omit<ToasterToast, 'id'> & {
+  /** Replaces the toast with this id rather than adding another */
+  id?: string;
+};
 
-function toast({ ...props }: Toast) {
-  const id = genId();
+function toast({ id: givenId, ...props }: Toast) {
+  const id = givenId ?? genId();
 
   const update = (props: ToasterToast) =>
     dispatch({

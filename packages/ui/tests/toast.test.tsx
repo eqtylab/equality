@@ -36,6 +36,19 @@ const showToast = (title: string, duration?: number) => {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const mockExitAnimation = () => {
+  const getComputedStyle = window.getComputedStyle.bind(window);
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+    const style = getComputedStyle(element, pseudo);
+    const state = element.getAttribute('data-state');
+    if (element.tagName !== 'LI' || !state) return style;
+    return {
+      animationName: state === 'closed' ? 'toast-out' : 'toast-in',
+      display: 'flex',
+    } as CSSStyleDeclaration;
+  });
+};
+
 describe('ToastRoot', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -146,6 +159,111 @@ describe('ToastRoot', () => {
     });
   });
 
+  describe('a toast with an id', () => {
+    it('replaces the toast showing with that id, restarting its countdown', () => {
+      render(<ToastRoot />);
+
+      act(() => {
+        toast({ id: 'saved', title: 'Saving', duration: 60_000 });
+      });
+      const firstBar = getCountdownBar();
+      act(() => {
+        toast({ id: 'saved', title: 'Saved', duration: 60_000 });
+      });
+
+      const region = getToastRegion();
+      expect(within(region).queryByText('Saving')).toBeNull();
+      expect(within(region).getAllByText('Saved')).toHaveLength(1);
+      expect(getCountdownBar()).not.toBe(firstBar);
+    });
+
+    it('keeps nothing of the toast it replaces', () => {
+      const { result } = renderHook(() => useToast());
+      act(() => {
+        toast({
+          id: 'sync',
+          title: 'Sync Failed',
+          description: 'The server did not respond',
+          variant: 'danger',
+          duration: Infinity,
+        });
+      });
+      act(() => {
+        toast({ id: 'sync', title: 'Synced' });
+      });
+
+      const synced = result.current.toasts.find((t) => t.id === 'sync');
+      expect(synced).toMatchObject({ title: 'Synced', open: true });
+      expect(synced?.description).toBeUndefined();
+      expect(synced?.variant).toBeUndefined();
+      expect(synced?.duration).toBeUndefined();
+    });
+
+    it('counts down in full after replacing a toast that ran out and is still closing', async () => {
+      mockExitAnimation();
+      render(<ToastRoot />);
+
+      act(() => {
+        toast({ id: 'sync', title: 'Sync Failed', duration: SHORT_DURATION_MS });
+      });
+      await waitFor(() =>
+        expect(within(getToastRegion()).getByText('Sync Failed').closest('li')?.dataset.state).toBe(
+          'closed'
+        )
+      );
+      act(() => {
+        toast({ id: 'sync', title: 'Sync Failed Again', duration: SHORT_DURATION_MS });
+      });
+      await act(() => sleep(SHORT_DURATION_MS / 2));
+
+      const replacement = within(getToastRegion()).getByText('Sync Failed Again').closest('li');
+      expect(replacement?.dataset.state).toBe('open');
+    });
+
+    it('keeps the replaced toast where it was among the others', () => {
+      const { toasts } = reducer(
+        {
+          toasts: [
+            { id: 'newer', open: true },
+            { id: 'saved', open: true, title: 'Saving' },
+          ],
+        },
+        { type: 'ADD_TOAST', toast: { id: 'saved', open: true, title: 'Saved' } }
+      );
+
+      expect(toasts.map((t) => [t.id, t.title])).toEqual([
+        ['newer', undefined],
+        ['saved', 'Saved'],
+      ]);
+    });
+
+    it('takes the place of a closing toast with that id', () => {
+      const { toasts } = reducer(
+        { toasts: [{ id: 'saved', open: false, title: 'Saving' }] },
+        { type: 'ADD_TOAST', toast: { id: 'saved', open: true, title: 'Saved' } }
+      );
+
+      expect(toasts.map((t) => [t.id, t.title, t.open])).toEqual([['saved', 'Saved', true]]);
+    });
+
+    it('stays after the closing toast it replaced would have been removed', () => {
+      vi.useFakeTimers();
+      try {
+        const { result } = renderHook(() => useToast());
+        act(() => toast({ id: 'uploaded', title: 'Uploading' }).dismiss());
+        act(() => {
+          toast({ id: 'uploaded', title: 'Uploaded' });
+        });
+        act(() => vi.advanceTimersByTime(1_000_000));
+
+        const uploaded = result.current.toasts.filter((t) => t.id === 'uploaded');
+        expect(uploaded.map((t) => [t.title, t.open])).toEqual([['Uploaded', true]]);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
   describe('auto-dismiss', () => {
     it('dismisses a toast once its duration elapses', async () => {
       render(<ToastRoot />);
@@ -222,16 +340,7 @@ describe('ToastRoot', () => {
     });
 
     it('lets a closing toast finish its exit animation', async () => {
-      const getComputedStyle = window.getComputedStyle.bind(window);
-      vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
-        const style = getComputedStyle(element, pseudo);
-        const state = element.getAttribute('data-state');
-        if (element.tagName !== 'LI' || !state) return style;
-        return {
-          animationName: state === 'closed' ? 'toast-out' : 'toast-in',
-          display: 'flex',
-        } as CSSStyleDeclaration;
-      });
+      mockExitAnimation();
       render(<ToastRoot />);
 
       let instance!: ReturnType<typeof toast>;
