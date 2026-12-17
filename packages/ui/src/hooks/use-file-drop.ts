@@ -4,20 +4,21 @@ import {
   carriesFiles,
   dragStatusFor,
   IDLE,
-  sortFiles,
+  sortDrop,
   type DropZoneDragStatus,
   type FileAcceptOptions,
   type FilesHandler,
+  type SortedFiles,
 } from '@/lib/file-accept';
 
 /**
- * Makes `target` a drop target for files, handing each drop to `onFiles` in one go. Returns what
- * the file being dragged over it would do if dropped. Pass `enabled: false` to leave drags to
- * something else, such as a larger target the element sits in.
+ * Makes `target` a drop target for files, handing each drop to `onFiles` in one go, once any folder
+ * in it has been read. Returns what the file being dragged over it would do if dropped. Pass
+ * `enabled: false` to leave drags to something else, such as a larger target the element sits in.
  */
 export const useFileDrop = (
   target: RefObject<EventTarget | null>,
-  { accept, multiple = false, typeErrorMessage }: FileAcceptOptions,
+  { accept, multiple = false, directory = false, typeErrorMessage }: FileAcceptOptions,
   onFiles: FilesHandler,
   enabled = true
 ): DropZoneDragStatus => {
@@ -32,9 +33,11 @@ export const useFileDrop = (
     const element = target.current;
     if (!element || !enabled) return;
 
-    const options = { accept, multiple, typeErrorMessage };
+    const options = { accept, multiple, directory, typeErrorMessage };
     // Enter and leave fire for every element crossed; without the count the status flickers
     let depth = 0;
+    // A folder takes time to read, so its files can arrive after a newer drop or after the cleanup
+    let latestDrop = 0;
 
     const handlers: Record<string, (event: DragEvent) => void> = {
       dragenter: (event) => {
@@ -70,19 +73,26 @@ export const useFileDrop = (
 
         // Also tells any target this one is nested in that the drop has been dealt with
         event.preventDefault();
-        onFilesRef.current(sortFiles(Array.from(event.dataTransfer!.files), options));
+        const drop = ++latestDrop;
+        const deliver = (files: SortedFiles) => {
+          if (drop === latestDrop) onFilesRef.current(files);
+        };
+        const sorted = sortDrop(event.dataTransfer!, options);
+        if (sorted instanceof Promise) void sorted.then(deliver);
+        else deliver(sorted);
       },
     };
 
     for (const [type, handler] of Object.entries(handlers))
       element.addEventListener(type, handler as EventListener);
     return () => {
+      latestDrop += 1;
       setStatus(IDLE);
       for (const [type, handler] of Object.entries(handlers)) {
         element.removeEventListener(type, handler as EventListener);
       }
     };
-  }, [target, enabled, accept, multiple, typeErrorMessage]);
+  }, [target, enabled, accept, multiple, directory, typeErrorMessage]);
 
   return status;
 };

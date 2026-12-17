@@ -1,6 +1,6 @@
 ---
 title: "Drop Zone"
-description: "A drag-and-drop file upload box, or dropzone, for uploading or attaching files. Includes the useFileDrop hook, for making a whole page (or any element) a file drop target, and sortFiles, for checking pasted files"
+description: "A drag-and-drop upload box, or dropzone, for uploading or attaching files or a whole folder. Includes the useFileDrop hook, for making a whole page (or any element) a file drop target, and sortFiles, for checking pasted files"
 ---
 
 import { DropZone, ToastRoot } from "@eqtylab/equality";
@@ -8,7 +8,7 @@ import { DropZoneDemo } from "@demo/components/demo/drop-zone";
 
 ## Overview
 
-`DropZone` is a box that files can be dragged onto, with a button that opens the file picker. Use it wherever a user uploads, imports, or attaches a file.
+`DropZone` is a box that files or folders can be dragged onto, with a button that opens the file picker. Use it wherever a user uploads, imports, or attaches a file or folder.
 
 When a file is dragged over the zone, it shows whether the drop would be taken. Each drop or pick is handed to `onFiles` once, with the files that match `accept` and, if any don't, a `rejection` message to give feedback to the user. The zone shows a rejection only while the drag is over it, so always show the one `onFiles` receives using a [`Toast`](/components/toast).
 
@@ -36,7 +36,7 @@ Basic usage with required properties:
 
 ### Default
 
-Takes one file of any type. Dropping several at once is refused with "Drop one file at a time."
+Takes one file of any type. Dropping several at once is refused with "Drop one file at a time.", and dropping a folder with "Drop a file, not a folder."
 
 <DropZoneDemo client:only="react" />
 
@@ -64,7 +64,7 @@ Always list both the extensions and the MIME types for each format, such as `.js
 
 ### Multiple Files
 
-Set `multiple` to take several files in one drop or pick. Files that don't match `accept` are left out of `accepted`, and `rejection` explains them; the rest still arrive.
+Set `multiple` to take several files in one drop or pick. Folders can be dropped too, in any mix with files, and arrive as [the files inside them](#folders). The picker still opens a file chooser, as a browser's picker takes either files or a folder. Files that don't match `accept` are left out of `accepted`, and `rejection` explains them; the rest still arrive.
 
 <DropZoneDemo client:only="react" variant="multiple" />
 
@@ -72,9 +72,66 @@ Set `multiple` to take several files in one drop or pick. Files that don't match
 
 ```tsx
 <DropZone
-  title="Drag files here"
+  title="Drag files or folders here"
   uploadButtonLabel="Choose Files"
   multiple
+  onFiles={handleFiles}
+/>
+```
+
+### Folders
+
+Set `directory` to let users select a folder to upload. The button opens a folder picker, and its label becomes "Choose Folder". Loose files are refused with "Drop a folder, not separate files.", and several folders with "Drop one folder at a time."
+
+<DropZoneDemo client:only="react" variant="directory" />
+
+#### Usage
+
+```tsx
+<DropZone
+  title="Drag a folder here"
+  directory
+  onFiles={({ accepted, rejection }) => {
+    if (rejection) showError(rejection);
+    const form = new FormData();
+    for (const file of accepted) {
+      // As the field name, since many servers strip folders from a file's name
+      form.append(file.webkitRelativePath, file);
+    }
+    upload(form);
+  }}
+/>
+```
+
+#### How Folders Are Read
+
+This applies to `directory` zones and to folders dropped on a `multiple` zone:
+
+- `accepted` is a flat list of every file in the folder and its subfolders, each are checked against `accept`.
+- Each file's `webkitRelativePath` starts with the folder's name, such as `my-skill/docs/intro.md`, whether dropped or picked. Loose files have `""`.
+- Hidden files such as `.env.example` and `.claude/` are included. Filter `accepted` before uploading if they may likely hold secrets, `.git` history, or other undesirable content.
+- System files are silently left out, from loose drops too: `.DS_Store`, `Thumbs.db`, `desktop.ini`, and names starting with `._`.
+- A folder with nothing but system files or empty subfolders sets `rejection` to "This folder is empty."
+- If any file can't be read, the whole drop is refused with "Some files in this folder couldn't be read."
+
+A dropped folder is read before `onFiles` is called, so a large one arrives a moment late. If the zone is disabled, unmounted, or takes another drop in the meantime, the first drop is discarded.
+
+Browsers can't tell a folder from a file mid-drag, so a zone that doesn't take folders shows the drag as accepted, then refuses it on drop.
+
+### Disabled
+
+Set `disabled` when a zone shouldn't be used. A file dragged over it shows the "not allowed" cursor and can't be dropped. A [page-wide drop target](#page-wide-drop-target) around the zone won't receive it either.
+
+A zone given a `dragStatus` leaves drops to the target that drives it, so turn that target off too.
+
+<DropZoneDemo client:only="react" variant="disabled" />
+
+#### Usage
+
+```tsx
+<DropZone
+  title="Drag a file here"
+  disabled={isUploading}
   onFiles={handleFiles}
 />
 ```
@@ -109,7 +166,7 @@ The zone sets these itself during a drag. They are shown here with `dragStatus`.
 
 To take a file dropped anywhere on the page, make the window the drop target with `useFileDrop` and pass the status it returns to a `DropZone` as `dragStatus`. A zone given a `dragStatus` stops tracking drags itself, instead showing the status it's passed, and drops go to the `useFileDrop` that produced it.
 
-`useFileDrop` takes a ref to the target, the same `accept`, `multiple`, and `typeErrorMessage` options as `DropZone`, the `onFiles` handler, and an optional `enabled` flag. While a drag is over a target nested inside another, only the inner one responds: the outer one's status is `idle`, and it isn't handed the drop.
+`useFileDrop` takes a ref to the target, the same `accept`, `multiple`, `directory`, and `typeErrorMessage` options as `DropZone`, the `onFiles` handler, and an optional `enabled` flag. While a drag is over a target nested inside another, only the inner one responds: the outer one's status is `idle`, and it isn't handed the drop.
 
 ```tsx
 import { useEffect, useRef } from "react";
@@ -160,16 +217,18 @@ window.addEventListener("paste", (event) => {
 
 ## Props
 
-| Name                | Description                                                                        | Type                                                                           | Default                             | Required |
-| ------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------- | -------- |
-| `onFiles`           | Called once per drop or pick with the files that match and why any others don't    | `(files: { accepted: File[]; rejection: string \| null }) => void`             | —                                   | ✅       |
-| `title`             | The main prompt. Screen readers read it as the button's description                | `ReactNode`                                                                    | —                                   | ✅       |
-| `description`       | Supporting text below the prompt, such as the file types taken                     | `ReactNode`                                                                    | —                                   | ❌       |
-| `accept`            | Extensions and MIME types to take. List both for each format                       | `string`                                                                       | —                                   | ❌       |
-| `multiple`          | Take several files at once. Otherwise more than one is refused                     | `boolean`                                                                      | `false`                             | ❌       |
-| `typeErrorMessage`  | Shown when a file doesn't match `accept`                                           | `string`                                                                       | `"This file type isn't supported."` | ❌       |
-| `showUploadButton`  | Show the file picker button and make the whole zone open the picker                | `boolean`                                                                      | `true`                              | ❌       |
-| `uploadButtonLabel` | The picker button's label and accessible name                                      | `string`                                                                       | `"Choose File"`                     | ❌       |
-| `dragStatus`        | Drive the drag state from outside. The zone then leaves drops to whoever drives it | `{ kind: "idle" }`, `{ kind: "accept" }`, `{ kind: "reject"; reason: string }` | —                                   | ❌       |
+| Name                | Description                                                                        | Type                                                                           | Default                                                | Required |
+| ------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ | -------- |
+| `onFiles`           | Called once per drop or pick with the files that match and why any others don't    | `(files: { accepted: File[]; rejection: string \| null }) => void`             | —                                                      | ✅       |
+| `title`             | The main prompt. Screen readers read it as the button's description                | `ReactNode`                                                                    | —                                                      | ✅       |
+| `description`       | Supporting text below the prompt, such as the file types taken                     | `ReactNode`                                                                    | —                                                      | ❌       |
+| `accept`            | Extensions and MIME types to take. List both for each format                       | `string`                                                                       | —                                                      | ❌       |
+| `multiple`          | Take several files at once, and the files inside any folder dropped                | `boolean`                                                                      | `false`                                                | ❌       |
+| `directory`         | Take one folder, and open a folder chooser from the button. Implies `multiple`     | `boolean`                                                                      | `false`                                                | ❌       |
+| `typeErrorMessage`  | Shown when a file doesn't match `accept`                                           | `string`                                                                       | `"This file type isn't supported."`                    | ❌       |
+| `showUploadButton`  | Show the file picker button and make the whole zone open the picker                | `boolean`                                                                      | `true`                                                 | ❌       |
+| `uploadButtonLabel` | The picker button's label and accessible name                                      | `string`                                                                       | `"Choose File"`, or `"Choose Folder"` with `directory` | ❌       |
+| `dragStatus`        | Drive the drag state from outside. The zone then leaves drops to whoever drives it | `{ kind: "idle" }`, `{ kind: "accept" }`, `{ kind: "reject"; reason: string }` | —                                                      | ❌       |
+| `disabled`          | Block drags and drops, ignore clicks, and dim the zone                             | `boolean`                                                                      | `false`                                                | ❌       |
 
 <ToastRoot client:only="react" />

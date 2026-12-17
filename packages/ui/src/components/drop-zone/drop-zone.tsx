@@ -1,10 +1,12 @@
-import { useId, useRef, type ReactNode } from 'react';
-import { CircleAlert, Upload } from 'lucide-react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { CircleAlert, FolderOpen, Upload } from 'lucide-react';
 
 import { Button } from '@/components/button/button';
 import styles from '@/components/drop-zone/drop-zone.module.css';
 import { useFileDrop } from '@/hooks/use-file-drop';
 import {
+  carriesFiles,
+  IDLE,
   sortFiles,
   type DropZoneDragStatus,
   type FileAcceptOptions,
@@ -21,10 +23,12 @@ export interface DropZoneProps extends FileAcceptOptions {
   description?: ReactNode;
   /** Show a button that opens the file picker; the whole zone becomes clickable too. Without it the zone can't be used from the keyboard */
   showUploadButton?: boolean;
-  /** The picker button's label, which is also its accessible name */
+  /** The picker button's label, which is also its accessible name. @default "Choose File", or "Choose Folder" with `directory` */
   uploadButtonLabel?: string;
   /** Drive the drag state from outside, when something larger than the zone, such as the whole page, takes the drop. Left unset, the zone tracks and takes drags over itself */
   dragStatus?: DropZoneDragStatus;
+  /** Block drags and drops, ignore clicks and dim the zone, such as while an upload is in progress. With `dragStatus` set, drops are still left to whoever drives it */
+  disabled?: boolean;
   className?: string;
 }
 
@@ -34,12 +38,14 @@ const DropZone = ({
   onFiles,
   accept,
   multiple = false,
+  directory = false,
   typeErrorMessage,
   title,
   description,
   showUploadButton = true,
-  uploadButtonLabel = 'Choose File',
+  uploadButtonLabel = directory ? 'Choose Folder' : 'Choose File',
   dragStatus: controlledStatus,
+  disabled = false,
   className,
 }: DropZoneProps) => {
   const zone = useRef<HTMLDivElement>(null);
@@ -47,9 +53,34 @@ const DropZone = ({
   const id = useId();
   const titleId = `${id}-title`;
   const descriptionId = `${id}-description`;
-  const options = { accept, multiple, typeErrorMessage };
-  const ownStatus = useFileDrop(zone, options, onFiles, controlledStatus === undefined);
-  const status = controlledStatus ?? ownStatus;
+  const options = { accept, multiple, directory, typeErrorMessage };
+  const ownStatus = useFileDrop(
+    zone,
+    options,
+    onFiles,
+    controlledStatus === undefined && !disabled
+  );
+  const blocksDrops = disabled && controlledStatus === undefined;
+  useEffect(() => {
+    const element = zone.current;
+    if (!element || !blocksDrops) return;
+
+    // Left alone, the browser opens a file dropped here, which can replace the app mid-upload
+    const block = (event: DragEvent) => {
+      if (!carriesFiles(event.dataTransfer) || event.defaultPrevented) return;
+      event.preventDefault();
+      event.dataTransfer!.dropEffect = 'none';
+    };
+    // Not React's onDragOver and so on: those run after a target the zone sits in has taken the drag
+    const types = ['dragenter', 'dragover', 'drop'] as const;
+    for (const type of types) element.addEventListener(type, block);
+    return () => {
+      for (const type of types) element.removeEventListener(type, block);
+    };
+  }, [blocksDrops]);
+
+  const status = disabled ? IDLE : (controlledStatus ?? ownStatus);
+  const PickerIcon = directory ? FolderOpen : Upload;
 
   const rejection = status.kind === 'reject' ? status.reason : null;
 
@@ -62,9 +93,11 @@ const DropZone = ({
         className
       )}
       data-drag-status={status.kind}
+      data-disabled={disabled ? '' : undefined}
       data-slot="drop-zone"
       onClick={(event) => {
-        if (!showUploadButton || (event.target as Element).closest(INTERACTIVE)) return;
+        if (disabled || !showUploadButton) return;
+        if ((event.target as Element).closest(INTERACTIVE)) return;
         input.current?.click();
       }}
     >
@@ -75,7 +108,7 @@ const DropZone = ({
 
       <div className={styles['prompt']}>
         <div className={styles['icon']}>
-          {rejection ? <CircleAlert aria-hidden="true" /> : <Upload aria-hidden="true" />}
+          {rejection ? <CircleAlert aria-hidden="true" /> : <PickerIcon aria-hidden="true" />}
         </div>
         <p id={titleId} className={styles['title']}>
           {rejection ?? title}
@@ -93,7 +126,8 @@ const DropZone = ({
             type="button"
             variant="primary"
             size="sm"
-            prefix={<Upload />}
+            prefix={<PickerIcon />}
+            disabled={disabled}
             aria-describedby={description ? `${titleId} ${descriptionId}` : titleId}
             onClick={() => input.current?.click()}
           >
@@ -104,13 +138,18 @@ const DropZone = ({
             ref={input}
             type="file"
             accept={accept}
-            multiple={multiple}
+            // Safari's folder chooser takes several folders when this is set
+            multiple={multiple && !directory}
+            // Spread, as React's types don't have it
+            {...(directory && { webkitdirectory: '' })}
+            disabled={disabled}
             className={styles['input']}
             tabIndex={-1}
             aria-hidden="true"
             onChange={(event) => {
               const files = Array.from(event.target.files ?? []);
-              if (files.length > 0) onFiles(sortFiles(files, options));
+              // A change with no files is an empty folder, which needs its message
+              if (files.length > 0 || directory) onFiles(sortFiles(files, options));
               // Without this, picking the same file again fires no change event
               event.target.value = '';
             }}
