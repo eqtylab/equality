@@ -6,17 +6,20 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
 
 ### Changed
 
-- Up to two toasts show at once, 8px apart, with the newest nearest the screen edge. A third
-  replaces the oldest. Before, each new toast replaced the one showing. The toast already showing
-  moves aside and keeps its countdown when a second one arrives, and hovering or focusing either
-  toast pauses both.
+- Up to three toasts show at once, 8px apart, with the newest nearest the screen edge. Before, each
+  new toast replaced the one showing. A fourth toast closes the oldest one still showing, which
+  plays its exit animation; a toast already closing doesn't count. Toasts already showing move
+  aside and keep their countdowns when another arrives, and hovering or focusing any toast pauses
+  them all. A toast that appears while the pointer or focus is on another starts paused.
 
 ### Fixed
 
 - Clicking a toast's close or action button no longer moves focus into the toast. Before, closing
   a toast with the mouse left focus on the notifications region, so a toast still showing stayed
   paused until something else on the page was clicked. Keyboard focus still moves to the region
-  when its toast closes.
+  when its toast closes. An `onMouseDown` passed to `ToastClose` or `ToastAction` still runs.
+- A dismissed toast leaves the toast list once its exit animation ends. Before, it stayed in the
+  list for about 16 minutes.
 
 ## 7.3.5 - 2026-12-15
 
