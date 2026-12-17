@@ -13,5 +13,12 @@ export * from './hooks';
 /* LIB */
 export { ELEVATION } from './lib/elevations';
 export type { Elevation } from './lib/elevations';
+export { sortFiles } from './lib/file-accept';
+export type {
+  DropZoneDragStatus,
+  FileAcceptOptions,
+  FilesHandler,
+  SortedFiles,
+} from './lib/file-accept';
 export { CODE_BLOCK_ATTRIBUTE, scheduleHighlight } from './lib/highlight';
 export { cn } from './lib/utils';

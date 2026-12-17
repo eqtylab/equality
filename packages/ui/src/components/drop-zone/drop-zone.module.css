@@ -1,0 +1,162 @@
+@reference '../../theme/theme.module.css';
+
+/* Component values: the ring's 6px spread, the wash and tint percentages, and the 8px/6px dash
+   are the drag feedback itself, and no decision names one. */
+
+/* Colours are picked by APCA contrast in both themes; check a replacement in both before swapping.
+   --color-border is under Lc 10 on dark surfaces and --color-brand-primary about Lc 30 on light
+   ones, so the edge reads the tertiary text colour and the accept state the focus ring's. */
+
+/* Opaque, so the zone looks the same in a dialog as over a page scrim */
+.drop-zone {
+  @apply relative flex flex-col items-center justify-center gap-4;
+  @apply px-4 py-8;
+  @apply rounded-lg border-2 border-dashed;
+  @apply bg-background-raised border-text-tertiary text-text-primary;
+  box-shadow: 0 0 0 0 transparent;
+  transition:
+    border-color 150ms ease,
+    box-shadow 250ms ease-out;
+}
+
+.drop-zone--picker {
+  @apply cursor-pointer;
+}
+
+/* inset -2px reaches under the border, which turns transparent while a drag is accepted */
+.drop-zone::before {
+  content: '';
+  @apply pointer-events-none absolute opacity-0;
+  inset: -2px;
+  border-radius: inherit;
+  background-color: var(--color-focus-ring);
+  transition: opacity 150ms ease;
+}
+
+.drop-zone[data-drag-status='accept'] {
+  @apply border-transparent;
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-focus-ring) 20%, transparent);
+}
+
+/* A zone that mounts mid-drag is already accepting: without this its ring appears at full size */
+@starting-style {
+  .drop-zone[data-drag-status='accept'] {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.drop-zone[data-drag-status='accept']::before {
+  opacity: 0.08;
+}
+
+.drop-zone[data-drag-status='reject'] {
+  border-color: var(--color-text-danger);
+}
+
+.input,
+.announcement {
+  @apply sr-only;
+}
+
+.prompt {
+  @apply flex flex-col items-center gap-2 text-center;
+}
+
+.icon {
+  @apply rounded-full p-3;
+  background-color: color-mix(in oklab, var(--color-text-primary) 10%, transparent);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    translate 150ms ease;
+}
+
+.icon svg {
+  @apply size-5;
+}
+
+.drop-zone[data-drag-status='accept'] .icon {
+  color: var(--color-focus-ring);
+  background-color: color-mix(in oklab, var(--color-focus-ring) 15%, transparent);
+  translate: 0 -2px;
+}
+
+/* The message itself stays in the primary text colour: danger text is about Lc 40 on dark surfaces */
+.drop-zone[data-drag-status='reject'] .icon {
+  color: var(--color-text-danger);
+  background-color: color-mix(in oklab, var(--color-text-danger) 15%, transparent);
+}
+
+.title {
+  @apply text-sm font-medium;
+}
+
+.picker {
+  @apply flex items-center gap-2;
+}
+
+.or {
+  @apply text-sm font-medium;
+}
+
+.description {
+  @apply text-text-secondary text-balance text-center text-sm;
+}
+
+/* A CSS dashed border can't move, so an SVG outline is drawn over the real one. Absolute children
+   sit inside the border, so the box reaches 1px into the 2px border and the rect's 2px stroke,
+   centred on that edge, covers it. Change the border width and these offsets must follow. */
+.active-border {
+  @apply pointer-events-none absolute overflow-visible opacity-0;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  transition: opacity 150ms ease;
+}
+
+.active-border rect {
+  fill: none;
+  stroke: var(--color-focus-ring);
+  stroke-width: 2px;
+  stroke-dasharray: 8px 6px;
+  animation: drop-zone-march 600ms linear infinite;
+}
+
+.drop-zone[data-drag-status='accept'] .active-border {
+  @apply opacity-100;
+}
+
+/* One dash and gap (8 + 6) per cycle, or the loop jumps */
+@keyframes drop-zone-march {
+  to {
+    stroke-dashoffset: -14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .active-border rect {
+    animation: none;
+  }
+
+  .drop-zone[data-drag-status='accept'] .icon {
+    translate: none;
+  }
+
+  /* The ring stays at full size, so it only fades in and out */
+  .drop-zone {
+    box-shadow: 0 0 0 6px transparent;
+  }
+
+  @starting-style {
+    .drop-zone[data-drag-status='accept'] {
+      box-shadow: 0 0 0 6px transparent;
+    }
+  }
+}
+
+/* System colours replace the theme's here, and an SVG stroke isn't replaced for us */
+@media (forced-colors: active) {
+  .active-border rect {
+    stroke: Highlight;
+  }
+}

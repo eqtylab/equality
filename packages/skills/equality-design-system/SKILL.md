@@ -128,7 +128,6 @@ Verified absent — do not go hunting:
 - Carousel
 - Rating
 - Resizable panels
-- File upload/dropzone
 - Rich text editor
 - Colour picker
 - Tree view
