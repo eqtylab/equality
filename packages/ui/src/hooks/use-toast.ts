@@ -76,16 +76,23 @@ export const reducer = (state: State, action: Action): State => {
   switch (action.type) {
     case 'ADD_TOAST': {
       let openCount = 0;
+      let closedCount = 0;
 
       return {
         ...state,
-        toasts: [action.toast, ...state.toasts].map((t) => {
-          if (!t.open) return t;
-          openCount += 1;
-          if (openCount <= TOAST_LIMIT) return t;
-          addToRemoveQueue(t.id);
-          return { ...t, open: false };
-        }),
+        toasts: [action.toast, ...state.toasts]
+          .map((t) => {
+            if (!t.open) return t;
+            openCount += 1;
+            if (openCount <= TOAST_LIMIT) return t;
+            addToRemoveQueue(t.id);
+            return { ...t, open: false };
+          })
+          .filter((t) => {
+            if (t.open) return true;
+            closedCount += 1;
+            return closedCount <= TOAST_LIMIT;
+          }),
       };
     }
 

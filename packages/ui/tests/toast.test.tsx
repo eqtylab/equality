@@ -18,7 +18,7 @@ import {
   ToastProvider,
   ToastViewport,
 } from '@/components/toast/toast-components';
-import { toast, useToast } from '@/hooks/use-toast';
+import { reducer, toast, useToast } from '@/hooks/use-toast';
 
 const SHORT_DURATION_MS = 50;
 const LONGER_THAN_DURATION_MS = SHORT_DURATION_MS * 4;
@@ -308,6 +308,50 @@ describe('ToastRoot', () => {
         false,
         false,
       ]);
+    });
+
+    it('ignores the hover a tap leaves behind when a toast arrives', () => {
+      const matches = Element.prototype.matches;
+      vi.spyOn(Element.prototype, 'matches').mockImplementation(function (
+        this: Element,
+        selector: string
+      ) {
+        if (selector === ':hover') return this.getAttribute('role') === 'region';
+        return matches.call(this, selector);
+      });
+      const pointer = (type: string, pointerType: string) =>
+        act(() => {
+          document.dispatchEvent(
+            Object.assign(new Event(type, { bubbles: true }), { pointerType })
+          );
+        });
+      render(<ToastRoot />);
+
+      pointer('pointerdown', 'touch');
+      showToast('First');
+      showToast('Second');
+      pointer('pointermove', 'mouse');
+      showToast('Third');
+
+      expect(getCountdownBars().map((bar) => bar.hasAttribute('data-paused'))).toEqual([
+        false,
+        false,
+        true,
+      ]);
+    });
+
+    it('keeps at most three closed toasts in the list', () => {
+      const closedToasts = Array.from({ length: 5 }, (_, index) => ({
+        id: `closed-${index}`,
+        open: false,
+      }));
+
+      const { toasts } = reducer(
+        { toasts: closedToasts },
+        { type: 'ADD_TOAST', toast: { id: 'new', open: true } }
+      );
+
+      expect(toasts.map((t) => t.id)).toEqual(['new', 'closed-0', 'closed-1', 'closed-2']);
     });
 
     it('moves focus to the region and keeps the other paused when one is closed by keyboard', async () => {

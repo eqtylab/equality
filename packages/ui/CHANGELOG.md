@@ -10,7 +10,8 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
   new toast replaced the one showing. A fourth toast closes the oldest one still showing, which
   plays its exit animation; a toast already closing doesn't count. Toasts already showing move
   aside and keep their countdowns when another arrives, and hovering or focusing any toast pauses
-  them all. A toast that appears while the pointer or focus is on another starts paused.
+  them all. A toast that appears while the pointer or focus is on another starts paused; a finger
+  that has lifted after a tap doesn't count.
 
 ### Fixed
 

@@ -13,17 +13,35 @@ const TOAST_DURATION = 5000;
 
 const ToastDurationContext = React.createContext(TOAST_DURATION);
 
+let lastPointerType = 'mouse';
+const trackPointerType = (event: PointerEvent) => {
+  lastPointerType = event.pointerType;
+};
+
+// :hover sticks after a tap, and no pointerleave follows to end a pause it started
 const isRegionInUse = (region: HTMLElement) =>
-  region.matches(':hover') || region.contains(document.activeElement);
+  (lastPointerType !== 'touch' && region.matches(':hover')) ||
+  region.contains(document.activeElement);
 
 const ToastProvider = ({
   duration = TOAST_DURATION,
   ...props
-}: React.ComponentProps<typeof ToastPrimitives.Provider>) => (
-  <ToastDurationContext.Provider value={duration}>
-    <ToastPrimitives.Provider duration={duration} {...props} />
-  </ToastDurationContext.Provider>
-);
+}: React.ComponentProps<typeof ToastPrimitives.Provider>) => {
+  React.useEffect(() => {
+    document.addEventListener('pointerdown', trackPointerType, true);
+    document.addEventListener('pointermove', trackPointerType, true);
+    return () => {
+      document.removeEventListener('pointerdown', trackPointerType, true);
+      document.removeEventListener('pointermove', trackPointerType, true);
+    };
+  }, []);
+
+  return (
+    <ToastDurationContext.Provider value={duration}>
+      <ToastPrimitives.Provider duration={duration} {...props} />
+    </ToastDurationContext.Provider>
+  );
+};
 
 const ToastViewport = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Viewport>,
