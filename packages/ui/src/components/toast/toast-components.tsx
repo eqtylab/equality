@@ -164,12 +164,16 @@ const ToastContainer = React.forwardRef<
 );
 ToastContainer.displayName = ToastPrimitives.Root.displayName;
 
+// A focused toast that closes sends focus to the viewport, pausing every other toast until it leaves
+const keepFocusOnMouseDown = (event: React.MouseEvent) => event.preventDefault();
+
 const ToastAction = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Action>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Action>
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Action
     ref={ref}
+    onMouseDown={keepFocusOnMouseDown}
     className={cn(
       buttonVariants({ variant: 'secondary', size: 'sm' }),
       styles['toast-action'],
@@ -187,6 +191,7 @@ const ToastClose = React.forwardRef<
   <ToastPrimitives.Close
     ref={ref}
     aria-label="Close"
+    onMouseDown={keepFocusOnMouseDown}
     className={cn(styles['toast-close'], className)}
     {...props}
   >

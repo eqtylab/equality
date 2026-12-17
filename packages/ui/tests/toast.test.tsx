@@ -1,11 +1,19 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Sheet, SheetContainer, SheetTitle } from '@/components/sheet/sheet';
 import { ToastRoot } from '@/components/toast/toast';
 import { ToastContainer, ToastProvider, ToastViewport } from '@/components/toast/toast-components';
-import { toast } from '@/hooks/use-toast';
+import { toast, useToast } from '@/hooks/use-toast';
 
 const SHORT_DURATION_MS = 50;
 const LONGER_THAN_DURATION_MS = SHORT_DURATION_MS * 4;
@@ -26,6 +34,9 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 describe('ToastRoot', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    const { result, unmount } = renderHook(() => useToast());
+    act(() => result.current.dismiss());
+    unmount();
   });
 
   describe('shown while the page is in the background', () => {
@@ -167,6 +178,85 @@ describe('ToastRoot', () => {
       expect(within(getToastRegion()).getByText('Second')).toBeTruthy();
 
       await waitFor(() => expect(within(getToastRegion()).queryByText('Second')).toBeNull());
+    });
+
+    it('pauses the next toast on hover after the last one is closed while hovered', async () => {
+      const user = userEvent.setup();
+      render(<ToastRoot />);
+
+      showToast('First');
+      fireEvent.pointerMove(within(getToastRegion()).getByText('First'));
+      await user.click(within(getToastRegion()).getByRole('button', { name: 'Close' }));
+      await waitFor(() => expect(within(getToastRegion()).queryByText('First')).toBeNull());
+
+      showToast('Second');
+      expect(getCountdownBar()?.hasAttribute('data-paused')).toBe(false);
+
+      fireEvent.pointerMove(within(getToastRegion()).getByText('Second'));
+      expect(getCountdownBar()?.hasAttribute('data-paused')).toBe(true);
+    });
+  });
+
+  describe('two toasts at once', () => {
+    const getCountdownBars = () =>
+      Array.from(getToastRegion().querySelectorAll<HTMLElement>('[class*="toast-countdown"]'));
+
+    it('shows the two newest toasts', () => {
+      render(<ToastRoot />);
+
+      showToast('First');
+      showToast('Second');
+      showToast('Third');
+
+      const region = getToastRegion();
+      expect(within(region).queryByText('First')).toBeNull();
+      expect(within(region).getByText('Second')).toBeTruthy();
+      expect(within(region).getByText('Third')).toBeTruthy();
+    });
+
+    it('keeps the first toast’s countdown running when a second arrives', async () => {
+      render(<ToastRoot />);
+
+      const durationMs = 400;
+      showToast('First', durationMs);
+      const firstBar = getCountdownBar();
+      await act(() => sleep(durationMs / 2));
+
+      showToast('Second', 60_000);
+      expect(getCountdownBars()).toContain(firstBar);
+
+      const region = getToastRegion();
+      await act(() => sleep(durationMs * 0.75));
+      expect(within(region).queryByText('First')).toBeNull();
+      expect(within(region).getByText('Second')).toBeTruthy();
+    });
+
+    it('pauses both while either is hovered', () => {
+      render(<ToastRoot />);
+
+      showToast('First');
+      showToast('Second');
+      fireEvent.pointerMove(within(getToastRegion()).getByText('First'));
+
+      expect(getCountdownBars().map((bar) => bar.hasAttribute('data-paused'))).toEqual([
+        true,
+        true,
+      ]);
+    });
+
+    it('lets the other toast close on time after one is closed while hovered', async () => {
+      const user = userEvent.setup();
+      render(<ToastRoot />);
+
+      showToast('First', SHORT_DURATION_MS);
+      showToast('Second', 60_000);
+      const region = getToastRegion();
+      fireEvent.pointerMove(within(region).getByText('Second'));
+      const secondToast = within(region).getByText('Second').closest('li')!;
+      await user.click(within(secondToast).getByRole('button', { name: 'Close' }));
+      fireEvent.pointerLeave(region);
+
+      await waitFor(() => expect(within(region).queryByText('First')).toBeNull());
     });
   });
 

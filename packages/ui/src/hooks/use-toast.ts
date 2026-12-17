@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import type { ToastActionElement, ToastProps } from '../components/toast/toast-components';
 
-const TOAST_LIMIT = 1;
+const TOAST_LIMIT = 2;
 const TOAST_REMOVE_DELAY = 1000000;
 
 export type ToasterToast = ToastProps & {

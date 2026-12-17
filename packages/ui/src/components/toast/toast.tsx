@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { Icon } from '@/components/icon/icon';
 import {
   ToastClose,
@@ -60,11 +62,19 @@ const Toaster = () => {
 
 const ToastRoot = () => {
   const { toasts } = useToast();
-  const newestToastId = toasts[0]?.id;
+  const isShowingToasts = toasts.some((toast) => toast.open);
+  const [wasShowingToasts, setWasShowingToasts] = useState(isShowingToasts);
+  const [providerKey, setProviderKey] = useState(toasts[0]?.id);
+
+  if (isShowingToasts !== wasShowingToasts) {
+    setWasShowingToasts(isShowingToasts);
+    if (isShowingToasts) setProviderKey(toasts[0]?.id);
+  }
 
   return (
-    // Radix's shared pause flag can stick on, freezing every later toast's timer
-    <ToastProvider key={newestToastId}>
+    // Radix's shared pause flag sticks on if the last toast closes while hovered, so later toasts
+    // ignore hover. Remount only when nothing shows, or a showing toast's countdown starts over.
+    <ToastProvider key={providerKey}>
       <Toaster />
       <ToastViewport />
     </ToastProvider>

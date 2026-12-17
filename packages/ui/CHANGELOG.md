@@ -2,6 +2,22 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.4.0 - 2026-12-17
+
+### Changed
+
+- Up to two toasts show at once, 8px apart, with the newest nearest the screen edge. A third
+  replaces the oldest. Before, each new toast replaced the one showing. The toast already showing
+  moves aside and keeps its countdown when a second one arrives, and hovering or focusing either
+  toast pauses both.
+
+### Fixed
+
+- Clicking a toast's close or action button no longer moves focus into the toast. Before, closing
+  a toast with the mouse left focus on the notifications region, so a toast still showing stayed
+  paused until something else on the page was clicked. Keyboard focus still moves to the region
+  when its toast closes.
+
 ## 7.3.5 - 2026-12-15
 
 ### Fixed
