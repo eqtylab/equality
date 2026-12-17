@@ -18,6 +18,7 @@ import { microlighterGrammarsPlugin } from './internal/microlighter-grammars.ts'
 import { pagefindIntegration } from './internal/pagefind.ts';
 import { rehypeBaseUrl } from './internal/rehype-base-url.ts';
 import { rehypeCodeFence } from './internal/rehype-code-fence.ts';
+import { rehypeMermaid } from './internal/rehype-mermaid.ts';
 import { rehypeProseScope } from './internal/rehype-prose-scope.ts';
 import { rehypeRelativeLinks } from './internal/rehype-relative-links.ts';
 import { rehypeTableColumns } from './internal/rehype-table-columns.ts';
@@ -208,6 +209,9 @@ export default function docs(
                 syntaxHighlight: false,
               }
             : {
+                // 'math' is Astro's own default, which setting this replaces. A highlighted
+                // mermaid fence no longer looks like one to rehypeMermaid.
+                syntaxHighlight: { type: 'shiki', excludeLangs: ['math', 'mermaid'] },
                 shikiConfig: {
                   themes: cfg.code.themes,
                   defaultColor: false,
@@ -222,21 +226,33 @@ export default function docs(
         const remarkPlugins = [[remarkArchiveDocument, { versionsDir }]];
 
         // Astro does not apply `base` to authored markdown links. MDX inherits these via extendMarkdownConfig.
+        const baseUrlOptions = { base: config.base, pathPrefix: cfg.pathPrefix, versionsDir };
+        const relativeLinkOptions = {
+          contentRoot: fileURLToPath(new URL(`./${cfg.contentDir}/`, config.srcDir)),
+          versionsDir,
+          base: config.base,
+          pathPrefix: cfg.pathPrefix,
+          onMissing: (href: string, filePath: string) =>
+            logger.warn(
+              `${path.relative(fileURLToPath(config.root), filePath)} links to ${href}, ` +
+                `which is not a page in ${cfg.contentDir}`
+            ),
+        };
         const rehypePlugins = [
-          [rehypeBaseUrl, { base: config.base, pathPrefix: cfg.pathPrefix, versionsDir }],
+          [rehypeBaseUrl, baseUrlOptions],
           // Must follow rehypeBaseUrl: the hrefs this emits already carry `base`, and
           // rehypeBaseUrl would prefix them a second time.
+          [rehypeRelativeLinks, relativeLinkOptions],
+          // Must precede rehypeCodeFence, which claims every `<pre>` still in the tree.
           [
-            rehypeRelativeLinks,
+            rehypeMermaid,
             {
-              contentRoot: fileURLToPath(new URL(`./${cfg.contentDir}/`, config.srcDir)),
-              versionsDir,
-              base: config.base,
-              pathPrefix: cfg.pathPrefix,
-              onMissing: (href: string, filePath: string) =>
+              links: [rehypeBaseUrl(baseUrlOptions), rehypeRelativeLinks(relativeLinkOptions)],
+              onError: (message: string, filePath?: string, line?: number) =>
                 logger.warn(
-                  `${path.relative(fileURLToPath(config.root), filePath)} links to ${href}, ` +
-                    `which is not a page in ${cfg.contentDir}`
+                  `${filePath ? path.relative(fileURLToPath(config.root), filePath) : 'A page'}` +
+                    `${line ? `:${line}` : ''} has a mermaid diagram that could not be drawn, ` +
+                    `so it is shown as code.\n${message}`
                 ),
             },
           ],

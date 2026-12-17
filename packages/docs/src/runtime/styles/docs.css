@@ -21,6 +21,7 @@
 @import '@fontsource/ibm-plex-mono/700.css';
 
 @import './prose.css';
+@import './mermaid.css';
 @import './chrome.css';
 @import './utilities.css';
 

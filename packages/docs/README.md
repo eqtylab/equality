@@ -331,6 +331,32 @@ through as authored — the highlighter owns language resolution, including its 
 Set `code: { highlighter: 'shiki' }` to use Astro's Shiki instead: wider language coverage, line
 highlighting and `meta` support, at the cost of a different look from the product.
 
+## Diagrams
+
+A code fence tagged `mermaid` is drawn as a diagram:
+
+````md
+```mermaid
+flowchart LR
+  accTitle: Signing flow
+  A[Write manifest] --> B{Signature valid?}
+  B -->|yes| C[(Registry)]
+  click C "./registry.mdx"
+```
+````
+
+[Pele](https://pele.run) draws it as a themed SVG at build time, so the page loads no diagram script. It
+supports every Mermaid diagram type.
+
+- **Name a diagram with `accTitle`**, and describe it with `accDescr` when its labels do not tell the
+  whole story. Screen readers will announce both.
+- `click` links resolve like any other link.
+- A diagram wider than the page shrinks a little, then scrolls. `flowchart TB` fits long chains
+  better than `LR`.
+- A diagram that cannot be drawn is shown as code, and the build warns with its file and line.
+- Any colors set in a diagram with `style` or `classDef` are fixed and will not follow the theme.
+- Search does not index the text in a diagram. The page's Markdown twin export keeps the Mermaid source.
+
 ## Everything renders through Equality
 
 The framework contributes layout, navigation and prose typography. Everything that renders
@@ -340,6 +366,7 @@ product surfaces cannot drift:
 | Authored as     | Renders as                                                                              |
 | --------------- | --------------------------------------------------------------------------------------- |
 | Code fences     | `CodeBlock`                                                                             |
+| Mermaid fences  | An SVG in Equality's colors                                                             |
 | Markdown tables | `TableContainer` / `TableHeader` / `TableBody` / `TableRow` / `TableHead` / `TableCell` |
 | `<Alert>`       | `Alert`, as an `aside`                                                                  |
 | `<Tabs>`        | `Tabs`, server-rendered                                                                 |

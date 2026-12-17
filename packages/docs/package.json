@@ -110,6 +110,7 @@
     "mdast-util-mdx": "^3.0.0",
     "micromark-extension-mdxjs": "^3.0.0",
     "pagefind": "1.5.2",
+    "pele": "^1.13.0",
     "tailwindcss": "^4.1.16",
     "tinyglobby": "^0.2.15",
     "unist-util-visit": "^5.1.0",
