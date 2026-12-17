@@ -16,6 +16,7 @@ export * from './copy-button/copy-button';
 export * from './date-range-picker/date-range-picker';
 export * from './dialog/dialog';
 export * from './display-field/display-field';
+export * from './drop-zone/drop-zone';
 export * from './dropdown-menu/dropdown-menu';
 export * from './empty-table-state/empty-table-state';
 export * from './filter-dropdown/filter-dropdown';

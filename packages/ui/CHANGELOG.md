@@ -2,6 +2,14 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.4.0 - 2026-12-15
+
+### Added
+
+- `DropZone`: a drag-and-drop target with a file picker button. `onFiles` receives the files that
+  match `accept` along with a message for any that don't. `useFileDrop` makes any element, or the
+  whole page, a file drop target, and `sortFiles` applies the same checks to pasted files.
+
 ## 7.3.5 - 2026-12-15
 
 ### Fixed
