@@ -155,7 +155,7 @@ toastInstance.update({
 
 ### Replacing a Toast by ID
 
-A toast given an `id` replaces one already showing with the same `id`, restarting its countdown, rather than stacking another beside it. It replaces the whole toast: anything the new one leaves out, such as a `description` or `action`, is gone rather than kept from the old one. Use one for a message that can be raised again before the last one closes, such as a repeated failure, or one raised from an effect, which React's StrictMode runs twice in development. Use a name rather than a number, which a toast without an `id` could already have.
+A toast given an `id` replaces the toast with the same `id` rather than stacking another beside it, and starts its countdown again in full. One still showing is replaced where it sits, and one still closing is replaced too. It replaces the whole toast: anything the new one leaves out, such as a `description` or `action`, is gone rather than kept from the old one. Use one for a message that can be raised again before the last one closes, such as a repeated failure, or one raised from an effect, which React's StrictMode runs twice in development. Use a name rather than a number, which a toast without an `id` could already have.
 
 ```tsx
 toast({
