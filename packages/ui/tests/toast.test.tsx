@@ -146,6 +146,68 @@ describe('ToastRoot', () => {
     });
   });
 
+  describe('a toast with an id', () => {
+    it('replaces the toast showing with that id, restarting its countdown', () => {
+      render(<ToastRoot />);
+
+      act(() => {
+        toast({ id: 'saved', title: 'Saving', duration: 60_000 });
+      });
+      const firstBar = getCountdownBar();
+      act(() => {
+        toast({ id: 'saved', title: 'Saved', duration: 60_000 });
+      });
+
+      const region = getToastRegion();
+      expect(within(region).queryByText('Saving')).toBeNull();
+      expect(within(region).getAllByText('Saved')).toHaveLength(1);
+      expect(getCountdownBar()).not.toBe(firstBar);
+    });
+
+    it('keeps the replaced toast where it was among the others', () => {
+      const { toasts } = reducer(
+        {
+          toasts: [
+            { id: 'newer', open: true },
+            { id: 'saved', open: true, title: 'Saving' },
+          ],
+        },
+        { type: 'ADD_TOAST', toast: { id: 'saved', open: true, title: 'Saved' } }
+      );
+
+      expect(toasts.map((t) => [t.id, t.title])).toEqual([
+        ['newer', undefined],
+        ['saved', 'Saved'],
+      ]);
+    });
+
+    it('takes the place of a closing toast with that id', () => {
+      const { toasts } = reducer(
+        { toasts: [{ id: 'saved', open: false, title: 'Saving' }] },
+        { type: 'ADD_TOAST', toast: { id: 'saved', open: true, title: 'Saved' } }
+      );
+
+      expect(toasts.map((t) => [t.id, t.title, t.open])).toEqual([['saved', 'Saved', true]]);
+    });
+
+    it('stays after the closing toast it replaced would have been removed', () => {
+      vi.useFakeTimers();
+      try {
+        const { result } = renderHook(() => useToast());
+        act(() => toast({ id: 'uploaded', title: 'Uploading' }).dismiss());
+        act(() => {
+          toast({ id: 'uploaded', title: 'Uploaded' });
+        });
+        act(() => vi.advanceTimersByTime(1_000_000));
+
+        const uploaded = result.current.toasts.filter((t) => t.id === 'uploaded');
+        expect(uploaded.map((t) => [t.title, t.open])).toEqual([['Uploaded', true]]);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
   describe('auto-dismiss', () => {
     it('dismisses a toast once its duration elapses', async () => {
       render(<ToastRoot />);

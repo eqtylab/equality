@@ -83,6 +83,7 @@ function MyComponent() {
 
 | Name           | Description                                                                 | Type                                      | Default               | Required |
 | -------------- | --------------------------------------------------------------------------- | ----------------------------------------- | --------------------- | -------- |
+| `id`           | Replaces the toast showing with this id rather than adding another          | `string`                                  | -                     | ❌       |
 | `variant`      | Visual style of the toast with default icon                                 | `default`, `danger`, `warning`, `success` | `default`             | ❌       |
 | `title`        | Title text displayed with an icon                                           | `React.ReactNode`                         | -                     | ❌       |
 | `description`  | Main message content                                                        | `React.ReactNode`                         | -                     | ❌       |
@@ -149,6 +150,18 @@ const toastInstance = toast({
 toastInstance.update({
   variant: "success",
   description: "Upload complete!",
+});
+```
+
+### Replacing a Toast by ID
+
+A toast given an `id` replaces one already showing with the same `id`, restarting its countdown, rather than stacking another beside it. Use one for a message that can be raised again before the last one closes, such as a repeated failure, or one raised from an effect, which React's StrictMode runs twice in development. Use a name rather than a number, which a toast without an `id` could already have.
+
+```tsx
+toast({
+  id: "sync-failed",
+  variant: "warning",
+  title: "Sync Failed",
 });
 ```
 
