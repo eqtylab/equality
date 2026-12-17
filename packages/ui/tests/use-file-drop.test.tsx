@@ -26,20 +26,28 @@ const dragOver = (element: Element | Window, file: File) => {
 };
 
 describe('useFileDrop around a DropZone', () => {
-  const Panel = ({ onPanel, onZone }: { onPanel: FilesHandler; onZone: FilesHandler }) => {
+  type PanelProps = { onPanel: FilesHandler; onZone: FilesHandler; disabled?: boolean };
+  const Panel = ({ onPanel, onZone, disabled }: PanelProps) => {
     const panel = useRef<HTMLDivElement>(null);
     const status = useFileDrop(panel, { accept: 'application/json' }, onPanel);
     return (
       <div ref={panel} data-testid="panel" data-status={status.kind}>
-        <DropZone title="Drag an image here" accept="image/*" onFiles={onZone} />
+        <DropZone
+          title="Drag an image here"
+          accept="image/*"
+          onFiles={onZone}
+          disabled={disabled}
+        />
       </div>
     );
   };
 
-  const setup = () => {
+  const setup = (disabled?: boolean) => {
     const onPanel = vi.fn();
     const onZone = vi.fn();
-    const { container, getByTestId } = render(<Panel onPanel={onPanel} onZone={onZone} />);
+    const { container, getByTestId } = render(
+      <Panel onPanel={onPanel} onZone={onZone} disabled={disabled} />
+    );
     const zone = container.querySelector<HTMLElement>('[data-slot="drop-zone"]')!;
     return { onPanel, onZone, panel: getByTestId('panel'), zone };
   };
@@ -61,6 +69,18 @@ describe('useFileDrop around a DropZone', () => {
     fireEvent.drop(zone, dragOf(png));
     expect(onZone).toHaveBeenCalledWith({ accepted: [png], rejection: null });
     expect(onPanel).not.toHaveBeenCalled();
+  });
+
+  it('gives a drop on a disabled zone to neither', () => {
+    const { onPanel, onZone, panel, zone } = setup(true);
+
+    fireEvent.dragEnter(zone, dragOf(json));
+    expect(panel.dataset.status).toBe('idle');
+    expect(dragOver(zone, json).dataTransfer!.dropEffect).toBe('none');
+
+    fireEvent.drop(zone, dragOf(json));
+    expect(onPanel).not.toHaveBeenCalled();
+    expect(onZone).not.toHaveBeenCalled();
   });
 
   it('passes the status between them as a drag moves in, out and away', () => {

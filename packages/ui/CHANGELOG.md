@@ -12,7 +12,8 @@ Notable changes to Equality are recorded here, following [Keep a Changelog](http
   inside them, each checked against `accept`. Hidden files and folders are included.
 - Files from a dropped folder have the `webkitRelativePath` the folder picker would give them, such
   as `my-skill/docs/intro.md`.
-- `DropZone` takes `disabled`, which ignores drags, drops and clicks, such as during an upload.
+- `DropZone` takes `disabled`, for use during an upload. The zone ignores clicks and blocks drops, so
+  the browser shows a "not allowed" cursor and doesn't open the file in place of the app.
 
 ### Changed
 

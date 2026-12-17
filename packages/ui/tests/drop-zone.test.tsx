@@ -196,6 +196,30 @@ describe('DropZone', () => {
     expect(container.querySelector('input')!.hasAttribute('webkitdirectory')).toBe(false);
   });
 
+  it('blocks a drag while disabled, so the browser does not open the file', () => {
+    const props = { title: 'Drag a file here', onFiles: () => {} };
+    const { container, rerender } = render(<DropZone {...props} disabled />);
+    const zone = zoneOf(container);
+    const fire = (type: 'dragEnter' | 'dragOver' | 'drop', dataTransfer: object) => {
+      const event = createEvent[type](zone, { dataTransfer });
+      fireEvent(zone, event);
+      return event as DragEvent;
+    };
+
+    for (const type of ['dragEnter', 'dragOver', 'drop'] as const) {
+      expect(fire(type, dragOf(json('a.json'))).defaultPrevented).toBe(true);
+    }
+    const files = { ...dragOf(json('a.json')), dropEffect: 'copy' };
+    expect(fire('dragOver', files).dataTransfer!.dropEffect).toBe('none');
+
+    const text = { types: ['text/plain'], items: [], files: [] };
+    expect(fire('dragOver', text).defaultPrevented).toBe(false);
+
+    // Whoever drives dragStatus takes the drop, so the zone must not block it
+    rerender(<DropZone {...props} disabled dragStatus={{ kind: 'idle' }} />);
+    expect(fire('dragOver', dragOf(json('a.json'))).defaultPrevented).toBe(false);
+  });
+
   it('ignores clicks, drags and drops while disabled', async () => {
     const onFiles = vi.fn();
     const { container, rerender } = render(

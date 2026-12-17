@@ -1,10 +1,11 @@
-import { useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { CircleAlert, FolderOpen, Upload } from 'lucide-react';
 
 import { Button } from '@/components/button/button';
 import styles from '@/components/drop-zone/drop-zone.module.css';
 import { useFileDrop } from '@/hooks/use-file-drop';
 import {
+  carriesFiles,
   IDLE,
   sortFiles,
   type DropZoneDragStatus,
@@ -26,7 +27,7 @@ export interface DropZoneProps extends FileAcceptOptions {
   uploadButtonLabel?: string;
   /** Drive the drag state from outside, when something larger than the zone, such as the whole page, takes the drop. Left unset, the zone tracks and takes drags over itself */
   dragStatus?: DropZoneDragStatus;
-  /** Ignore drags, drops and clicks and dim the zone, such as while an upload is in progress */
+  /** Block drags and drops, ignore clicks and dim the zone, such as while an upload is in progress. With `dragStatus` set, drops are still left to whoever drives it */
   disabled?: boolean;
   className?: string;
 }
@@ -59,6 +60,25 @@ const DropZone = ({
     onFiles,
     controlledStatus === undefined && !disabled
   );
+  const blocksDrops = disabled && controlledStatus === undefined;
+  useEffect(() => {
+    const element = zone.current;
+    if (!element || !blocksDrops) return;
+
+    // Left alone, the browser opens a file dropped here, which can replace the app mid-upload
+    const block = (event: DragEvent) => {
+      if (!carriesFiles(event.dataTransfer) || event.defaultPrevented) return;
+      event.preventDefault();
+      event.dataTransfer!.dropEffect = 'none';
+    };
+    // Not React's onDragOver and so on: those run after a target the zone sits in has taken the drag
+    const types = ['dragenter', 'dragover', 'drop'] as const;
+    for (const type of types) element.addEventListener(type, block);
+    return () => {
+      for (const type of types) element.removeEventListener(type, block);
+    };
+  }, [blocksDrops]);
+
   const status = disabled ? IDLE : (controlledStatus ?? ownStatus);
   const PickerIcon = directory ? FolderOpen : Upload;
 

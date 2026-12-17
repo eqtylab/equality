@@ -120,7 +120,9 @@ Browsers can't tell a folder from a file mid-drag, so a zone that doesn't take f
 
 ### Disabled
 
-Set `disabled` when the zone shouldn't be used, such as while an upload is in progress.
+Set `disabled` when a zone shouldn't be used. A file dragged over it shows the "not allowed" cursor and can't be dropped. A [page-wide drop target](#page-wide-drop-target) around the zone won't receive it either.
+
+A zone given a `dragStatus` leaves drops to the target that drives it, so turn that target off too.
 
 <DropZoneDemo client:only="react" variant="disabled" />
 
@@ -227,6 +229,6 @@ window.addEventListener("paste", (event) => {
 | `showUploadButton`  | Show the file picker button and make the whole zone open the picker                | `boolean`                                                                      | `true`                                                 | ❌       |
 | `uploadButtonLabel` | The picker button's label and accessible name                                      | `string`                                                                       | `"Choose File"`, or `"Choose Folder"` with `directory` | ❌       |
 | `dragStatus`        | Drive the drag state from outside. The zone then leaves drops to whoever drives it | `{ kind: "idle" }`, `{ kind: "accept" }`, `{ kind: "reject"; reason: string }` | —                                                      | ❌       |
-| `disabled`          | Ignore drags, drops, and clicks, and dim the zone                                  | `boolean`                                                                      | `false`                                                | ❌       |
+| `disabled`          | Block drags and drops, ignore clicks, and dim the zone                             | `boolean`                                                                      | `false`                                                | ❌       |
 
 <ToastRoot client:only="react" />
