@@ -1,3 +1,5 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+
 import { Icon } from '@/components/icon/icon';
 import {
   ToastClose,
@@ -8,7 +10,7 @@ import {
   ToastViewport,
 } from '@/components/toast/toast-components';
 import styles from '@/components/toast/toast.module.css';
-import { ToasterToast, useToast } from '@/hooks/use-toast';
+import { removeToast, ToasterToast, useToast } from '@/hooks/use-toast';
 
 interface ToastProps {
   toast: ToasterToast;
@@ -16,6 +18,26 @@ interface ToastProps {
 
 const Toast = ({ toast }: ToastProps) => {
   const { title, description, action, icon, variant, updateCount, ...props } = toast;
+  const { id, open } = toast;
+  const isElementMountedRef = useRef(false);
+
+  // ToastRoot resets Radix only once the list is empty; a closed toast left in it blocks the reset.
+  // Radix detaches and reattaches this ref on every render, so removing on the detach alone would
+  // cut every exit animation: only a ref still detached once the commit is done means it's gone.
+  const removeOnceGone = useCallback(
+    (element: HTMLLIElement | null) => {
+      isElementMountedRef.current = element !== null;
+      if (element || open) return;
+      queueMicrotask(() => {
+        if (!isElementMountedRef.current) removeToast(id);
+      });
+    },
+    [id, open]
+  );
+
+  useEffect(() => {
+    if (!open && !isElementMountedRef.current) removeToast(id);
+  }, [id, open]);
 
   // Default icons based on variant
   const getDefaultIcon = () => {
@@ -34,7 +56,7 @@ const Toast = ({ toast }: ToastProps) => {
   const displayIcon = icon !== undefined ? icon : getDefaultIcon();
 
   return (
-    <ToastContainer {...props} variant={variant} countdownKey={updateCount}>
+    <ToastContainer {...props} ref={removeOnceGone} variant={variant} countdownKey={updateCount}>
       <div className={styles['toast-copy']}>
         {title && (
           <div className={styles['toast-title-container']}>
@@ -60,11 +82,19 @@ const Toaster = () => {
 
 const ToastRoot = () => {
   const { toasts } = useToast();
-  const newestToastId = toasts[0]?.id;
+  const hasToasts = toasts.length > 0;
+  const [hadToasts, setHadToasts] = useState(hasToasts);
+  const [providerKey, setProviderKey] = useState(toasts[0]?.id);
+
+  if (hasToasts !== hadToasts) {
+    setHadToasts(hasToasts);
+    if (hasToasts) setProviderKey(toasts[0]?.id);
+  }
 
   return (
-    // Radix's shared pause flag can stick on, freezing every later toast's timer
-    <ToastProvider key={newestToastId}>
+    // Radix's shared pause flag sticks on if the last toast closes while hovered, so later toasts
+    // ignore hover. Remount only when no toast is mounted, or a toast's countdown or exit is cut.
+    <ToastProvider key={providerKey}>
       <Toaster />
       <ToastViewport />
     </ToastProvider>

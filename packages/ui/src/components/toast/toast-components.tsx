@@ -13,14 +13,35 @@ const TOAST_DURATION = 5000;
 
 const ToastDurationContext = React.createContext(TOAST_DURATION);
 
+let lastPointerType = 'mouse';
+const trackPointerType = (event: PointerEvent) => {
+  lastPointerType = event.pointerType;
+};
+
+// :hover sticks after a tap, and no pointerleave follows to end a pause it started
+const isRegionInUse = (region: HTMLElement) =>
+  (lastPointerType !== 'touch' && region.matches(':hover')) ||
+  region.contains(document.activeElement);
+
 const ToastProvider = ({
   duration = TOAST_DURATION,
   ...props
-}: React.ComponentProps<typeof ToastPrimitives.Provider>) => (
-  <ToastDurationContext.Provider value={duration}>
-    <ToastPrimitives.Provider duration={duration} {...props} />
-  </ToastDurationContext.Provider>
-);
+}: React.ComponentProps<typeof ToastPrimitives.Provider>) => {
+  React.useEffect(() => {
+    document.addEventListener('pointerdown', trackPointerType, true);
+    document.addEventListener('pointermove', trackPointerType, true);
+    return () => {
+      document.removeEventListener('pointerdown', trackPointerType, true);
+      document.removeEventListener('pointermove', trackPointerType, true);
+    };
+  }, []);
+
+  return (
+    <ToastDurationContext.Provider value={duration}>
+      <ToastPrimitives.Provider duration={duration} {...props} />
+    </ToastDurationContext.Provider>
+  );
+};
 
 const ToastViewport = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Viewport>,
@@ -94,12 +115,37 @@ const ToastContainer = React.forwardRef<
     });
 
     const [isPausedByRadix, setIsPausedByRadix] = React.useState(false);
+    // Radix pauses only the toasts showing when the pointer or focus arrives, so a toast that
+    // appears while the region is in use would run out under the pointer
+    const [isPausedOnArrival, setIsPausedOnArrival] = React.useState(false);
+    const regionRef = React.useRef<HTMLElement | null>(null);
+    const pauseIfRegionInUse = React.useCallback((countdownBar: HTMLDivElement | null) => {
+      const region = countdownBar?.closest<HTMLElement>('[role="region"]');
+      if (!region) return;
+      regionRef.current = region;
+      if (isRegionInUse(region)) setIsPausedOnArrival(true);
+    }, []);
+
+    React.useEffect(() => {
+      const region = regionRef.current;
+      if (!isPausedOnArrival || !region) return;
+      const resumeOnceLeft = () => {
+        if (!isRegionInUse(region)) setIsPausedOnArrival(false);
+      };
+      region.addEventListener('pointerleave', resumeOnceLeft);
+      region.addEventListener('focusout', resumeOnceLeft);
+      return () => {
+        region.removeEventListener('pointerleave', resumeOnceLeft);
+        region.removeEventListener('focusout', resumeOnceLeft);
+      };
+    }, [isPausedOnArrival]);
+
     // A blur pauses only a toast already showing; one shown in a background tab would run out unseen
     // Not hasFocus(), which is false in a visible iframe and would hold toasts there open forever
     const [isWaitingUntilVisible, setIsWaitingUntilVisible] = React.useState(
       () => typeof document !== 'undefined' && document.visibilityState === 'hidden'
     );
-    const isPaused = isPausedByRadix || isWaitingUntilVisible;
+    const isPaused = isPausedByRadix || isPausedOnArrival || isWaitingUntilVisible;
 
     React.useEffect(() => {
       if (!isWaitingUntilVisible) return;
@@ -143,6 +189,7 @@ const ToastContainer = React.forwardRef<
         }}
         onResume={() => {
           setIsPausedByRadix(false);
+          setIsPausedOnArrival(false);
           onResume?.();
         }}
         {...props}
@@ -151,6 +198,7 @@ const ToastContainer = React.forwardRef<
           <div
             // A CSS animation only rescales when its duration changes, so it remounts with the timer
             key={`${countdownDuration}:${countdownKey ?? ''}`}
+            ref={pauseIfRegionInUse}
             aria-hidden
             data-paused={isPaused || undefined}
             className={styles['toast-countdown']}
@@ -164,12 +212,22 @@ const ToastContainer = React.forwardRef<
 );
 ToastContainer.displayName = ToastPrimitives.Root.displayName;
 
+// Without it, a toast closed with the mouse leaves focus on the viewport, and every other toast
+// stays paused until focus moves elsewhere
+const keepFocusOnMouseDown =
+  (onMouseDown?: React.MouseEventHandler<HTMLButtonElement>) =>
+  (event: React.MouseEvent<HTMLButtonElement>) => {
+    onMouseDown?.(event);
+    event.preventDefault();
+  };
+
 const ToastAction = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Action>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Action>
->(({ className, ...props }, ref) => (
+>(({ className, onMouseDown, ...props }, ref) => (
   <ToastPrimitives.Action
     ref={ref}
+    onMouseDown={keepFocusOnMouseDown(onMouseDown)}
     className={cn(
       buttonVariants({ variant: 'secondary', size: 'sm' }),
       styles['toast-action'],
@@ -183,10 +241,11 @@ ToastAction.displayName = ToastPrimitives.Action.displayName;
 const ToastClose = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Close>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Close>
->(({ className, ...props }, ref) => (
+>(({ className, onMouseDown, ...props }, ref) => (
   <ToastPrimitives.Close
     ref={ref}
     aria-label="Close"
+    onMouseDown={keepFocusOnMouseDown(onMouseDown)}
     className={cn(styles['toast-close'], className)}
     {...props}
   >

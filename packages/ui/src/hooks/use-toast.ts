@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import type { ToastActionElement, ToastProps } from '../components/toast/toast-components';
 
-const TOAST_LIMIT = 1;
+const TOAST_LIMIT = 3;
 const TOAST_REMOVE_DELAY = 1000000;
 
 export type ToasterToast = ToastProps & {
@@ -74,11 +74,27 @@ const addToRemoveQueue = (toastId: string) => {
 
 export const reducer = (state: State, action: Action): State => {
   switch (action.type) {
-    case 'ADD_TOAST':
+    case 'ADD_TOAST': {
+      let openCount = 0;
+      let closedCount = 0;
+
       return {
         ...state,
-        toasts: [action.toast, ...state.toasts].slice(0, TOAST_LIMIT),
+        toasts: [action.toast, ...state.toasts]
+          .map((t) => {
+            if (!t.open) return t;
+            openCount += 1;
+            if (openCount <= TOAST_LIMIT) return t;
+            addToRemoveQueue(t.id);
+            return { ...t, open: false };
+          })
+          .filter((t) => {
+            if (t.open) return true;
+            closedCount += 1;
+            return closedCount <= TOAST_LIMIT;
+          }),
       };
+    }
 
     case 'UPDATE_TOAST':
       return {
@@ -171,6 +187,10 @@ function toast({ ...props }: Toast) {
   };
 }
 
+function removeToast(toastId: string) {
+  dispatch({ type: 'REMOVE_TOAST', toastId });
+}
+
 function useToast() {
   const [state, setState] = useState<State>(memoryState);
 
@@ -191,4 +211,4 @@ function useToast() {
   };
 }
 
-export { toast, useToast };
+export { removeToast, toast, useToast };
