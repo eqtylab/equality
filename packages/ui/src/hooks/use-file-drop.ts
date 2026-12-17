@@ -40,10 +40,17 @@ export const useFileDrop = (
       dragenter: (event) => {
         if (!carriesFiles(event.dataTransfer)) return;
         depth += 1;
+        // Over a target nested inside this one, which the drop would go to
+        if (event.defaultPrevented) {
+          setStatus(IDLE);
+          return;
+        }
+        event.preventDefault();
         setStatus(dragStatusFor(event.dataTransfer!, options));
       },
       dragover: (event) => {
-        if (!carriesFiles(event.dataTransfer)) return;
+        // Setting dropEffect over a nested target would overrule it, and 'none' blocks its drop
+        if (!carriesFiles(event.dataTransfer) || event.defaultPrevented) return;
         // Without this the browser opens the file in place of the app
         event.preventDefault();
         const { kind } = dragStatusFor(event.dataTransfer!, options);

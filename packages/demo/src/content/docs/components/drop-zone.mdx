@@ -1,9 +1,9 @@
 ---
 title: "Drop Zone"
-description: "A drag-and-drop file upload box for uploading, or attaching files. Includes the useFileDrop hook, for making a whole page (or any element) a file drop target, and sortFiles, for checking pasted files"
+description: "A drag-and-drop file upload box, or dropzone, for uploading or attaching files. Includes the useFileDrop hook, for making a whole page (or any element) a file drop target, and sortFiles, for checking pasted files"
 ---
 
-import { DropZone } from "@eqtylab/equality";
+import { DropZone, ToastRoot } from "@eqtylab/equality";
 import { DropZoneDemo } from "@demo/components/demo/drop-zone";
 
 ## Overview
@@ -46,6 +46,8 @@ Takes one file of any type. Dropping several at once is refused with "Drop one f
 
 A file still being dragged shows its MIME type but not its name. So a drag is refused early only when `accept` lists MIME types and the file's type matches none of them; a list of extensions alone is checked when the file is dropped.
 
+Always list both the extensions and the MIME types for each format, such as `.json,application/json`. Platforms don't always report the type you expect, so if you only use MIME type a file can be refused when it's dropped despite having the right extension. With an extension but not its MIME type, the drag may be refused before the name can be checked.
+
 <DropZoneDemo client:only="react" variant="accept" />
 
 #### Usage
@@ -54,7 +56,7 @@ A file still being dragged shows its MIME type but not its name. So a drag is re
 <DropZone
   title="Drag an image here"
   description="PNG, JPEG, or SVG"
-  accept="image/png,image/jpeg,.svg"
+  accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml"
   typeErrorMessage="Only PNG, JPEG, and SVG images can be used."
   onFiles={handleFiles}
 />
@@ -107,16 +109,20 @@ The zone sets these itself during a drag. They are shown here with `dragStatus`.
 
 To take a file dropped anywhere on the page, make the window the drop target with `useFileDrop` and pass the status it returns to a `DropZone` as `dragStatus`. A zone given a `dragStatus` stops tracking drags itself, instead showing the status it's passed, and drops go to the `useFileDrop` that produced it.
 
-`useFileDrop` takes a ref to the target, the same `accept`, `multiple`, and `typeErrorMessage` options as `DropZone`, the `onFiles` handler, and an optional `enabled` flag. A drop that a target nested inside another has taken is not handed to the outer one.
+`useFileDrop` takes a ref to the target, the same `accept`, `multiple`, and `typeErrorMessage` options as `DropZone`, the `onFiles` handler, and an optional `enabled` flag. While a drag is over a target nested inside another, only the inner one responds: the outer one's status is `idle`, and it isn't handed the drop.
 
 ```tsx
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { DropZone, useFileDrop } from "@eqtylab/equality";
 
 const options = { accept: ".json,application/json" };
 
 function PageDropTarget({ onFiles, children }) {
-  const page = useRef<EventTarget>(window);
+  const page = useRef<EventTarget | null>(null);
+  // Not during render, where a server has no window. Keep this above useFileDrop, which reads the ref in its own effect
+  useEffect(() => {
+    page.current = window;
+  }, []);
   const status = useFileDrop(page, options, onFiles);
 
   return (
@@ -159,9 +165,11 @@ window.addEventListener("paste", (event) => {
 | `onFiles`           | Called once per drop or pick with the files that match and why any others don't    | `(files: { accepted: File[]; rejection: string \| null }) => void`             | —                                   | ✅       |
 | `title`             | The main prompt. Screen readers read it as the button's description                | `ReactNode`                                                                    | —                                   | ✅       |
 | `description`       | Supporting text below the prompt, such as the file types taken                     | `ReactNode`                                                                    | —                                   | ❌       |
-| `accept`            | Extensions and MIME types to take, as on `<input type="file">`                     | `string`                                                                       | —                                   | ❌       |
+| `accept`            | Extensions and MIME types to take. List both for each format                       | `string`                                                                       | —                                   | ❌       |
 | `multiple`          | Take several files at once. Otherwise more than one is refused                     | `boolean`                                                                      | `false`                             | ❌       |
 | `typeErrorMessage`  | Shown when a file doesn't match `accept`                                           | `string`                                                                       | `"This file type isn't supported."` | ❌       |
 | `showUploadButton`  | Show the file picker button and make the whole zone open the picker                | `boolean`                                                                      | `true`                              | ❌       |
 | `uploadButtonLabel` | The picker button's label and accessible name                                      | `string`                                                                       | `"Choose File"`                     | ❌       |
 | `dragStatus`        | Drive the drag state from outside. The zone then leaves drops to whoever drives it | `{ kind: "idle" }`, `{ kind: "accept" }`, `{ kind: "reject"; reason: string }` | —                                   | ❌       |
+
+<ToastRoot client:only="react" />

@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 
 import { carriesFiles, dragStatusFor, sortFiles } from '@/lib/file-accept';
 
@@ -66,4 +66,27 @@ test("a drag that started on the page doesn't count as files", () => {
   expect(carriesFiles(drag)).toBe(false);
   window.dispatchEvent(new Event('dragend'));
   expect(carriesFiles(drag)).toBe(true);
+});
+
+const fileDrag = { types: ['Files'] } as unknown as DataTransfer;
+
+test('a dragstart that the page cancels leaves later file drags counting', () => {
+  vi.useFakeTimers();
+  const image = document.body.appendChild(document.createElement('img'));
+  image.addEventListener('dragstart', (event) => event.preventDefault());
+
+  image.dispatchEvent(new Event('dragstart', { bubbles: true, cancelable: true }));
+  vi.runAllTimers();
+  expect(carriesFiles(fileDrag)).toBe(true);
+
+  image.remove();
+  vi.useRealTimers();
+});
+
+// The dragend of an element removed mid-drag never reaches the window
+test('a press after a drag with no dragend leaves later file drags counting', () => {
+  window.dispatchEvent(new Event('dragstart'));
+  expect(carriesFiles(fileDrag)).toBe(false);
+  window.dispatchEvent(new Event('pointerdown'));
+  expect(carriesFiles(fileDrag)).toBe(true);
 });

@@ -28,7 +28,6 @@ export interface DropZoneProps extends FileAcceptOptions {
   className?: string;
 }
 
-// A click on a link or control inside the zone is that control's own, not a request for the picker
 const INTERACTIVE = 'a[href], button, input, select, textarea, label, summary, [role="button"]';
 
 const DropZone = ({

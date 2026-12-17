@@ -13,7 +13,7 @@ export type SortedFiles = { accepted: File[]; rejection: string | null };
 export type FilesHandler = (files: SortedFiles) => void;
 
 export interface FileAcceptOptions {
-  /** Extensions and MIME types to take, as on `<input type="file">`, such as `.json,image/*` */
+  /** Extensions and MIME types to take, as on `<input type="file">`. List both for each format, such as `.json,application/json` */
   accept?: string;
   /** Take several files at once, like `<input multiple>`. Otherwise more than one is refused */
   multiple?: boolean;
@@ -92,8 +92,21 @@ export const dragStatusFor = (
 // At load, not on mount, as a target mounted mid-drag has already missed dragstart
 let dragStartedOnPage = false;
 if (typeof window !== 'undefined') {
-  window.addEventListener('dragstart', () => (dragStartedOnPage = true), true);
-  window.addEventListener('dragend', () => (dragStartedOnPage = false), true);
+  const endPageDrag = () => (dragStartedOnPage = false);
+  window.addEventListener(
+    'dragstart',
+    (event) => {
+      dragStartedOnPage = true;
+      // No dragend follows a cancelled dragstart; left set, the flag turns every drop target off.
+      // Deferred, as the handler that cancels it runs after this one
+      setTimeout(() => event.defaultPrevented && endPageDrag());
+    },
+    true
+  );
+  window.addEventListener('dragend', endPageDrag, true);
+  // Nor does dragend reach the window if the dragged element was removed. No pointer events fire
+  // during a drag, so a new press means the last one is over
+  window.addEventListener('pointerdown', endPageDrag, true);
 }
 
 export const carriesFiles = (dataTransfer: DataTransfer | null) =>
