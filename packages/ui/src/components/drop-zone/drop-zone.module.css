@@ -23,6 +23,15 @@
   @apply cursor-pointer;
 }
 
+.drop-zone[data-disabled] {
+  @apply cursor-not-allowed opacity-50;
+}
+
+/* The zone already fades it; both together leave the button at a quarter strength */
+.drop-zone[data-disabled] .picker button {
+  @apply opacity-100;
+}
+
 /* inset -2px reaches under the border, which turns transparent while a drag is accepted */
 .drop-zone::before {
   content: '';

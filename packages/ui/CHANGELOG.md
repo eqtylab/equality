@@ -2,6 +2,28 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.6.0 - 2026-12-17
+
+### Added
+
+- `DropZone`, `useFileDrop` and `sortFiles` take `directory`, for a zone that takes one folder. Its
+  button opens a folder chooser, and its label defaults to "Choose Folder".
+- Folders can be dropped on a `multiple` zone, in any mix with files. `onFiles` receives the files
+  inside them, each checked against `accept`. Hidden files and folders are included.
+- Files from a dropped folder have the `webkitRelativePath` the folder picker would give them, such
+  as `my-skill/docs/intro.md`.
+- `DropZone` takes `disabled`, which ignores drags, drops and clicks, such as during an upload.
+
+### Changed
+
+- System files (`.DS_Store`, `Thumbs.db`, `desktop.ini` and names starting with `._`) are left out
+  of `accepted`, and don't set `rejection`.
+
+### Fixed
+
+- A dropped folder no longer reaches `onFiles` as one empty file with the folder's name. A zone that
+  takes a single file now refuses it with "Drop a file, not a folder."
+
 ## 7.5.0 - 2026-12-17
 
 ### Added
