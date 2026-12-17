@@ -1,6 +1,6 @@
 ---
 title: "Drop Zone"
-description: "File upload box: a drag-and-drop target with a file picker button, for uploading, importing or attaching files. Includes the useFileDrop hook, for making a whole page or any element a file drop target, and sortFiles, for checking pasted files"
+description: "A drag-and-drop file upload box for uploading, or attaching files. Includes the useFileDrop hook, for making a whole page (or any element) a file drop target, and sortFiles, for checking pasted files"
 ---
 
 import { DropZone } from "@eqtylab/equality";
@@ -8,13 +8,9 @@ import { DropZoneDemo } from "@demo/components/demo/drop-zone";
 
 ## Overview
 
-`DropZone` is a box that files can be dragged onto, with a button that opens the file picker. Use it wherever a user uploads, imports or attaches a file.
+`DropZone` is a box that files can be dragged onto, with a button that opens the file picker. Use it wherever a user uploads, imports, or attaches a file.
 
-While a file is dragged over the zone, it shows whether the drop would be taken: the border marches in the brand colour for a file it accepts, and turns red with the reason in place of the title for one it doesn't. Each drop or pick is handed to `onFiles` once, with the files that match `accept` and, if any don't, a `rejection` message to show the user. The zone shows a rejection only while the drag is over it, so show the one `onFiles` receives yourself, such as in an [`Alert`](/components/alert) or a [`Toast`](/components/toast).
-
-`DropZone` reads the files and nothing more. Uploading them, showing progress and listing what was added are up to the application.
-
-The upload button is the zone's one Tab stop. A screen reader announces it by its label, with the `title` and `description` as its description, and a refused drag is announced once. A click anywhere else on the zone opens the picker too, except on a link or control placed in the `title` or `description`, which keeps its own click. A refused drag changes the icon as well as the colour. With reduced motion on, the border stays still.
+When a file is dragged over the zone, it shows whether the drop would be taken. Each drop or pick is handed to `onFiles` once, with the files that match `accept` and, if any don't, a `rejection` message to give feedback to the user. The zone shows a rejection only while the drag is over it, so always show the one `onFiles` receives using a [`Toast`](/components/toast).
 
 ## Usage
 
@@ -46,7 +42,7 @@ Takes one file of any type. Dropping several at once is refused with "Drop one f
 
 ### Accepted File Types
 
-`accept` takes the same list of extensions and MIME types as `<input type="file">`, and applies to drops as well as the picker. Set `typeErrorMessage` to say what is allowed, and use `description` to say so before the user tries.
+`accept` takes the same list of extensions and [MIME types](https://developer.mozilla.org/en-US/docs/Glossary/MIME_type) as `<input type="file">`, and applies to drops as well as the picker. Set `typeErrorMessage` to describe to users what is allowed, and use `description` to say so before the user tries.
 
 A file still being dragged shows its MIME type but not its name. So a drag is refused early only when `accept` lists MIME types and the file's type matches none of them; a list of extensions alone is checked when the file is dropped.
 
@@ -57,9 +53,9 @@ A file still being dragged shows its MIME type but not its name. So a drag is re
 ```tsx
 <DropZone
   title="Drag an image here"
-  description="PNG, JPEG or SVG"
+  description="PNG, JPEG, or SVG"
   accept="image/png,image/jpeg,.svg"
-  typeErrorMessage="Only PNG, JPEG and SVG images can be used."
+  typeErrorMessage="Only PNG, JPEG, and SVG images can be used."
   onFiles={handleFiles}
 />
 ```
@@ -83,7 +79,7 @@ Set `multiple` to take several files in one drop or pick. Files that don't match
 
 ### Without the Upload Button
 
-Set `showUploadButton={false}` for a zone that only takes drops. It has no file picker, so it can't be used from the keyboard or by anyone who can't drag: use it only where another control on the same screen opens a picker, such as the overlay of a [page-wide drop target](#page-wide-drop-target).
+Set `showUploadButton={false}` for a zone that only takes drops. It has no file picker, so it can't be used from the keyboard or by anyone who can't drag: use it **only** where another control on the same screen opens a picker, such as the overlay of a [page-wide drop target](#page-wide-drop-target).
 
 <DropZoneDemo client:only="react" variant="no-button" />
 
@@ -109,9 +105,9 @@ The zone sets these itself during a drag. They are shown here with `dragStatus`.
 
 ### Page-Wide Drop Target
 
-To take a file dropped anywhere on the page, make the window the drop target with `useFileDrop` and pass the status it returns to a `DropZone` as `dragStatus`. A zone given a `dragStatus` shows it and leaves the drop to whatever drives it.
+To take a file dropped anywhere on the page, make the window the drop target with `useFileDrop` and pass the status it returns to a `DropZone` as `dragStatus`. A zone given a `dragStatus` stops tracking drags itself, instead showing the status it's passed, and drops go to the `useFileDrop` that produced it.
 
-`useFileDrop` takes a ref to the target, the same `accept`, `multiple` and `typeErrorMessage` options as `DropZone`, the `onFiles` handler, and an optional `enabled` flag. A drop that a target nested inside another has taken is not handed to the outer one.
+`useFileDrop` takes a ref to the target, the same `accept`, `multiple`, and `typeErrorMessage` options as `DropZone`, the `onFiles` handler, and an optional `enabled` flag. A drop that a target nested inside another has taken is not handed to the outer one.
 
 ```tsx
 import { useRef } from "react";
