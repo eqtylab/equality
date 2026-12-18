@@ -110,8 +110,8 @@ This applies to `directory` zones and to folders dropped on a `multiple` zone:
 - `accepted` is a flat list of every file in the folder and its subfolders, each are checked against `accept`.
 - Each file's `webkitRelativePath` starts with the folder's name, such as `my-skill/docs/intro.md`, whether dropped or picked. Loose files have `""`.
 - Hidden files such as `.env.example` and `.claude/` are included. Filter `accepted` before uploading if they may likely hold secrets, `.git` history, or other undesirable content.
-- System files are silently left out, from loose drops too: `.DS_Store`, `Thumbs.db`, `desktop.ini`, and names starting with `._`.
-- A folder with nothing but system files or empty subfolders sets `rejection` to "This folder is empty."
+- System files such as `.DS_Store`, `Thumbs.db` and `desktop.ini` are included too, and checked against `accept` like any other.
+- A folder with nothing but empty subfolders sets `rejection` to "This folder is empty."
 - If any file can't be read, the whole drop is refused with "Some files in this folder couldn't be read."
 
 A dropped folder is read before `onFiles` is called, so a large one arrives a moment late. If the zone is disabled, unmounted, or takes another drop in the meantime, the first drop is discarded.
