@@ -40,6 +40,14 @@ const absolute = (href: string) =>
 const pageUrl = canonical ?? absolute(Astro.url.pathname);
 const shareImage = CONFIG.ogImage && absolute(withBase(CONFIG.ogImage, paths));
 
+const GTM_ID = 'GTM-M3VKKS63';
+const analytics = CONFIG.analytics && import.meta.env.PROD;
+const gtmLoader = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','${GTM_ID}');`;
+
 // Pinned version builds are noindex: latest today is not latest tomorrow.
 const robots = noIndex ?? !CONFIG.env.isLatest;
 
@@ -93,6 +101,7 @@ const themeBootstrap = `
 <html lang="en" data-eq-docs-version={version ?? 'latest'}>
   <head>
     <meta charset="utf-8" />
+    {analytics && <script is:inline set:html={gtmLoader} />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     {pageDescription && <meta name="description" content={pageDescription} />}
@@ -107,21 +116,21 @@ const themeBootstrap = `
     {shareImage && <meta property="og:image" content={shareImage} />}
     <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
     <script is:inline set:html={themeBootstrap} />
-    {
-      CONFIG.analytics && import.meta.env.PROD && (
-        <script
-          is:inline
-          type="text/javascript"
-          id="hs-script-loader"
-          async
-          defer
-          src="//js-na2.hs-scripts.com/246711602.js"
-        />
-      )
-    }
     <slot name="head" />
   </head>
   <body class="font-sans">
+    {
+      analytics && (
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style="display:none;visibility:hidden"
+          />
+        </noscript>
+      )
+    }
     <slot />
   </body>
 </html>

@@ -432,7 +432,7 @@ very text nodes.) A plain `<script src>` in `public/` cannot import anything.
 
 ## Analytics
 
-Every site loads EQTY Lab's HubSpot tracking script. This can be disabled in the config for internal or third party docsites.
+Every site loads EQTY Lab's Google Tag Manager container (`GTM-M3VKKS63`) on every page. This can be disabled in the config for internal or third party docsites.
 
 ```js
 docs({
