@@ -245,6 +245,7 @@ describe('useFileDrop with folders', () => {
     expect(onFiles.mock.calls[0]![0].rejection).toBeNull();
     expect(pathsFrom(onFiles)).toEqual([
       'skill/SKILL.md',
+      'skill/.DS_Store',
       'skill/.claude/settings.json',
       'skill/docs/deep/a.md',
       'skill/docs/b.md',

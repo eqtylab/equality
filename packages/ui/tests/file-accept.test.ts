@@ -89,33 +89,21 @@ test('`accept` is checked against every file in a folder', () => {
   });
 });
 
-test('system files are left out without a rejection, with and without `accept`', () => {
+test('system files are kept, and checked against `accept` like any other', () => {
+  const files = ['.DS_Store', '._one.json', 'sub/Thumbs.db', 'desktop.ini'].map((name) =>
+    inFolder(`a/${name}`)
+  );
+  expect(sortFiles(files, { directory: true })).toEqual({ accepted: files, rejection: null });
+
   const match = inFolder('a/one.json');
-  const files = [
-    match,
-    ...['.DS_Store', '._one.json', 'sub/Thumbs.db', 'desktop.ini'].map((name) =>
-      inFolder(`a/${name}`)
-    ),
-  ];
-  const sorted = { accepted: [match], rejection: null };
-  expect(sortFiles(files, { directory: true })).toEqual(sorted);
-  expect(sortFiles(files, { ...options, directory: true })).toEqual(sorted);
-
-  const loose = json('a.json');
-  expect(sortFiles([loose, new File(['x'], '.DS_Store')], options)).toEqual({
-    accepted: [loose],
-    rejection: null,
+  expect(sortFiles([match, inFolder('a/.DS_Store')], { ...options, directory: true })).toEqual({
+    accepted: [match],
+    rejection: 'JSON only.',
   });
-});
 
-test('a folder holding only system files counts as empty', () => {
-  expect(sortFiles([inFolder('a/.DS_Store')], { directory: true })).toEqual(EMPTY);
-  expect(sortFiles([inFolder('a/.DS_Store')], { multiple: true })).toEqual(EMPTY);
-
-  const loose = json('a.json');
-  expect(sortFiles([loose, inFolder('a/.DS_Store')], { multiple: true })).toEqual({
-    accepted: [loose],
-    rejection: 'This folder is empty.',
+  expect(sortFiles([json('a.json'), new File(['x'], '.DS_Store')], options)).toEqual({
+    accepted: [],
+    rejection: 'Drop one file at a time.',
   });
 });
 
@@ -128,10 +116,6 @@ test('hidden files and folders are kept, and checked against `accept` like any o
     inFolder('skill/.claude/settings.json'),
     inFolder('skill/.env.example'),
     inFolder('skill/.git/HEAD'),
-    // Only the exact names are system files
-    inFolder('skill/.my_DS_Store'),
-    inFolder('skill/.DS_Store.json'),
-    inFolder('skill/.DS_Store/notes.md'),
   ];
   expect(sortFiles(files, { directory: true })).toEqual({ accepted: files, rejection: null });
 

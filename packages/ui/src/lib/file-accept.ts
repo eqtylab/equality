@@ -35,12 +35,6 @@ const DEFAULT_TYPE_MESSAGE = "This file type isn't supported.";
 // Ruling a drag out on one of these refuses files whose names match
 const UNKNOWN_TYPES = new Set(['', 'text/plain', 'application/octet-stream']);
 
-// Files the operating system writes by itself. Don't widen this to every name starting with a dot:
-// uploading .claude, .agents or .env.example is a real use, and they would vanish with no message
-const SYSTEM_FILE = /^(\.DS_Store|\._.*|Thumbs\.db|desktop\.ini)$/;
-
-const isSystemFile = ({ name }: { name: string }) => SYSTEM_FILE.test(name);
-
 const acceptList = (accept: string | undefined) =>
   (accept ?? '')
     .split(',')
@@ -85,23 +79,22 @@ const foldersOf = (files: File[]) => new Set(files.map(folderOf).filter(Boolean)
 /**
  * Splits dropped, picked or pasted files into those that match `accept` and, if any don't, the
  * reason to show for them. Several files are refused outright unless `multiple` is set, and files
- * from a folder, which have a `webkitRelativePath`, unless `multiple` or `directory` is. System
- * files such as `.DS_Store` are left out without a reason.
+ * from a folder, which have a `webkitRelativePath`, unless `multiple` or `directory` is.
  */
 export const sortFiles = (files: File[], options: FileAcceptOptions): SortedFiles => {
   const { accept, directory = false, typeErrorMessage } = options;
-  const kept = files.filter((file) => !isSystemFile(file));
-  const folders = foldersOf(files);
-
-  const refusal = refusalFor(kept.filter((file) => !folderOf(file)).length, folders.size, options);
+  const refusal = refusalFor(
+    files.filter((file) => !folderOf(file)).length,
+    foldersOf(files).size,
+    options
+  );
   if (refusal) return refuse(refusal);
 
-  const accepted = kept.filter((file) => fileMatchesAccept(file, accept));
-  if (accepted.length < kept.length) {
+  const accepted = files.filter((file) => fileMatchesAccept(file, accept));
+  if (accepted.length < files.length) {
     return { accepted, rejection: typeErrorMessage ?? DEFAULT_TYPE_MESSAGE };
   }
-  const hasEmptyFolder = foldersOf(kept).size < folders.size || (directory && kept.length === 0);
-  return { accepted, rejection: hasEmptyFolder ? EMPTY_FOLDER_MESSAGE : null };
+  return { accepted, rejection: directory && files.length === 0 ? EMPTY_FOLDER_MESSAGE : null };
 };
 
 const readDirectory = async (directory: FileSystemDirectoryEntry) => {
@@ -153,11 +146,7 @@ export const sortDrop = (
   const loose = looseItems.flatMap((item) => item.getAsFile() ?? []);
 
   // Checked before the walk too: an empty folder has no files for sortFiles to count it by
-  const refusal = refusalFor(
-    loose.filter((file) => !isSystemFile(file)).length,
-    folders.length,
-    options
-  );
+  const refusal = refusalFor(loose.length, folders.length, options);
   if (refusal) return refuse(refusal);
 
   return Promise.all(folders.map(filesIn)).then(

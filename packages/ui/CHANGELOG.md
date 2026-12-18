@@ -2,6 +2,14 @@
 
 Notable changes to Equality are recorded here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 7.6.1 - 2026-12-18
+
+### Changed
+
+- System files (`.DS_Store`, `Thumbs.db`, `desktop.ini` and names starting with `._`) are no longer
+  left out of `accepted`. They're checked against `accept` like any other file, and a folder holding
+  only system files is no longer refused as empty.
+
 ## 7.6.0 - 2026-12-17
 
 ### Added
