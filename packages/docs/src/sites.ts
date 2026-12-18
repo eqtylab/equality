@@ -24,7 +24,7 @@ export const eqtyDocsSites: DocsSite[] = [
   },
   {
     title: 'Guardian Agent SDK',
-    href: 'https://guardian-agent-sdk.docs.eqtylab.io/',
+    href: 'https://guardian-sdk.docs.eqtylab.io/',
     description: 'Give AI agents their own identity and signed configuration',
   },
   {
