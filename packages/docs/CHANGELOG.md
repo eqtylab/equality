@@ -15,6 +15,10 @@ Notable changes to Equality's Docsite Generator are recorded here, following [Ke
   drawn at build time, so pages load no diagram script. A diagram that cannot be drawn is shown as
   code, with a warning that names its file and line.
 
+### Fixed
+
+- Fixes guardian agent SDK link
+
 ## 0.22.0 - 2026-12-16
 
 ### Added
